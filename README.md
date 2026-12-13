@@ -88,16 +88,9 @@ rust_core/                # Rust ADB engine, shell and permission store
 screenshots/              # App screenshots
 ```
 
-## Roadmap
-
-- [x] 1.0: stub management, permission manager, system tools, two languages
-- [ ] 1.1: Sui API support
-- [ ] 1.2: more diagnostics and system lab features
-- [ ] 2.0: multi-user and profile owner support
-
 ## Credits
 
-Nyshix follows the design of [Shizuku](https://github.com/RikkaApps/Shizuku) by RikkaApps. The package ID is the same on purpose, so client apps accept Nyshix as a Shizuku provider.
+Nyshix follows the design of [Shizuku](https://github.com/RikkaApps/Shizuku) by RikkaApps and [Shevery](https://github.com/HmnDev-Tech/shevery). The package ID is the same on purpose, so client apps accept Nyshix as a Shizuku provider.
 
 ## License
 
