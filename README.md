@@ -19,8 +19,6 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 | ![Screenshot](screenshots/screen-04.jpg) | ![Screenshot](screenshots/screen-05.jpg) |
 | ![Screenshot](screenshots/screen-06.jpg) | ![Screenshot](screenshots/screen-07.jpg) |
 
-![Screenshot](screenshots/screen-01.jpg)
-
 ## Features
 
 - **Material 3 Expressive UI**: dynamic color, rounded shapes up to 28dp, spring motion.
