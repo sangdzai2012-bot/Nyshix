@@ -1,0 +1,35 @@
+# Secrets — never commit
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Android / Gradle build output
+**/build/
+**/.gradle/
+**/.cxx/
+*.iml
+.idea/
+
+# Large binaries
+dist/
+*.apk
+*.aab
+platform-tools/
+platform-tools-arm64/
+
+# Reference material that is not part of the app
+shevery_extracted/
+material-3-expressive-catalog-1.1.2/
+manifest_extracted.txt
+shevery_manifest.txt
+shevery_stub_backup.apk
+review_settings.txt
+MIGRATION_PLAN.md
+
+# Scratch screenshots
+/*.png
+.cloud-attachments/
+
+# Kotlin/Gradle local state
+**/.kotlin/
