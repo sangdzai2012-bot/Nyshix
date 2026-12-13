@@ -11,6 +11,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -106,7 +107,7 @@ fun ExpressiveNavigationRail(
                                 onCheckedChange = { if (!selected) onItemSelected(index) },
                                 modifier = Modifier
                                     .width(74.dp)
-                                    .height(52.dp)
+                                    .height(56.dp)
                                     .semantics {
                                         this.selected = selected
                                         role = Role.Tab
@@ -128,6 +129,9 @@ fun ExpressiveNavigationRail(
                                     pressedShape = androidx.compose.foundation.shape.CircleShape,
                                     checkedShape = androidx.compose.foundation.shape.CircleShape,
                                 ),
+                                // The default padding leaves no room for the icon and the
+                                // label in a 56dp button, so the label was clipped.
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
                             ) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
