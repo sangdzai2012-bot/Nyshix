@@ -30,6 +30,7 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 - **System tools**: ADB shell terminal with command history, system diagnostics (CPU, RAM, pins, kernel, SELinux), display density (DPI), advanced power menu (reboot, recovery, bootloader), AppOps.
 - **Watchdog**: checks the server every 15 seconds, restarts it with backoff (20 s, 40 s, 80 s, 120 s), stops after 3 failed restarts and sends one notification.
 - **Loading gate**: a preload screen stays until server state, permissions and installed apps are ready.
+- **Rust core**: ADB engine, wireless pairing crypto and the permission store are written in Rust and called from Kotlin over JNI.
 - **Responsive layout**: bottom navigation bar on phones, navigation rail on wide screens (600dp wide and 480dp tall or more).
 
 ## Requirements
@@ -116,6 +117,27 @@ Repository secrets: `KEYSTORE_BASE64` (the `.jks` file encoded with
 └─────────────────────────────────────────────────────┘
 ```
 
+### What runs in Rust
+
+Most of the system work used to sit in Kotlin. It now lives in Rust
+(`rust_core/`) and ships as `libnyshix_core.so`. Kotlin keeps the UI, the
+foreground service, the Binder provider and the server starter. It reaches the
+library through `NyshixNative` (`System.loadLibrary("nyshix_core")`) and a small
+set of JNI calls.
+
+| Part | Where | Replaces |
+| --- | --- | --- |
+| ADB client, protocol and shell calls | `adb/client.rs`, `adb/protocol.rs` | Kotlin ADB socket code |
+| Wireless debugging and TLS identity | `adb/wireless.rs` | Kotlin pairing code |
+| Pairing crypto: SPAKE2 over curve25519, HKDF, AES-GCM | `shizuku/` plus the JNI bridge | Kotlin crypto calls |
+| Permission policy: grant, deny, revoke, one-time grant, persistence | `permission/` | Kotlin permission map |
+| Server lifecycle and status JSON | `server/` | Kotlin server state |
+| Watchdog, shell executor, diagnostics, automation, module manager | `watchdog/`, `shell/`, `diagnostics/`, `automation/`, `module_mgr/` | Kotlin helpers |
+
+The whole engine runs on one shared Tokio runtime, so JNI calls do not start a
+new runtime each time. Rebuild the library only after you change `rust_core/src/`.
+The complete steps are in [Build](#build).
+
 ## Directory layout
 
 ```
@@ -124,7 +146,7 @@ compose_app/
 ├── core/                 # Kotlin services, settings store, Rust bridge
 └── dist/                 # Built APKs
 
-rust_core/                # Rust ADB engine, shell and permission store
+rust_core/                # Rust engine: ADB, pairing crypto, permissions, watchdog
 screenshots/              # App screenshots
 ```
 
