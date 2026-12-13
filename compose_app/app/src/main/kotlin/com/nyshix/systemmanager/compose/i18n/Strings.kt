@@ -300,6 +300,8 @@ private val ENGLISH: Map<String, String> = mapOf(
     "Tương thích Android 7.0 – 15+" to "Works with Android 7.0 – 15+",
     "Tạo lệnh USB" to "Create USB command",
     "Tải & cài gói phụ" to "Download & install companion",
+    "Ẩn ứng dụng" to "Hide app",
+    "Bỏ ẩn" to "Unhide",
     "Tất cả (%)" to "All (%)",
     "Tắt tối ưu hoá pin" to "Turn off battery optimisation",
     "Tắt tối ưu hoá để Android không dừng tiến trình nền của Nyshix." to

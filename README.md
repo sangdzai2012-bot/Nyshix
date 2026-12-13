@@ -26,7 +26,7 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 - **Wireless debugging**: pair with a 6-digit code, or connect with host and port.
 - **Stub management**: install the Shevery stub (`com.hamondev.shevery`) from a copy bundled in the APK. Nyshix installs it through the shell channel, and falls back to the system installer when that fails.
 - **Permission manager**: grant, revoke and inspect the Shizuku permission of each app.
-- **App manager**: see all installed apps with package name and UID.
+- **App manager**: see all installed apps with package name and UID. Force-stop an app, freeze it, clear its data, and on Android 11 or newer hide it and unhide it.
 - **System tools**: ADB shell terminal with command history, system diagnostics (CPU, RAM, pins, kernel, SELinux), display density (DPI), advanced power menu (reboot, recovery, bootloader), AppOps.
 - **Watchdog**: checks the server every 15 seconds, restarts it with backoff (20 s, 40 s, 80 s, 120 s), stops after 3 failed restarts and sends one notification.
 - **Loading gate**: a preload screen stays until server state, permissions and installed apps are ready.
@@ -36,6 +36,7 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 ## Requirements
 
 - Android 7.0 or newer (minSdk 24).
+- Android 11 or newer to hide an app.
 - Wireless debugging, a USB ADB connection, or root to start the server.
 - Tested on OPPO CPH2237 (1080×2400, density 480).
 

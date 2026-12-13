@@ -26,6 +26,8 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StopCircle
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
@@ -57,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.os.Build
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nyshix.app.core.AppEntry
@@ -358,6 +361,37 @@ fun AppManagerScreen(
                                 Icon(Icons.Outlined.CheckCircle, null, Modifier.size(16.dp))
                             },
                         )
+                        // `pm hide` needs Android 11 (API 30), so the chips appear only there.
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            AssistChip(
+                                onClick = {
+                                    selected = null
+                                    runOperation(
+                                        app,
+                                        "pm hide ${app.packageName}",
+                                        tr("Ẩn ${app.appName}"),
+                                    )
+                                },
+                                label = { Text(tr("Ẩn ứng dụng")) },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(16.dp))
+                                },
+                            )
+                            AssistChip(
+                                onClick = {
+                                    selected = null
+                                    runOperation(
+                                        app,
+                                        "pm unhide ${app.packageName}",
+                                        tr("Bỏ ẩn ${app.appName}"),
+                                    )
+                                },
+                                label = { Text(tr("Bỏ ẩn")) },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Visibility, null, Modifier.size(16.dp))
+                                },
+                            )
+                        }
                         AssistChip(
                             onClick = {
                                 selected = null
