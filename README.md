@@ -24,7 +24,7 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 - **Material 3 Expressive UI**: dynamic color, rounded shapes up to 28dp, spring motion.
 - **Two languages**: Vietnamese and English, switched in Settings. No app restart needed.
 - **Wireless debugging**: pair with a 6-digit code, or connect with host and port.
-- **Stub management**: install and hide the Shevery (`com.hamondev.shevery`) and Dhizuku (`com.rosan.dhizuku`) stubs.
+- **Stub management**: install the Shevery stub (`com.hamondev.shevery`) from a copy bundled in the APK. Nyshix installs it through the shell channel, and falls back to the system installer when that fails.
 - **Permission manager**: grant, revoke and inspect the Shizuku permission of each app.
 - **App manager**: see all installed apps with package name and UID.
 - **System tools**: ADB shell terminal with command history, system diagnostics (CPU, RAM, pins, kernel, SELinux), display density (DPI), advanced power menu (reboot, recovery, bootloader), AppOps.
@@ -36,7 +36,6 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 ## Requirements
 
 - Android 7.0 or newer (minSdk 24).
-- Android 11 or newer for the `pm hide` feature.
 - Wireless debugging, a USB ADB connection, or root to start the server.
 - Tested on OPPO CPH2237 (1080×2400, density 480).
 
