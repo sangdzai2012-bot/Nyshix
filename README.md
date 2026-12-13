@@ -41,23 +41,65 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 
 ## Build
 
+### Requirements
+
+- JDK 17 (the build uses `sourceCompatibility 17`)
+- Android SDK with platform 37 and build-tools (set `ANDROID_HOME`, or add `sdk.dir` to `compose_app/local.properties`)
+- Gradle 9.8.2: the wrapper downloads it, no separate install
+- No Rust toolchain needed. The native libraries are already in `compose_app/core/src/main/jniLibs/`
+
+### Debug APK
+
 ```bash
 cd compose_app
-
-# Debug
 ./gradlew :app:assembleDebug
+```
 
-# Release
+Output: `compose_app/app/build/outputs/apk/debug/app-debug.apk`
+
+Install it:
+
+```bash
+adb install -r compose_app/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Release APK
+
+The release build is signed when `compose_app/nyshix-release.jks` exists and these
+variables are set:
+
+| Variable | Value |
+| --- | --- |
+| `NYSHIX_KEYSTORE_PASSWORD` | keystore password |
+| `NYSHIX_KEY_ALIAS` | key alias, `aether` in the bundled keystore |
+| `NYSHIX_KEY_PASSWORD` | key password |
+
+```bash
+cd compose_app
+export NYSHIX_KEYSTORE_PASSWORD="your-keystore-password"
+export NYSHIX_KEY_ALIAS="aether"
+export NYSHIX_KEY_PASSWORD="your-key-password"
 ./gradlew :app:assembleRelease
 ```
 
-The APK is at `compose_app/app/build/outputs/apk/debug/app-debug.apk`.
+Output: `compose_app/app/build/outputs/apk/release/app-release.apk`
 
-Install it with ADB:
+If the keystore file is missing, the release build falls back to the debug key.
+Do not publish an APK signed with the debug key.
+
+### Release on GitHub
+
+Push a tag that starts with `v`. The workflow `.github/workflows/release.yml`
+builds the APK, signs it with the keystore in the repository secrets, and attaches
+it to the GitHub Release.
 
 ```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+git tag v1.0.1
+git push origin v1.0.1
 ```
+
+Repository secrets: `KEYSTORE_BASE64` (the `.jks` file encoded with
+`base64 -w0 nyshix-release.jks`), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 ## Architecture
 
