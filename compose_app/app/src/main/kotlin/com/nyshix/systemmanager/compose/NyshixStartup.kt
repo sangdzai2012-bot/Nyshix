@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nyshix.systemmanager.compose.i18n.tr
 import com.nyshix.systemmanager.compose.ui.PermissionsViewModel
 import com.nyshix.systemmanager.compose.ui.ServerViewModel
 import com.nyshix.systemmanager.compose.ui.SettingsViewModel
@@ -47,7 +48,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** The work that must finish before the main shell is shown. */
+/**
+ * The work that must finish before the main shell is shown.
+ *
+ * [label] stays in Vietnamese and is translated where it is shown: an enum entry is
+ * built once, so a translation there would keep the language it was built with.
+ */
 private enum class PreloadTask(val label: String, val bit: Int) {
     CORE("Khởi tạo lõi hệ thống", 1),
     PERMISSIONS("Đọc danh sách quyền Shizuku", 2),
@@ -175,7 +181,7 @@ private fun StartupLoadingScreen(completedMask: Int) {
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Đang chuẩn bị hệ thống",
+                tr("Đang chuẩn bị hệ thống"),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -190,14 +196,14 @@ private fun StartupLoadingScreen(completedMask: Int) {
             )
             Spacer(Modifier.height(14.dp))
             Text(
-                current?.label ?: "Hoàn tất",
+                current?.label?.let(::tr) ?: tr("Hoàn tất"),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Lần đầu khởi động có thể mất vài giây.",
+                tr("Lần đầu khởi động có thể mất vài giây."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

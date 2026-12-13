@@ -5,7 +5,10 @@ import java.io.File
 
 enum class ThemeModeSetting { SYSTEM, LIGHT, DARK }
 
+enum class AppLanguage { VIETNAMESE, ENGLISH }
+
 data class AppSettings(
+    val language: AppLanguage = AppLanguage.VIETNAMESE,
     val themeMode: ThemeModeSetting = ThemeModeSetting.SYSTEM,
     val dynamicColor: Boolean = true,
     val autoStartOnBoot: Boolean = false,
@@ -23,6 +26,9 @@ class SettingsRepository(context: Context) {
     }
 
     fun load(): AppSettings = AppSettings(
+        language = runCatching {
+            AppLanguage.valueOf(prefs.getString("language", "VIETNAMESE") ?: "VIETNAMESE")
+        }.getOrDefault(AppLanguage.VIETNAMESE),
         themeMode = runCatching {
             ThemeModeSetting.valueOf(prefs.getString("theme_mode", "SYSTEM") ?: "SYSTEM")
         }.getOrDefault(ThemeModeSetting.SYSTEM),
@@ -35,6 +41,7 @@ class SettingsRepository(context: Context) {
 
     fun save(settings: AppSettings) {
         prefs.edit()
+            .putString("language", settings.language.name)
             .putString("theme_mode", settings.themeMode.name)
             .putBoolean("dynamic_color", settings.dynamicColor)
             .putBoolean("auto_start_boot", settings.autoStartOnBoot)

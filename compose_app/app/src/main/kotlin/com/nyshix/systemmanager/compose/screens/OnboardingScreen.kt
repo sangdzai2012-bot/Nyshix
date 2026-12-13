@@ -71,6 +71,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.nyshix.systemmanager.compose.i18n.tr
 
 /**
  * First-launch flow: a welcome page, then the two permissions Nyshix needs to stay
@@ -191,7 +192,7 @@ private fun WelcomeStep(onContinue: () -> Unit) {
         Spacer(Modifier.height(32.dp))
 
         Text(
-            "Chào mừng đến Nyshix",
+            tr("Chào mừng đến Nyshix"),
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer { alpha = progress },
@@ -201,7 +202,7 @@ private fun WelcomeStep(onContinue: () -> Unit) {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "Bộ công cụ quản lý hệ thống Android qua Shizuku, ADB và Root.",
+            tr("Bộ công cụ quản lý hệ thống Android qua Shizuku, ADB và Root."),
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer { alpha = progress },
@@ -212,12 +213,12 @@ private fun WelcomeStep(onContinue: () -> Unit) {
 
         Spacer(Modifier.height(36.dp))
 
-        FeatureRow(Icons.Outlined.Shield, "Cấp quyền có kiểm soát", "Chỉ app bạn chọn mới được phép.")
+        FeatureRow(Icons.Outlined.Shield, tr("Cấp quyền có kiểm soát"), tr("Chỉ app bạn chọn mới được phép."))
         Spacer(Modifier.height(16.dp))
         FeatureRow(
             Icons.Outlined.NotificationsActive,
-            "Trạng thái rõ ràng",
-            "Biết ngay server đang chạy hay dừng.",
+            tr("Trạng thái rõ ràng"),
+            tr("Biết ngay server đang chạy hay dừng."),
         )
 
         Spacer(Modifier.weight(1f))
@@ -229,7 +230,7 @@ private fun WelcomeStep(onContinue: () -> Unit) {
                 .height(56.dp),
             shape = CircleShape,
         ) {
-            Text("Tiếp tục", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Tiếp tục"), style = MaterialTheme.typography.titleMedium)
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -281,13 +282,13 @@ private fun PermissionStep(
     ) {
         Spacer(Modifier.height(32.dp))
         Text(
-            "Thiết lập nhanh",
+            tr("Thiết lập nhanh"),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Hai quyền dưới đây giúp Nyshix chạy ổn định. Bạn có thể đổi lại bất cứ lúc nào trong phần Cài đặt của máy.",
+            tr("Hai quyền dưới đây giúp Nyshix chạy ổn định. Bạn có thể đổi lại bất cứ lúc nào trong phần Cài đặt của máy."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -296,11 +297,11 @@ private fun PermissionStep(
 
         PermissionCard(
             icon = Icons.Outlined.NotificationsActive,
-            title = "Thông báo",
-            description = "Hiện tiến trình ghép nối và trạng thái server đang chạy.",
+            title = tr("Thông báo"),
+            description = tr("Hiện tiến trình ghép nối và trạng thái server đang chạy."),
             done = notificationsGranted,
-            doneLabel = "Đã bật thông báo",
-            actionLabel = "Bật thông báo",
+            doneLabel = tr("Đã bật thông báo"),
+            actionLabel = tr("Bật thông báo"),
             onAction = onRequestNotifications,
         )
 
@@ -308,11 +309,11 @@ private fun PermissionStep(
 
         PermissionCard(
             icon = Icons.Outlined.BatterySaver,
-            title = "Tối ưu hoá pin",
-            description = "Tắt tối ưu hoá để Android không dừng tiến trình nền của Nyshix.",
+            title = tr("Tối ưu hoá pin"),
+            description = tr("Tắt tối ưu hoá để Android không dừng tiến trình nền của Nyshix."),
             done = batteryUnrestricted,
-            doneLabel = "Đã tắt tối ưu hoá pin",
-            actionLabel = "Tắt tối ưu hoá pin",
+            doneLabel = tr("Đã tắt tối ưu hoá pin"),
+            actionLabel = tr("Tắt tối ưu hoá pin"),
             onAction = onRequestBattery,
         )
 
@@ -325,7 +326,7 @@ private fun PermissionStep(
                 .height(56.dp),
             shape = CircleShape,
         ) {
-            Text("Bắt đầu sử dụng", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Bắt đầu sử dụng"), style = MaterialTheme.typography.titleMedium)
         }
         TextButton(
             onClick = onFinish,
@@ -333,7 +334,7 @@ private fun PermissionStep(
                 .fillMaxWidth()
                 .padding(top = 4.dp),
         ) {
-            Text("Để sau")
+            Text(tr("Để sau"))
         }
         Spacer(Modifier.height(24.dp))
     }

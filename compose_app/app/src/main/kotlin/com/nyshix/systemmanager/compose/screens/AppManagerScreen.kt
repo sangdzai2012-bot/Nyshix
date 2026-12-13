@@ -66,6 +66,7 @@ import com.nyshix.systemmanager.compose.ui.PermissionsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nyshix.systemmanager.compose.i18n.tr
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -125,9 +126,9 @@ fun AppManagerScreen(
             }
             snackbarHostState.showSnackbar(
                 if (result.exitCode == 0) {
-                    "$label thành công"
+                    tr("$label thành công")
                 } else {
-                    "$label thất bại (mã lỗi ${result.exitCode}$detail)"
+                    tr("$label thất bại (mã lỗi ${result.exitCode}$detail)")
                 },
             )
         }
@@ -140,7 +141,7 @@ fun AppManagerScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
-            placeholder = { Text("Tìm ứng dụng đã cài...") },
+            placeholder = { Text(tr("Tìm ứng dụng đã cài...")) },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             singleLine = true,
             shape = CircleShape,
@@ -153,7 +154,7 @@ fun AppManagerScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "${apps.size} ứng dụng",
+                tr("${apps.size} ứng dụng"),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -161,7 +162,7 @@ fun AppManagerScreen(
             FilterChip(
                 selected = showSystemApps,
                 onClick = { showSystemApps = !showSystemApps },
-                label = { Text("Ứng dụng hệ thống") },
+                label = { Text(tr("Ứng dụng hệ thống")) },
             )
         }
 
@@ -197,16 +198,16 @@ fun AppManagerScreen(
                 ) {
                     Text(
                         if (appsError) {
-                            "Không tải được danh sách ứng dụng"
+                            tr("Không tải được danh sách ứng dụng")
                         } else {
-                            "Không tìm thấy ứng dụng phù hợp"
+                            tr("Không tìm thấy ứng dụng phù hợp")
                         },
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (appsError) {
                         Spacer(Modifier.height(8.dp))
-                        TextButton(onClick = { refresh() }) { Text("Thử lại") }
+                        TextButton(onClick = { refresh() }) { Text(tr("Thử lại")) }
                     }
                 }
 
@@ -296,16 +297,16 @@ fun AppManagerScreen(
                 Column {
                     DetailRow("Package Name", app.packageName)
                     DetailRow("UID", app.uid.toString())
-                    DetailRow("Phiên bản", app.version)
+                    DetailRow(tr("Phiên bản"), app.version)
                     DetailRow(
-                        "Loại",
-                        if (app.isSystem) "Ứng dụng hệ thống" else "Ứng dụng người dùng",
+                        tr("Loại"),
+                        if (app.isSystem) tr("Ứng dụng hệ thống") else tr("Ứng dụng người dùng"),
                     )
                     Spacer(Modifier.height(12.dp))
                     HorizontalDivider()
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "Thao tác nâng cao (cần Shell/Root)",
+                        tr("Thao tác nâng cao (cần Shell/Root)"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -321,10 +322,10 @@ fun AppManagerScreen(
                                 runOperation(
                                     app,
                                     "am force-stop ${app.packageName}",
-                                    "Buộc dừng ${app.appName}",
+                                    tr("Buộc dừng ${app.appName}"),
                                 )
                             },
-                            label = { Text("Buộc dừng") },
+                            label = { Text(tr("Buộc dừng")) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.StopCircle, null, Modifier.size(16.dp))
                             },
@@ -335,10 +336,10 @@ fun AppManagerScreen(
                                 runOperation(
                                     app,
                                     "pm disable-user --user 0 ${app.packageName}",
-                                    "Đóng băng ${app.appName}",
+                                    tr("Đóng băng ${app.appName}"),
                                 )
                             },
-                            label = { Text("Đóng băng") },
+                            label = { Text(tr("Đóng băng")) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.Block, null, Modifier.size(16.dp))
                             },
@@ -349,10 +350,10 @@ fun AppManagerScreen(
                                 runOperation(
                                     app,
                                     "pm enable ${app.packageName}",
-                                    "Kích hoạt ${app.appName}",
+                                    tr("Kích hoạt ${app.appName}"),
                                 )
                             },
-                            label = { Text("Kích hoạt lại") },
+                            label = { Text(tr("Kích hoạt lại")) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.CheckCircle, null, Modifier.size(16.dp))
                             },
@@ -362,7 +363,7 @@ fun AppManagerScreen(
                                 selected = null
                                 confirmClear = app
                             },
-                            label = { Text("Xóa dữ liệu") },
+                            label = { Text(tr("Xóa dữ liệu")) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.CleaningServices, null, Modifier.size(16.dp))
                             },
@@ -371,7 +372,7 @@ fun AppManagerScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { selected = null }) { Text("Đóng") }
+                TextButton(onClick = { selected = null }) { Text(tr("Đóng")) }
             },
         )
     }
@@ -379,11 +380,11 @@ fun AppManagerScreen(
     confirmClear?.let { app ->
         AlertDialog(
             onDismissRequest = { confirmClear = null },
-            title = { Text("Xóa dữ liệu ứng dụng") },
+            title = { Text(tr("Xóa dữ liệu ứng dụng")) },
             text = {
                 Text(
-                    "Toàn bộ dữ liệu của ${app.appName} (${app.packageName}) sẽ bị xóa. " +
-                        "Thao tác này không thể hoàn tác.",
+                    tr("Toàn bộ dữ liệu của ${app.appName} (${app.packageName}) sẽ bị xóa. ") +
+                        tr("Thao tác này không thể hoàn tác."),
                 )
             },
             confirmButton = {
@@ -393,15 +394,15 @@ fun AppManagerScreen(
                         runOperation(
                             app,
                             "pm clear ${app.packageName}",
-                            "Xóa dữ liệu ${app.appName}",
+                            tr("Xóa dữ liệu ${app.appName}"),
                         )
                     },
                 ) {
-                    Text("Xóa", color = MaterialTheme.colorScheme.error)
+                    Text(tr("Xóa"), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = null }) { Text("Hủy") }
+                TextButton(onClick = { confirmClear = null }) { Text(tr("Hủy")) }
             },
         )
     }

@@ -81,6 +81,7 @@ import com.nyshix.systemmanager.compose.ui.ServerViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nyshix.systemmanager.compose.i18n.tr
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -127,7 +128,7 @@ fun ConnectionScreen(
         NyshixPairingManager.startPairingFlow(context)
         scope.launch {
             snackbarHostState.showSnackbar(
-                "Đã bật thông báo tìm cổng mDNS. Mở Tùy chọn nhà phát triển > Ghép nối bằng mã.",
+                tr("Đã bật thông báo tìm cổng mDNS. Mở Tùy chọn nhà phát triển > Ghép nối bằng mã."),
             )
         }
     }
@@ -174,18 +175,18 @@ fun ConnectionScreen(
                 Column(Modifier.weight(1f)) {
                     Text(
                         when {
-                            status.isRunning -> "Đã kết nối & Server đang hoạt động"
-                            status.isPaired -> "Đã nhận thông tin ghép nối"
-                            else -> "Thiết bị chưa ghép nối ADB"
+                            status.isRunning -> tr("Đã kết nối & Server đang hoạt động")
+                            status.isPaired -> tr("Đã nhận thông tin ghép nối")
+                            else -> tr("Thiết bị chưa ghép nối ADB")
                         },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         if (status.isRunning) {
-                            "UID: ${status.uid ?: 2000} • Phương thức: ${status.startMethod}"
+                            tr("UID: ${status.uid ?: 2000} • Phương thức: ${status.startMethod}")
                         } else {
-                            "Hoàn tất ghép nối Wi-Fi, chạy qua USB ADB hoặc dùng Root để kích hoạt."
+                            tr("Hoàn tất ghép nối Wi-Fi, chạy qua USB ADB hoặc dùng Root để kích hoạt.")
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -201,7 +202,7 @@ fun ConnectionScreen(
                 container = MaterialTheme.colorScheme.primaryContainer,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 title = "Wireless Debugging (Android 11+)",
-                subtitle = "Khởi động trực tiếp trên máy không cần cáp USB",
+                subtitle = tr("Khởi động trực tiếp trên máy không cần cáp USB"),
             )
 
             Surface(
@@ -227,15 +228,15 @@ fun ConnectionScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "Ghép nối nhanh qua thanh thông báo",
+                            tr("Ghép nối nhanh qua thanh thông báo"),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    StepLine("1", "Bật thông báo ghép nối bên dưới.")
-                    StepLine("2", "Vào Tùy chọn nhà phát triển > Gỡ lỗi qua Wi-Fi > Ghép nối bằng mã.")
-                    StepLine("3", "Kéo thanh thông báo xuống và nhập mã 6 số.")
+                    StepLine("1", tr("Bật thông báo ghép nối bên dưới."))
+                    StepLine("2", tr("Vào Tùy chọn nhà phát triển > Gỡ lỗi qua Wi-Fi > Ghép nối bằng mã."))
+                    StepLine("3", tr("Kéo thanh thông báo xuống và nhập mã 6 số."))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -247,7 +248,7 @@ fun ConnectionScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Bật thông báo ghép nối")
+                            Text(tr("Bật thông báo ghép nối"))
                         }
                         OutlinedButton(
                             onClick = { DeviceInfoRepository.openDeveloperSettings(context) },
@@ -258,14 +259,14 @@ fun ConnectionScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Tùy chọn nhà phát triển")
+                            Text(tr("Tùy chọn nhà phát triển"))
                         }
                     }
                 }
             }
 
             Text(
-                "Hoặc kết nối thủ công qua IP & Port",
+                tr("Hoặc kết nối thủ công qua IP & Port"),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -298,7 +299,7 @@ fun ConnectionScreen(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("Nhập mã ghép nối")
+                    Text(tr("Nhập mã ghép nối"))
                 }
                 FilledTonalButton(
                     onClick = {
@@ -312,7 +313,7 @@ fun ConnectionScreen(
                             } else {
                                 snackbarHostState.showSnackbar(
                                     ServerController.errorMessage
-                                        ?: "Không kết nối được tới $host:$targetPort.",
+                                        ?: tr("Không kết nối được tới $host:$targetPort."),
                                 )
                             }
                         }
@@ -324,7 +325,7 @@ fun ConnectionScreen(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("Kết nối & Khởi động")
+                    Text(tr("Kết nối & Khởi động"))
                 }
             }
             status.errorMessage?.takeIf { it.isNotBlank() }?.let { error ->
@@ -342,11 +343,11 @@ fun ConnectionScreen(
                 icon = Icons.Outlined.Usb,
                 container = MaterialTheme.colorScheme.secondaryContainer,
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                title = "USB Debugging (qua máy tính)",
-                subtitle = "Tương thích Android 7.0 – 15+",
+                title = tr("USB Debugging (qua máy tính)"),
+                subtitle = tr("Tương thích Android 7.0 – 15+"),
             )
             Text(
-                "Kết nối điện thoại với máy tính qua cáp USB (bật USB Debugging), sau đó chạy lệnh sau trên terminal máy tính:",
+                tr("Kết nối điện thoại với máy tính qua cáp USB (bật USB Debugging), sau đó chạy lệnh sau trên terminal máy tính:"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -362,7 +363,7 @@ fun ConnectionScreen(
                             if (prepared != null) {
                                 usbCommand = prepared.command
                             } else {
-                                viewModel.report("Không ghi được file khởi động USB ADB.")
+                                viewModel.report(tr("Không ghi được file khởi động USB ADB."))
                             }
                         }
                     },
@@ -374,7 +375,7 @@ fun ConnectionScreen(
                             strokeWidth = 2.dp,
                         )
                     } else {
-                        Text("Tạo lệnh USB")
+                        Text(tr("Tạo lệnh USB"))
                     }
                 }
             } else {
@@ -399,13 +400,13 @@ fun ConnectionScreen(
                             onClick = {
                                 clipboard.setText(AnnotatedString(command))
                                 scope.launch {
-                                    snackbarHostState.showSnackbar("Đã sao chép lệnh ADB")
+                                    snackbarHostState.showSnackbar(tr("Đã sao chép lệnh ADB"))
                                 }
                             },
                         ) {
                             Icon(
                                 Icons.Outlined.ContentCopy,
-                                contentDescription = "Sao chép lệnh",
+                                contentDescription = tr("Sao chép lệnh"),
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -420,8 +421,8 @@ fun ConnectionScreen(
                 icon = Icons.Outlined.Shield,
                 container = MaterialTheme.colorScheme.tertiaryContainer,
                 tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                title = "Chế độ Root (Magisk / KernelSU / APatch)",
-                subtitle = "Dành cho thiết bị đã Root: chạy trực tiếp với UID 0",
+                title = tr("Chế độ Root (Magisk / KernelSU / APatch)"),
+                subtitle = tr("Dành cho thiết bị đã Root: chạy trực tiếp với UID 0"),
             )
             FilledTonalButton(onClick = { viewModel.start("Root") }) {
                 Icon(
@@ -430,7 +431,7 @@ fun ConnectionScreen(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.width(6.dp))
-                Text("Khởi động bằng Root (su)")
+                Text(tr("Khởi động bằng Root (su)"))
             }
         }
     }
@@ -465,26 +466,26 @@ private fun PairingDialog(
 
     AlertDialog(
         onDismissRequest = { if (!pairing) onDismiss() },
-        title = { Text("Ghép nối Wireless Debugging") },
+        title = { Text(tr("Ghép nối Wireless Debugging")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "1. Mở Tùy chọn nhà phát triển > Gỡ lỗi qua Wi-Fi\n" +
-                        "2. Chọn \"Ghép nối thiết bị bằng mã ghép nối\"\n" +
-                        "3. Nhập mã 6 chữ số và số cổng hiển thị trên màn hình:",
+                    tr("1. Mở Tùy chọn nhà phát triển > Gỡ lỗi qua Wi-Fi\n") +
+                        tr("2. Chọn \"Ghép nối thiết bị bằng mã ghép nối\"\n") +
+                        tr("3. Nhập mã 6 chữ số và số cổng hiển thị trên màn hình:"),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedTextField(
                     value = code,
                     onValueChange = { code = it.filter(Char::isDigit).take(6) },
-                    label = { Text("Mã ghép nối (6 số)") },
+                    label = { Text(tr("Mã ghép nối (6 số)")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 OutlinedTextField(
                     value = pairingPort,
                     onValueChange = { pairingPort = it.filter(Char::isDigit).take(5) },
-                    label = { Text("Cổng ghép nối (VD: 37123)") },
+                    label = { Text(tr("Cổng ghép nối (VD: 37123)")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
@@ -515,7 +516,7 @@ private fun PairingDialog(
                             onDismiss()
                         } else {
                             pairError = ServerController.errorMessage
-                                ?: "Ghép nối thất bại. Kiểm tra lại mã và cổng."
+                                ?: tr("Ghép nối thất bại. Kiểm tra lại mã và cổng.")
                         }
                     }
                 },
@@ -526,12 +527,12 @@ private fun PairingDialog(
                         strokeWidth = 2.dp,
                     )
                 } else {
-                    Text("Ghép nối")
+                    Text(tr("Ghép nối"))
                 }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !pairing) { Text("Hủy") }
+            TextButton(onClick = onDismiss, enabled = !pairing) { Text(tr("Hủy")) }
         },
     )
 }

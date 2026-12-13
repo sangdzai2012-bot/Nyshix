@@ -55,6 +55,7 @@ import com.nyshix.app.core.ShellRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nyshix.systemmanager.compose.i18n.tr
 
 private val VALID_PACKAGE_NAME = Regex("^[a-zA-Z0-9._]+$")
 
@@ -91,10 +92,10 @@ fun LabsScreen(
             }
             toast(
                 when {
-                    value == null && ok -> "Đã gửi lệnh đặt lại mật độ."
-                    value == null -> "Không đặt lại được. Lệnh wm density cần quyền root."
-                    ok -> "Đã gửi lệnh đặt DPI $value."
-                    else -> "Không đổi được DPI. Lệnh wm density cần quyền root."
+                    value == null && ok -> tr("Đã gửi lệnh đặt lại mật độ.")
+                    value == null -> tr("Không đặt lại được. Lệnh wm density cần quyền root.")
+                    ok -> tr("Đã gửi lệnh đặt DPI $value.")
+                    else -> tr("Không đổi được DPI. Lệnh wm density cần quyền root.")
                 },
             )
         }
@@ -107,9 +108,9 @@ fun LabsScreen(
             }
             toast(
                 if (ok) {
-                    "Đã gửi lệnh ${action.label}."
+                    tr("Đã gửi lệnh ${action.label}.")
                 } else {
-                    "Không thực hiện được. Thiết bị không cấp su hoặc lệnh bị từ chối."
+                    tr("Không thực hiện được. Thiết bị không cấp su hoặc lệnh bị từ chối.")
                 },
             )
         }
@@ -118,7 +119,7 @@ fun LabsScreen(
     fun runAppOps(packageName: String, reset: Boolean) {
         val trimmed = packageName.trim()
         if (!VALID_PACKAGE_NAME.matches(trimmed)) {
-            toast("Tên package không hợp lệ.")
+            toast(tr("Tên package không hợp lệ."))
             return
         }
         scope.launch {
@@ -132,15 +133,15 @@ fun LabsScreen(
             if (reset) {
                 toast(
                     if (result.exitCode == 0) {
-                        "Đã đặt lại AppOps cho $trimmed"
+                        tr("Đã đặt lại AppOps cho $trimmed")
                     } else {
-                        "Đặt lại AppOps thất bại (mã ${result.exitCode})"
+                        tr("Đặt lại AppOps thất bại (mã ${result.exitCode})")
                     },
                 )
             } else {
                 appOpsTarget = trimmed
                 appOpsOutput = result.stdout.ifBlank {
-                    result.stderr.ifBlank { "Không có dữ liệu AppOps." }
+                    result.stderr.ifBlank { tr("Không có dữ liệu AppOps.") }
                 }
             }
         }
@@ -155,31 +156,31 @@ fun LabsScreen(
     ) {
         ToolTile(
             title = "ADB Shell Terminal",
-            description = "Chạy lệnh shell tương tác kèm lịch sử và kiểm tra an toàn",
+            description = tr("Chạy lệnh shell tương tác kèm lịch sử và kiểm tra an toàn"),
             icon = Icons.Outlined.Terminal,
             iconBackground = MaterialTheme.colorScheme.primaryContainer,
             iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
             onClick = onOpenShell,
         )
         ToolTile(
-            title = "Thông tin & Chẩn đoán hệ thống",
-            description = "Xem CPU, RAM, pin, kernel, SELinux và xuất báo cáo",
+            title = tr("Thông tin & Chẩn đoán hệ thống"),
+            description = tr("Xem CPU, RAM, pin, kernel, SELinux và xuất báo cáo"),
             icon = Icons.Outlined.MonitorHeart,
             iconBackground = MaterialTheme.colorScheme.secondaryContainer,
             iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
             onClick = onOpenDiagnostics,
         )
         ToolTile(
-            title = "Mật độ hiển thị (DPI)",
-            description = "Tùy chỉnh DPI màn hình hoặc khôi phục thông số gốc",
+            title = tr("Mật độ hiển thị (DPI)"),
+            description = tr("Tùy chỉnh DPI màn hình hoặc khôi phục thông số gốc"),
             icon = Icons.Outlined.AspectRatio,
             iconBackground = MaterialTheme.colorScheme.tertiaryContainer,
             iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
             onClick = { showDpi = true },
         )
         ToolTile(
-            title = "Điều khiển nguồn nâng cao",
-            description = "Khởi động lại máy, vào chế độ Recovery hoặc Bootloader",
+            title = tr("Điều khiển nguồn nâng cao"),
+            description = tr("Khởi động lại máy, vào chế độ Recovery hoặc Bootloader"),
             icon = Icons.Outlined.PowerSettingsNew,
             iconBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
             iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -187,7 +188,7 @@ fun LabsScreen(
         )
         ToolTile(
             title = "App Operations (AppOps)",
-            description = "Kiểm tra và đặt lại quyền vận hành chi tiết theo gói",
+            description = tr("Kiểm tra và đặt lại quyền vận hành chi tiết theo gói"),
             icon = Icons.Outlined.Security,
             iconBackground = MaterialTheme.colorScheme.primaryContainer,
             iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -218,10 +219,10 @@ fun LabsScreen(
     pendingPower?.let { action ->
         AlertDialog(
             onDismissRequest = { pendingPower = null },
-            title = { Text("Xác nhận thao tác nguồn") },
+            title = { Text(tr("Xác nhận thao tác nguồn")) },
             text = {
                 Text(
-                    "Thao tác này sẽ ${action.label}. Cần quyền root (su) và chỉ thành công khi hệ thống chấp nhận lệnh.",
+                    tr("Thao tác này sẽ ${action.label}. Cần quyền root (su) và chỉ thành công khi hệ thống chấp nhận lệnh."),
                 )
             },
             confirmButton = {
@@ -231,11 +232,11 @@ fun LabsScreen(
                         runPower(action)
                     },
                 ) {
-                    Text("Thực hiện")
+                    Text(tr("Thực hiện"))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingPower = null }) { Text("Hủy") }
+                TextButton(onClick = { pendingPower = null }) { Text(tr("Hủy")) }
             },
         )
     }
@@ -273,7 +274,7 @@ fun LabsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { appOpsOutput = null }) { Text("Đóng") }
+                TextButton(onClick = { appOpsOutput = null }) { Text(tr("Đóng")) }
             },
         )
     }
@@ -343,14 +344,14 @@ private fun DpiDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Mật độ hiển thị (DPI)") },
+        title = { Text(tr("Mật độ hiển thị (DPI)")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Thay đổi mật độ điểm ảnh màn hình qua lệnh wm density.")
+                Text(tr("Thay đổi mật độ điểm ảnh màn hình qua lệnh wm density."))
                 OutlinedTextField(
                     value = dpi,
                     onValueChange = { dpi = it.filter(Char::isDigit).take(3) },
-                    label = { Text("DPI màn hình (VD: 400, 480)") },
+                    label = { Text(tr("DPI màn hình (VD: 400, 480)")) },
                     singleLine = true,
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = KeyboardType.Number,
@@ -365,13 +366,13 @@ private fun DpiDialog(
                     if (value != null && value in 120..800) onApply(value)
                 },
             ) {
-                Text("Áp dụng")
+                Text(tr("Áp dụng"))
             }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = { onApply(null) }) { Text("Mặc định") }
-                TextButton(onClick = onDismiss) { Text("Hủy") }
+                TextButton(onClick = { onApply(null) }) { Text(tr("Mặc định")) }
+                TextButton(onClick = onDismiss) { Text(tr("Hủy")) }
             }
         },
     )
@@ -384,22 +385,22 @@ private fun PowerDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Điều khiển nguồn") },
+        title = { Text(tr("Điều khiển nguồn")) },
         text = {
             Column {
-                PowerRow(Icons.Outlined.RestartAlt, "Khởi động lại thiết bị") {
-                    onSelect(PowerAction("", "khởi động lại"))
+                PowerRow(Icons.Outlined.RestartAlt, tr("Khởi động lại thiết bị")) {
+                    onSelect(PowerAction("", tr("khởi động lại")))
                 }
-                PowerRow(Icons.Outlined.Build, "Vào Recovery") {
-                    onSelect(PowerAction("recovery", "vào Recovery"))
+                PowerRow(Icons.Outlined.Build, tr("Vào Recovery")) {
+                    onSelect(PowerAction("recovery", tr("vào Recovery")))
                 }
-                PowerRow(Icons.Outlined.Terminal, "Vào Bootloader") {
-                    onSelect(PowerAction("bootloader", "vào Bootloader"))
+                PowerRow(Icons.Outlined.Terminal, tr("Vào Bootloader")) {
+                    onSelect(PowerAction("bootloader", tr("vào Bootloader")))
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Hủy") }
+            TextButton(onClick = onDismiss) { Text(tr("Hủy")) }
         },
     )
 }
@@ -432,7 +433,7 @@ private fun AppOpsDialog(
         title = { Text("App Operations (AppOps)") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Kiểm tra và điều chỉnh quyền vận hành chi tiết (AppOps) của ứng dụng Android.")
+                Text(tr("Kiểm tra và điều chỉnh quyền vận hành chi tiết (AppOps) của ứng dụng Android."))
                 OutlinedTextField(
                     value = packageName,
                     onValueChange = { packageName = it.trim() },
@@ -449,7 +450,7 @@ private fun AppOpsDialog(
                     if (pkg.isNotEmpty()) onCheck(pkg)
                 },
             ) {
-                Text("Kiểm tra")
+                Text(tr("Kiểm tra"))
             }
         },
         dismissButton = {
@@ -460,9 +461,9 @@ private fun AppOpsDialog(
                         if (pkg.isNotEmpty()) onReset(pkg)
                     },
                 ) {
-                    Text("Đặt lại")
+                    Text(tr("Đặt lại"))
                 }
-                TextButton(onClick = onDismiss) { Text("Hủy") }
+                TextButton(onClick = onDismiss) { Text(tr("Hủy")) }
             }
         },
     )

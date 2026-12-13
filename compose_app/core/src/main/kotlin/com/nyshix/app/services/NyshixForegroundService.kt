@@ -29,6 +29,14 @@ class NyshixForegroundService : Service() {
         const val EXTRA_UID = "extra_uid"
         const val EXTRA_METHOD = "extra_method"
 
+        /** How often the watchdog looks at the daemon. */
+        private const val WATCHDOG_INTERVAL_MS = 15_000L
+        /** Restarts allowed before the watchdog gives up and stops. */
+        private const val WATCHDOG_MAX_RESTARTS = 3
+        private const val WATCHDOG_FIRST_BACKOFF_MS = 20_000L
+        private const val WATCHDOG_MAX_BACKOFF_MS = 120_000L
+        private const val STOPPED_NOTIFICATION_ID = 1002
+
         fun start(context: Context, uid: Int = 2000, method: String = "Wireless Debugging") {
             val intent = Intent(context, NyshixForegroundService::class.java).apply {
                 action = ACTION_START
@@ -134,37 +142,93 @@ class NyshixForegroundService : Service() {
         }
     }
 
+    /**
+     * Restart the daemon when it drops, but never in a fast loop.
+     *
+     * Every restart opens a new ADB connection, and Android posts a "Wireless debugging"
+     * notice for each one. The old loop checked every 5 s and reset its retry count after
+     * every successful restart, so a daemon that came back and died again made the phone
+     * flash that notice forever. Now a drop must be seen twice, each retry waits longer
+     * than the one before, and after [WATCHDOG_MAX_RESTARTS] the watchdog stops and says
+     * why instead of trying again.
+     */
     private fun ensureWatchdogLoop() {
         if (!watchdogRunning.compareAndSet(false, true)) return
         Thread({
-            var retries = 0
+            var unhealthy = 0
+            var restarts = 0
+            var backoffMs = WATCHDOG_FIRST_BACKOFF_MS
             while (watchdogRunning.get() && !userStopped) {
                 try {
-                    Thread.sleep(5_000)
+                    Thread.sleep(WATCHDOG_INTERVAL_MS)
                 } catch (_: InterruptedException) {
                     break
                 }
                 if (!watchdogRunning.get() || userStopped) break
                 val enabled = runCatching { SettingsRepository(applicationContext).load().watchdogEnabled }
                     .getOrDefault(true)
-                if (!enabled) continue
+                if (!enabled) {
+                    unhealthy = 0
+                    continue
+                }
 
-                if (!NyshixBinderProvider.hasBinder() || !NyshixStarter.isReady) {
-                    if (retries >= 5) {
-                        Log.w(TAG, "Watchdog max retries reached; stopping")
+                if (NyshixBinderProvider.hasBinder() && NyshixStarter.isReady) {
+                    unhealthy = 0
+                    continue
+                }
+
+                unhealthy++
+                if (unhealthy < 2) continue
+
+                if (restarts >= WATCHDOG_MAX_RESTARTS) {
+                    Log.w(TAG, "Watchdog gave up after $restarts restarts")
+                    notifyStopped()
+                    watchdogRunning.set(false)
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                    return@Thread
+                }
+
+                restarts++
+                Log.w(TAG, "Watchdog restart #$restarts after $unhealthy failed checks")
+                val ok = ServerController.restart(applicationContext)
+                unhealthy = 0
+                if (ok) {
+                    backoffMs = WATCHDOG_FIRST_BACKOFF_MS
+                } else {
+                    try {
+                        Thread.sleep(backoffMs)
+                    } catch (_: InterruptedException) {
                         break
                     }
-                    retries++
-                    Log.w(TAG, "Watchdog detected dropped daemon; restart attempt #$retries")
-                    val method = ServerController.startMethod
-                    val ok = ServerController.restart(applicationContext)
-                    if (ok) retries = 0
-                } else {
-                    retries = 0
+                    backoffMs = (backoffMs * 2).coerceAtMost(WATCHDOG_MAX_BACKOFF_MS)
                 }
             }
             watchdogRunning.set(false)
         }, "nyshix-watchdog").apply { isDaemon = true }.start()
+    }
+
+    /** One dismissable notice after the watchdog gives up, in place of a retry loop. */
+    private fun notifyStopped() {
+        try {
+            val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                .setContentTitle("Nyshix đã dừng")
+                .setContentText("Server không giữ được kết nối. Kiểm tra Wireless Debugging rồi khởi động lại.")
+                .setStyle(
+                    NotificationCompat.BigTextStyle().bigText(
+                        "Server không giữ được kết nối. Kiểm tra Wireless Debugging còn bật, " +
+                            "rồi mở Nyshix và khởi động lại Server.",
+                    ),
+                )
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+                .build()
+            getSystemService(NotificationManager::class.java)
+                .notify(STOPPED_NOTIFICATION_ID, notification)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not post the stop notification", t)
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

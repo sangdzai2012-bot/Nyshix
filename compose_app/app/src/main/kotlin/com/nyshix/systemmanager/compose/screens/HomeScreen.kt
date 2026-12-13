@@ -82,6 +82,7 @@ import com.nyshix.app.core.ServerStatus
 import com.nyshix.app.services.NyshixStarter
 import com.nyshix.systemmanager.compose.ui.ServerViewModel
 import kotlinx.coroutines.launch
+import com.nyshix.systemmanager.compose.i18n.tr
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -113,7 +114,7 @@ fun HomeScreen(
             scope.launch {
                 val prepared = viewModel.prepareUsb()
                 if (prepared == null) {
-                    viewModel.report("Không ghi được file khởi động USB ADB.")
+                    viewModel.report(tr("Không ghi được file khởi động USB ADB."))
                 } else {
                     usbCommand = prepared
                     showUsbDialog = true
@@ -163,22 +164,22 @@ fun HomeScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Tổng quan quyền hạn",
+                        tr("Tổng quan quyền hạn"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        "Các ứng dụng sử dụng API Nyshix / Shizuku",
+                        tr("Các ứng dụng sử dụng API Nyshix / Shizuku"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                TextButton(onClick = onOpenPermissions) { Text("Chi tiết") }
+                TextButton(onClick = onOpenPermissions) { Text(tr("Chi tiết")) }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatCard(
-                    label = "Đã cấp phép",
+                    label = tr("Đã cấp phép"),
                     count = status.authorizedAppsCount,
                     icon = Icons.Outlined.VerifiedUser,
                     container = MaterialTheme.colorScheme.primaryContainer,
@@ -187,7 +188,7 @@ fun HomeScreen(
                     onClick = onOpenPermissions,
                 )
                 StatCard(
-                    label = "Chờ duyệt",
+                    label = tr("Chờ duyệt"),
                     count = status.pendingAppsCount,
                     icon = Icons.Outlined.Schedule,
                     container = MaterialTheme.colorScheme.tertiaryContainer,
@@ -196,7 +197,7 @@ fun HomeScreen(
                     onClick = onOpenPermissions,
                 )
                 StatCard(
-                    label = "Từ chối",
+                    label = tr("Từ chối"),
                     count = status.deniedAppsCount,
                     icon = Icons.Outlined.Block,
                     container = MaterialTheme.colorScheme.errorContainer,
@@ -208,12 +209,12 @@ fun HomeScreen(
 
             Column {
                 Text(
-                    "Thao tác nhanh",
+                    tr("Thao tác nhanh"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    "Truy cập nhanh cấu hình ADB và công cụ hệ thống",
+                    tr("Truy cập nhanh cấu hình ADB và công cụ hệ thống"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -221,7 +222,7 @@ fun HomeScreen(
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QuickActionCard(
-                    title = "Ghép nối Wi-Fi",
+                    title = tr("Ghép nối Wi-Fi"),
                     subtitle = "Wireless Debugging",
                     icon = Icons.Outlined.WifiTethering,
                     iconBackground = MaterialTheme.colorScheme.primaryContainer,
@@ -230,8 +231,8 @@ fun HomeScreen(
                     onClick = onOpenConnection,
                 )
                 QuickActionCard(
-                    title = "Hướng dẫn USB",
-                    subtitle = "Lệnh ADB máy tính",
+                    title = tr("Hướng dẫn USB"),
+                    subtitle = tr("Lệnh ADB máy tính"),
                     icon = Icons.Outlined.Usb,
                     iconBackground = MaterialTheme.colorScheme.secondaryContainer,
                     iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -242,7 +243,7 @@ fun HomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QuickActionCard(
                     title = "ADB Shell",
-                    subtitle = "Terminal tương tác",
+                    subtitle = tr("Terminal tương tác"),
                     icon = Icons.Outlined.Terminal,
                     iconBackground = MaterialTheme.colorScheme.tertiaryContainer,
                     iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -250,8 +251,8 @@ fun HomeScreen(
                     onClick = onOpenShell,
                 )
                 QuickActionCard(
-                    title = "Công cụ Labs",
-                    subtitle = "AppOps, DPI, Nguồn",
+                    title = tr("Công cụ Labs"),
+                    subtitle = tr("AppOps, DPI, Nguồn"),
                     icon = Icons.Outlined.Build,
                     iconBackground = MaterialTheme.colorScheme.primaryContainer,
                     iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -261,7 +262,7 @@ fun HomeScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QuickActionCard(
-                    title = "Chẩn đoán máy",
+                    title = tr("Chẩn đoán máy"),
                     subtitle = "RAM, CPU, SELinux",
                     icon = Icons.Outlined.MonitorHeart,
                     iconBackground = MaterialTheme.colorScheme.secondaryContainer,
@@ -270,8 +271,8 @@ fun HomeScreen(
                     onClick = onOpenDiagnostics,
                 )
                 QuickActionCard(
-                    title = "Làm mới",
-                    subtitle = "Cập nhật trạng thái",
+                    title = tr("Làm mới"),
+                    subtitle = tr("Cập nhật trạng thái"),
                     icon = Icons.Outlined.Refresh,
                     iconBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
                     iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -332,9 +333,9 @@ private fun ServerHero(
             badgeBg = cs.primary
             badgeFg = cs.onPrimary
             borderColor = cs.primary.copy(alpha = 0.35f)
-            statusLabel = "Đang chạy"
-            statusTitle = "Nyshix Server đang hoạt động"
-            statusSubtitle = "Sẵn sàng cấp quyền & thực thi lệnh hệ thống"
+            statusLabel = tr("Đang chạy")
+            statusTitle = tr("Nyshix Server đang hoạt động")
+            statusSubtitle = tr("Sẵn sàng cấp quyền & thực thi lệnh hệ thống")
             statusIcon = Icons.Outlined.VerifiedUser
         }
         starting -> {
@@ -342,9 +343,9 @@ private fun ServerHero(
             badgeBg = cs.tertiary
             badgeFg = cs.onTertiary
             borderColor = cs.tertiary.copy(alpha = 0.35f)
-            statusLabel = "Đang kết nối"
-            statusTitle = "Đang khởi chạy Nyshix..."
-            statusSubtitle = "Đang kiểm tra kết nối và tiến trình daemon"
+            statusLabel = tr("Đang kết nối")
+            statusTitle = tr("Đang khởi chạy Nyshix...")
+            statusSubtitle = tr("Đang kiểm tra kết nối và tiến trình daemon")
             statusIcon = Icons.Outlined.Sync
         }
         waiting -> {
@@ -352,9 +353,9 @@ private fun ServerHero(
             badgeBg = cs.tertiaryContainer
             badgeFg = cs.onTertiaryContainer
             borderColor = cs.tertiary.copy(alpha = 0.45f)
-            statusLabel = "Cần ghép nối"
-            statusTitle = "Chưa ghép nối thiết bị"
-            statusSubtitle = "Cần ghép nối Wireless Debugging hoặc chạy qua USB ADB"
+            statusLabel = tr("Cần ghép nối")
+            statusTitle = tr("Chưa ghép nối thiết bị")
+            statusSubtitle = tr("Cần ghép nối Wireless Debugging hoặc chạy qua USB ADB")
             statusIcon = Icons.Outlined.LinkOff
         }
         isError -> {
@@ -362,9 +363,9 @@ private fun ServerHero(
             badgeBg = cs.error
             badgeFg = cs.onError
             borderColor = cs.error.copy(alpha = 0.4f)
-            statusLabel = "Lỗi khởi động"
-            statusTitle = "Không thể khởi chạy Server"
-            statusSubtitle = "Kiểm tra quyền hoặc kết nối bên dưới"
+            statusLabel = tr("Lỗi khởi động")
+            statusTitle = tr("Không thể khởi chạy Server")
+            statusSubtitle = tr("Kiểm tra quyền hoặc kết nối bên dưới")
             statusIcon = Icons.Outlined.ErrorOutline
         }
         else -> {
@@ -372,9 +373,9 @@ private fun ServerHero(
             badgeBg = cs.surfaceContainerHighest
             badgeFg = cs.onSurfaceVariant
             borderColor = cs.outlineVariant.copy(alpha = 0.7f)
-            statusLabel = "Chưa kích hoạt"
-            statusTitle = "Nyshix Server đang dừng"
-            statusSubtitle = "Chọn phương thức và ghép nối để bắt đầu"
+            statusLabel = tr("Chưa kích hoạt")
+            statusTitle = tr("Nyshix Server đang dừng")
+            statusSubtitle = tr("Chọn phương thức và ghép nối để bắt đầu")
             statusIcon = Icons.Outlined.PowerSettingsNew
         }
     }
@@ -468,7 +469,7 @@ private fun ServerHero(
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "Phương thức khởi động",
+                            tr("Phương thức khởi động"),
                             style = MaterialTheme.typography.labelSmall,
                             color = cs.onSurfaceVariant,
                         )
@@ -492,14 +493,14 @@ private fun ServerHero(
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MetadataTile(
-                    label = "UID tiến trình",
+                    label = tr("UID tiến trình"),
                     value = status.uid?.let { uid ->
                         when (uid) {
                             0 -> "0 (root)"
                             2000 -> "2000 (shell)"
                             else -> uid.toString()
                         }
-                    } ?: "Chưa cấp",
+                    } ?: tr("Chưa cấp"),
                     modifier = Modifier.weight(1f),
                 )
                 MetadataTile(
@@ -510,12 +511,12 @@ private fun ServerHero(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MetadataTile(
-                    label = "Phiên bản Core",
+                    label = tr("Phiên bản Core"),
                     value = "v${status.version}",
                     modifier = Modifier.weight(1f),
                 )
                 MetadataTile(
-                    label = "Thời gian chạy",
+                    label = tr("Thời gian chạy"),
                     value = if (running) formatUptime(status.uptimeSecs) else "--:--:--",
                     modifier = Modifier.weight(1f),
                 )
@@ -560,24 +561,24 @@ private fun ServerHero(
                         OutlinedButton(onClick = onOpenConnection) {
                             Icon(Icons.Outlined.Link, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Ghép nối ngay")
+                            Text(tr("Ghép nối ngay"))
                         }
                     }
                     Button(onClick = onStart, enabled = !busy) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Bắt đầu Server")
+                        Text(tr("Bắt đầu Server"))
                     }
                 } else {
                     OutlinedButton(onClick = onRestart, enabled = !busy) {
                         Icon(Icons.Outlined.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Khởi động lại")
+                        Text(tr("Khởi động lại"))
                     }
                     FilledTonalButton(onClick = onStop, enabled = !busy) {
                         Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Dừng Server")
+                        Text(tr("Dừng Server"))
                     }
                 }
             }
@@ -594,13 +595,13 @@ private fun MethodMenu(
     var expanded by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { expanded = true }, enabled = enabled) {
-            Text("Đổi")
+            Text(tr("Đổi"))
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             listOf(
                 "Wireless Debugging" to "Wireless Debugging",
-                "USB ADB" to "USB ADB (máy tính)",
+                "USB ADB" to tr("USB ADB (máy tính)"),
                 "Root" to "Root (su)",
             ).forEach { (value, label) ->
                 DropdownMenuItem(
@@ -765,11 +766,11 @@ private fun UsbAdbDialog(
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Khởi động qua USB ADB") },
+        title = { Text(tr("Khởi động qua USB ADB")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("1. Bật Gỡ lỗi USB trên điện thoại rồi cắm cáp vào máy tính.")
-                Text("2. Chạy lệnh này trên máy tính:")
+                Text(tr("1. Bật Gỡ lỗi USB trên điện thoại rồi cắm cáp vào máy tính."))
+                Text(tr("2. Chạy lệnh này trên máy tính:"))
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     shape = MaterialTheme.shapes.medium,
@@ -783,16 +784,16 @@ private fun UsbAdbDialog(
                         fontFamily = FontFamily.Monospace,
                     )
                 }
-                Text("3. Nhấn \"Kiểm tra\". Nyshix sẽ chờ starter tối đa 2 phút.")
+                Text(tr("3. Nhấn \"Kiểm tra\". Nyshix sẽ chờ starter tối đa 2 phút."))
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm) { Text("Kiểm tra") }
+            Button(onClick = onConfirm) { Text(tr("Kiểm tra")) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onCancel) { Text("Hủy") }
-                TextButton(onClick = onCopy) { Text("Sao chép") }
+                TextButton(onClick = onCancel) { Text(tr("Hủy")) }
+                TextButton(onClick = onCopy) { Text(tr("Sao chép")) }
             }
         },
     )

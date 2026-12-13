@@ -60,6 +60,7 @@ import com.nyshix.systemmanager.compose.ui.AppIcon
 import com.nyshix.systemmanager.compose.ui.PermissionFilter
 import com.nyshix.systemmanager.compose.ui.PermissionsViewModel
 import kotlinx.coroutines.launch
+import com.nyshix.systemmanager.compose.i18n.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,7 +112,7 @@ fun PermissionsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
-            placeholder = { Text("Tìm theo tên hoặc package...") },
+            placeholder = { Text(tr("Tìm theo tên hoặc package...")) },
             leadingIcon = {
                 Icon(Icons.Outlined.Search, contentDescription = null)
             },
@@ -128,22 +129,22 @@ fun PermissionsScreen(
             FilterChip(
                 selected = filter == null,
                 onClick = { viewModel.setFilter(null) },
-                label = { Text("Tất cả (${requested.size})") },
+                label = { Text(tr("Tất cả (${requested.size})")) },
             )
             FilterChip(
                 selected = filter == PermissionFilter.AUTHORIZED,
                 onClick = { viewModel.setFilter(PermissionFilter.AUTHORIZED) },
-                label = { Text("Đã cấp ($authorized)") },
+                label = { Text(tr("Đã cấp ($authorized)")) },
             )
             FilterChip(
                 selected = filter == PermissionFilter.PENDING,
                 onClick = { viewModel.setFilter(PermissionFilter.PENDING) },
-                label = { Text("Chờ duyệt ($pending)") },
+                label = { Text(tr("Chờ duyệt ($pending)")) },
             )
             FilterChip(
                 selected = filter == PermissionFilter.DENIED,
                 onClick = { viewModel.setFilter(PermissionFilter.DENIED) },
-                label = { Text("Từ chối ($denied)") },
+                label = { Text(tr("Từ chối ($denied)")) },
             )
         }
 
@@ -213,8 +214,8 @@ private fun EmptyPermissions(hasApps: Boolean) {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            if (hasApps) "Không tìm thấy ứng dụng phù hợp"
-            else "Chưa có ứng dụng nào yêu cầu quyền",
+            if (hasApps) tr("Không tìm thấy ứng dụng phù hợp")
+            else tr("Chưa có ứng dụng nào yêu cầu quyền"),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -269,27 +270,27 @@ private fun StatusChip(status: String) {
     val foreground: androidx.compose.ui.graphics.Color
     when (status) {
         "authorized" -> {
-            label = "Đã cấp"
+            label = tr("Đã cấp")
             background = cs.primaryContainer
             foreground = cs.onPrimaryContainer
         }
         "pending" -> {
-            label = "Chờ duyệt"
+            label = tr("Chờ duyệt")
             background = cs.tertiaryContainer
             foreground = cs.onTertiaryContainer
         }
         "denied" -> {
-            label = "Từ chối"
+            label = tr("Từ chối")
             background = cs.errorContainer
             foreground = cs.onErrorContainer
         }
         "revoked" -> {
-            label = "Đã thu hồi"
+            label = tr("Đã thu hồi")
             background = cs.surfaceContainerHighest
             foreground = cs.onSurfaceVariant
         }
         else -> {
-            label = "Chưa cấp"
+            label = tr("Chưa cấp")
             background = cs.surfaceContainerHigh
             foreground = cs.onSurfaceVariant
         }
@@ -345,7 +346,7 @@ private fun PermissionSheet(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        "UID: ${app.uid} • Phiên bản: ${app.version}",
+                        tr("UID: ${app.uid} • Phiên bản: ${app.version}"),
                         style = MaterialTheme.typography.labelSmall,
                         color = cs.onSurfaceVariant,
                     )
@@ -353,12 +354,12 @@ private fun PermissionSheet(
             }
 
             Text(
-                "Quyền Shizuku",
+                tr("Quyền Shizuku"),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                "Nyshix chạy server Shizuku ngay trong máy. Cấp quyền ở đây để ứng dụng dùng được API hệ thống qua Shizuku (cần bật Server trước).",
+                tr("Nyshix chạy server Shizuku ngay trong máy. Cấp quyền ở đây để ứng dụng dùng được API hệ thống qua Shizuku (cần bật Server trước)."),
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
             )
@@ -372,9 +373,9 @@ private fun PermissionSheet(
                 if (ok) onDismiss()
                 onMessage(
                     if (ok) {
-                        if (revoke) "Đã thu hồi quyền Shizuku" else "Đã cấp quyền Shizuku"
+                        if (revoke) tr("Đã thu hồi quyền Shizuku") else tr("Đã cấp quyền Shizuku")
                     } else {
-                        "Không thể cập nhật quyền. Kiểm tra server Shizuku rồi thử lại."
+                        tr("Không thể cập nhật quyền. Kiểm tra server Shizuku rồi thử lại.")
                     },
                 )
             }
@@ -390,7 +391,7 @@ private fun PermissionSheet(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = cs.error),
                     border = BorderStroke(1.dp, cs.error),
                 ) {
-                    Text(if (busy) "Đang thu hồi..." else "Thu hồi quyền")
+                    Text(if (busy) tr("Đang thu hồi...") else tr("Thu hồi quyền"))
                 }
             } else {
                 Button(
@@ -401,7 +402,7 @@ private fun PermissionSheet(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(if (busy) "Đang cấp quyền..." else "Cấp quyền")
+                    Text(if (busy) tr("Đang cấp quyền...") else tr("Cấp quyền"))
                 }
             }
         }

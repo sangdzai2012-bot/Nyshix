@@ -23,6 +23,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nyshix.app.core.ThemeModeSetting
+import com.nyshix.systemmanager.compose.i18n.Strings
+import com.nyshix.systemmanager.compose.i18n.tr
 import com.nyshix.systemmanager.compose.navigation.TopDestination
 import com.nyshix.systemmanager.compose.screens.AppManagerScreen
 import com.nyshix.systemmanager.compose.screens.ConnectionScreen
@@ -54,6 +57,7 @@ import com.nyshix.systemmanager.compose.ui.NavItem
 import com.nyshix.systemmanager.compose.ui.PermissionsViewModel
 import com.nyshix.systemmanager.compose.ui.ServerViewModel
 import com.nyshix.systemmanager.compose.ui.SettingsViewModel
+import com.nyshix.systemmanager.compose.i18n.tr
 
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_SHELL = "shell"
@@ -65,6 +69,9 @@ fun NyshixRoot(
     settingsViewModel: SettingsViewModel = viewModel(),
 ) {
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+    // The whole UI reads text through Strings.translate(), so switching the language here
+    // re-renders every screen without a restart.
+    SideEffect { Strings.language = settings.language }
     val systemDark = isSystemInDarkTheme()
     val dark = when (settings.themeMode) {
         ThemeModeSetting.LIGHT -> false
@@ -128,7 +135,7 @@ fun NyshixApp(
     BackHandler(enabled = overlay != null) { overlay = null }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val expanded = maxWidth >= 600.dp
+        val expanded = maxWidth >= 600.dp && maxHeight >= 480.dp
 
         Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -145,7 +152,7 @@ fun NyshixApp(
                             IconButton(onClick = { overlay = null }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Quay lại",
+                                    contentDescription = tr("Quay lại"),
                                 )
                             }
                         }
@@ -157,7 +164,7 @@ fun NyshixApp(
                     actions = {
                         if (route != ROUTE_SETTINGS) {
                             IconButton(onClick = { overlay = ROUTE_SETTINGS }) {
-                                Icon(Icons.Outlined.Settings, contentDescription = "Cài đặt")
+                                Icon(Icons.Outlined.Settings, contentDescription = tr("Cài đặt"))
                             }
                         }
                     },
@@ -166,7 +173,7 @@ fun NyshixApp(
             bottomBar = {
                 if (!expanded && isTopLevel) {
                     ExpressiveNavigationBar(
-                        items = destinations.map { NavItem(it.label, it.icon, it.selectedIcon) },
+                        items = destinations.map { NavItem(tr(it.label), it.icon, it.selectedIcon) },
                         selectedIndex = tab,
                         onItemSelected = { index -> tab = index },
                     )
@@ -176,7 +183,7 @@ fun NyshixApp(
             Row(Modifier.fillMaxSize().padding(innerPadding)) {
                 if (expanded && isTopLevel) {
                     ExpressiveNavigationRail(
-                        items = destinations.map { NavItem(it.label, it.icon, it.selectedIcon) },
+                        items = destinations.map { NavItem(tr(it.label), it.icon, it.selectedIcon) },
                         selectedIndex = tab,
                         onItemSelected = { index -> tab = index },
                     )
@@ -248,12 +255,12 @@ fun NyshixApp(
 
 private fun titleFor(route: String): String = when (route) {
     TopDestination.Home.route -> "Nyshix"
-    TopDestination.Connection.route -> "Kết nối & Ghép nối"
-    TopDestination.Permissions.route -> "Quản lý quyền"
-    TopDestination.Apps.route -> "Ứng dụng"
-    TopDestination.Labs.route -> "Công cụ hệ thống"
-    ROUTE_SETTINGS -> "Cài đặt"
+    TopDestination.Connection.route -> tr("Kết nối & Ghép nối")
+    TopDestination.Permissions.route -> tr("Quản lý quyền")
+    TopDestination.Apps.route -> tr("Ứng dụng")
+    TopDestination.Labs.route -> tr("Công cụ hệ thống")
+    ROUTE_SETTINGS -> tr("Cài đặt")
     ROUTE_SHELL -> "ADB Shell"
-    ROUTE_DIAGNOSTICS -> "Chẩn đoán thiết bị"
+    ROUTE_DIAGNOSTICS -> tr("Chẩn đoán thiết bị")
     else -> "Nyshix"
 }

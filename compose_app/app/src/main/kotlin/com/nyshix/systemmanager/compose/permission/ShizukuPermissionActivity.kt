@@ -38,6 +38,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.nyshix.systemmanager.compose.theme.NyshixTheme
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuApiConstants
+import com.nyshix.systemmanager.compose.i18n.tr
 
 /**
  * Material 3 permission prompt for the embedded Shizuku server.
@@ -184,28 +185,28 @@ private fun PermissionPrompt(
 
                 Text(
                     text = buildAnnotatedString {
-                        append("Cho phép ")
+                        append(tr("Cho phép "))
                         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(label) }
-                        append(" dùng quyền hệ thống?")
+                        append(tr(" dùng quyền hệ thống?"))
                     },
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Qua server Shizuku của Nyshix, ứng dụng này đọc và sửa được dữ liệu " +
-                        "hệ thống trên máy.",
+                    text = tr("Qua server Shizuku của Nyshix, ứng dụng này đọc và sửa được dữ liệu ") +
+                        tr("hệ thống trên máy."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(24.dp))
 
-                PromptAction("Luôn cho phép", onAllow)
+                PromptAction(tr("Luôn cho phép"), onAllow)
                 Spacer(Modifier.height(8.dp))
-                PromptAction("Chỉ lần này", onAllowOnce)
+                PromptAction(tr("Chỉ lần này"), onAllowOnce)
                 Spacer(Modifier.height(8.dp))
-                PromptAction("Từ chối", onDeny)
+                PromptAction(tr("Từ chối"), onDeny)
             }
         }
     }

@@ -2,6 +2,7 @@ package com.nyshix.systemmanager.compose.ui
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import com.nyshix.app.core.AppLanguage
 import com.nyshix.app.core.AppSettings
 import com.nyshix.app.core.SettingsRepository
 import com.nyshix.app.core.ThemeModeSetting
@@ -13,6 +14,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val _settings = MutableStateFlow(repository.load())
     val settings = _settings.asStateFlow()
+
+    fun setLanguage(language: AppLanguage) = update { it.copy(language = language) }
 
     fun setThemeMode(mode: ThemeModeSetting) = update { it.copy(themeMode = mode) }
 

@@ -48,6 +48,7 @@ import com.nyshix.app.core.DeviceSnapshot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nyshix.systemmanager.compose.i18n.tr
 
 @Composable
 fun DiagnosticsScreen(snackbarHostState: SnackbarHostState) {
@@ -91,52 +92,52 @@ fun DiagnosticsScreen(snackbarHostState: SnackbarHostState) {
                 onClick = {
                     clipboard.setText(AnnotatedString(buildReport(data)))
                     scope.launch {
-                        snackbarHostState.showSnackbar("Đã sao chép báo cáo chẩn đoán thiết bị")
+                        snackbarHostState.showSnackbar(tr("Đã sao chép báo cáo chẩn đoán thiết bị"))
                     }
                 },
             ) {
-                Text("Sao chép báo cáo")
+                Text(tr("Sao chép báo cáo"))
             }
             IconButton(
                 onClick = { scope.launch { load() } },
                 enabled = !loading,
             ) {
-                Icon(Icons.Outlined.Refresh, contentDescription = "Làm mới")
+                Icon(Icons.Outlined.Refresh, contentDescription = tr("Làm mới"))
             }
         }
 
         InfoSection(
-            title = "Phần cứng & Thiết bị",
+            title = tr("Phần cứng & Thiết bị"),
             icon = Icons.Outlined.PhoneAndroid,
             rows = listOf(
-                "Nhà sản xuất" to data.manufacturer,
+                tr("Nhà sản xuất") to data.manufacturer,
                 "Model" to data.model,
-                "Thương hiệu" to data.brand,
-                "Bo mạch (Board)" to data.board,
-                "Kiến trúc CPU (ABI)" to data.supportedAbis,
+                tr("Thương hiệu") to data.brand,
+                tr("Bo mạch (Board)") to data.board,
+                tr("Kiến trúc CPU (ABI)") to data.supportedAbis,
             ),
         )
 
         InfoSection(
-            title = "Hệ điều hành & Bảo mật",
+            title = tr("Hệ điều hành & Bảo mật"),
             icon = Icons.Outlined.Shield,
             rows = listOf(
-                "Phiên bản Android" to data.androidVersion,
+                tr("Phiên bản Android") to data.androidVersion,
                 "API Level (SDK)" to data.sdkInt.toString(),
-                "Bản vá bảo mật" to data.securityPatch,
+                tr("Bản vá bảo mật") to data.securityPatch,
                 "SELinux" to data.selinuxStatus,
-                "Trạng thái Root" to if (data.isRooted) "Có binary su" else "Không thấy binary su",
+                tr("Trạng thái Root") to if (data.isRooted) tr("Có binary su") else tr("Không thấy binary su"),
             ),
         )
 
         InfoSection(
-            title = "Bộ nhớ & Pin",
+            title = tr("Bộ nhớ & Pin"),
             icon = Icons.Outlined.Memory,
             rows = listOf(
-                "Tổng RAM" to "${data.totalRamMb} MB",
-                "RAM khả dụng" to "${data.freeRamMb} MB",
-                "Mức pin" to if (data.batteryLevel in 0..100) "${data.batteryLevel}%" else "Không đọc được",
-                "Trạng thái sạc" to if (data.isCharging) "Đang sạc" else "Đang dùng pin",
+                tr("Tổng RAM") to "${data.totalRamMb} MB",
+                tr("RAM khả dụng") to "${data.freeRamMb} MB",
+                tr("Mức pin") to if (data.batteryLevel in 0..100) "${data.batteryLevel}%" else tr("Không đọc được"),
+                tr("Trạng thái sạc") to if (data.isCharging) tr("Đang sạc") else tr("Đang dùng pin"),
             ),
         )
     }
@@ -219,13 +220,13 @@ private fun InfoRow(label: String, value: String) {
 
 private fun buildReport(data: DeviceSnapshot): String = buildString {
     appendLine("Nyshix Diagnostics")
-    appendLine("Nhà sản xuất: ${data.manufacturer}")
+    appendLine(tr("Nhà sản xuất: ${data.manufacturer}"))
     appendLine("Model: ${data.model}")
-    appendLine("Thương hiệu: ${data.brand}")
+    appendLine(tr("Thương hiệu: ${data.brand}"))
     appendLine("Board: ${data.board}")
     appendLine("ABI: ${data.supportedAbis}")
     appendLine("Android: ${data.androidVersion} (SDK ${data.sdkInt})")
-    appendLine("Bản vá bảo mật: ${data.securityPatch}")
+    appendLine(tr("Bản vá bảo mật: ${data.securityPatch}"))
     appendLine("SELinux: ${data.selinuxStatus}")
     appendLine("Root: ${if (data.isRooted) "Có binary su" else "Không thấy binary su"}")
     appendLine("RAM: ${data.freeRamMb}/${data.totalRamMb} MB")

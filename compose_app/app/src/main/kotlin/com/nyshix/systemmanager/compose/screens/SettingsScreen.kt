@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Security
@@ -54,12 +55,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nyshix.app.core.AppLanguage
 import com.nyshix.app.core.ThemeModeSetting
 import com.nyshix.app.services.StubInstaller
 import com.nyshix.systemmanager.compose.ui.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nyshix.systemmanager.compose.i18n.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,7 +82,12 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SettingsGroup(title = "Giao diện & Material You") {
+        SettingsGroup(title = tr("Giao diện & Material You")) {
+            LanguageRow(
+                language = settings.language,
+                onSelect = viewModel::setLanguage,
+            )
+            Spacer(Modifier.size(12.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -92,7 +100,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(16.dp))
-                Text("Chế độ giao diện", style = MaterialTheme.typography.bodyLarge)
+                Text(tr("Chế độ giao diện"), style = MaterialTheme.typography.bodyLarge)
             }
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier
@@ -115,9 +123,9 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                         label = {
                             Text(
                                 when (mode) {
-                                    ThemeModeSetting.LIGHT -> "Sáng"
-                                    ThemeModeSetting.SYSTEM -> "Hệ thống"
-                                    ThemeModeSetting.DARK -> "Tối"
+                                    ThemeModeSetting.LIGHT -> tr("Sáng")
+                                    ThemeModeSetting.SYSTEM -> tr("Hệ thống")
+                                    ThemeModeSetting.DARK -> tr("Tối")
                                 },
                             )
                         },
@@ -127,45 +135,45 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             Spacer(Modifier.size(12.dp))
             SwitchRow(
                 icon = Icons.Outlined.ColorLens,
-                title = "Màu động Material 3",
-                subtitle = "Đồng bộ bảng màu theo hình nền thiết bị",
+                title = tr("Màu động Material 3"),
+                subtitle = tr("Đồng bộ bảng màu theo hình nền thiết bị"),
                 checked = settings.dynamicColor,
                 onCheckedChange = viewModel::setDynamicColor,
             )
         }
 
-        SettingsGroup(title = "Khởi động & Vòng đời") {
+        SettingsGroup(title = tr("Khởi động & Vòng đời")) {
             SwitchRow(
                 icon = Icons.Outlined.PowerSettingsNew,
-                title = "Tự khởi chạy khi mở máy",
-                subtitle = "Khởi động daemon nền sau khi thiết bị khởi động lại",
+                title = tr("Tự khởi chạy khi mở máy"),
+                subtitle = tr("Khởi động daemon nền sau khi thiết bị khởi động lại"),
                 checked = settings.autoStartOnBoot,
                 onCheckedChange = viewModel::setAutoStartOnBoot,
             )
             SwitchRow(
                 icon = Icons.Outlined.Visibility,
-                title = "Giám sát Server (Watchdog)",
-                subtitle = "Theo dõi trạng thái tiến trình và Binder định kỳ",
+                title = tr("Giám sát Server (Watchdog)"),
+                subtitle = tr("Theo dõi trạng thái tiến trình và Binder định kỳ"),
                 checked = settings.watchdogEnabled,
                 onCheckedChange = viewModel::setWatchdogEnabled,
             )
         }
 
-        SettingsGroup(title = "Bảo mật & An toàn") {
+        SettingsGroup(title = tr("Bảo mật & An toàn")) {
             SwitchRow(
                 icon = Icons.Outlined.Security,
-                title = "Xác nhận lệnh nguy hiểm",
-                subtitle = "Hỏi lại trước khi chạy lệnh có nguy cơ thay đổi hệ thống",
+                title = tr("Xác nhận lệnh nguy hiểm"),
+                subtitle = tr("Hỏi lại trước khi chạy lệnh có nguy cơ thay đổi hệ thống"),
                 checked = settings.confirmDangerousCommands,
                 onCheckedChange = viewModel::setConfirmDangerousCommands,
             )
         }
 
-        SettingsGroup(title = "Gói phụ (cho app khác)") {
+        SettingsGroup(title = tr("Gói phụ (cho app khác)")) {
             InfoRow(
                 icon = Icons.Outlined.Extension,
                 title = "Shevery Stub",
-                subtitle = stubVersion?.let { "Đã cài (phiên bản $it)" } ?: "Chưa cài",
+                subtitle = stubVersion?.let { tr("Đã cài (phiên bản $it)") } ?: tr("Chưa cài"),
             )
             Row(
                 modifier = Modifier
@@ -206,7 +214,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                                                 ),
                                         )
                                     }.onFailure {
-                                        stubMessage = "Không mở được bộ cài: ${it.message}"
+                                        stubMessage = tr("Không mở được bộ cài: ${it.message}")
                                     }
                                 }
 
@@ -223,9 +231,9 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                             strokeWidth = 2.dp,
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Đang cài…")
+                        Text(tr("Đang cài…"))
                     } else {
-                        Text("Tải & cài gói phụ")
+                        Text(tr("Tải & cài gói phụ"))
                     }
                 }
             }
@@ -239,15 +247,15 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             }
         }
 
-        SettingsGroup(title = "Thông tin Nyshix") {
+        SettingsGroup(title = tr("Thông tin Nyshix")) {
             InfoRow(
                 icon = Icons.Outlined.Info,
                 title = "Nyshix System Manager",
-                subtitle = "Phiên bản 3.0.0 • Rust Core + Compose M3",
+                subtitle = tr("Phiên bản 3.0.0 • Rust Core + Compose M3"),
             )
             InfoRow(
                 icon = Icons.Outlined.Code,
-                title = "Kiến trúc",
+                title = tr("Kiến trúc"),
                 subtitle = "Rust Systems Daemon + Tokio + Binder IPC + Material 3",
             )
             Row(
@@ -264,7 +272,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 )
                 Spacer(Modifier.width(16.dp))
                 Text(
-                    "Giấy phép mã nguồn mở",
+                    tr("Giấy phép mã nguồn mở"),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -279,6 +287,49 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
 
     if (showLicenses) {
         LicensesDialog(onDismiss = { showLicenses = false })
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LanguageRow(
+    language: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.Language,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(16.dp))
+        Text(tr("Ngôn ngữ hiển thị"), style = MaterialTheme.typography.bodyLarge)
+    }
+    SingleChoiceSegmentedButtonRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+    ) {
+        val options = listOf(AppLanguage.VIETNAMESE, AppLanguage.ENGLISH)
+        options.forEachIndexed { index, option ->
+            SegmentedButton(
+                selected = language == option,
+                onClick = { onSelect(option) },
+                shape = SegmentedButtonDefaults.itemShape(
+                    index = index,
+                    count = options.size,
+                ),
+                label = {
+                    // A language name is always written in that language.
+                    Text(if (option == AppLanguage.VIETNAMESE) "Tiếng Việt" else "English")
+                },
+            )
+        }
     }
 }
 
@@ -378,7 +429,7 @@ private fun InfoRow(
 private fun LicensesDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Giấy phép mã nguồn mở") },
+        title = { Text(tr("Giấy phép mã nguồn mở")) },
         text = {
             Column(
                 modifier = Modifier
@@ -387,7 +438,7 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    "Nyshix sử dụng các thành phần mã nguồn mở sau:",
+                    tr("Nyshix sử dụng các thành phần mã nguồn mở sau:"),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 LicenseLine("AndroidX / Jetpack Compose", "Apache License 2.0")
@@ -399,7 +450,7 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Đóng") }
+            TextButton(onClick = onDismiss) { Text(tr("Đóng")) }
         },
     )
 }

@@ -1,100 +1,104 @@
-# Nyshix System Manager
+# Nyshix
 
-A next-generation Android system manager built with **Rust** and **Kotlin/Jetpack Compose (Material 3 Expressive UI)**, designed to manage ADB and elevated system permissions via Binder IPC in the spirit of Shizuku, with enhanced automation, security, diagnostics, and modern Material 3 Expressive UI.
+Android system manager in the spirit of Shizuku. It gives shell-level power to other apps through Binder IPC. The app uses a **Rust** core and a **Kotlin / Jetpack Compose (Material 3 Expressive)** user interface.
 
-## Overview
+![Stars](https://img.shields.io/github/stars/sangdzai2012-bot/Nyshix?style=flat-square&label=STARS&labelColor=4a4a4a&color=d9b600)
+![Forks](https://img.shields.io/github/forks/sangdzai2012-bot/Nyshix?style=flat-square&label=FORKS&labelColor=4a4a4a&color=e8663a)
+![Downloads](https://img.shields.io/github/downloads/sangdzai2012-bot/Nyshix/total?style=flat-square&label=DOWNLOADS&labelColor=4a4a4a&color=6aa800)
+![Build](https://img.shields.io/badge/BUILD-PASSING-3fb950?style=flat-square&labelColor=4a4a4a)
+![Version](https://img.shields.io/badge/VERSION-1.0-1f6feb?style=flat-square&labelColor=4a4a4a)
+![Android](https://img.shields.io/badge/ANDROID-7.0%2B-3ddc84?style=flat-square&labelColor=4a4a4a)
 
-Nyshix is the spiritual successor to the legacy Flutter app, package ID **`moe.shizuku.privileged.api`** (intentionally matches Shizuku so client apps see the Shizuku dependency as installed). The Kotlin namespace remains `com.nyshix.*`.
+Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku. Other apps then see the Shizuku dependency as installed and can request shell permission. The Kotlin namespace stays `com.nyshix.*`.
 
-### Key Features
+## Screenshots
 
-- **Material 3 Expressive UI** - Modern Compose-based dashboard with dynamic color, intentional shapes (up to 28dp radius), and spring-based motion curves
-- **Shizuku/Dhizuku Stub Management** - Install and hide Shevery (`com.hamondev.shevery`) and Dhizuku (`com.rosan.dhizuku`) stubs from the launcher
-- **Material 3 Loading Gate** - Preload screen while server state, permission data, and installed-app data are prepared with timeouts
-- **Tab Pre-composition** - All 5 tabs (Home, Connection, Permissions, Apps, Labs) composed ahead of time behind the loading surface, eliminating first-visit jank
-- **Background Native Init** - Rust core initialization guarded and backgrounded; no native init on main thread
-- **Lazy Permissions** - Permissions/App Manager create their shared ViewModel only when opened
-- **mDNS Only On Demand** - Network discovery starts only when Connection tab is visible, not during cold start
-- **Onboarding Flow** - First-time setup with notification + battery optimization permissions
+| | |
+|:--:|:--:|
+| ![Screenshot](screenshots/screen-02.jpg) | ![Screenshot](screenshots/screen-03.jpg) |
+| ![Screenshot](screenshots/screen-04.jpg) | ![Screenshot](screenshots/screen-05.jpg) |
+| ![Screenshot](screenshots/screen-06.jpg) | ![Screenshot](screenshots/screen-07.jpg) |
 
-### Version
+![Screenshot](screenshots/screen-01.jpg)
 
-- **Version**: 1.0
-- **Version Code**: 1
-- **Package**: `moe.shizuku.privileged.api`
-- **Release**: Signed with certificate `CN=Aether, OU=System, O=Aether, ...`
+## Features
 
-### Architecture
+- **Material 3 Expressive UI**: dynamic color, rounded shapes up to 28dp, spring motion.
+- **Two languages**: Vietnamese and English, switched in Settings. No app restart needed.
+- **Wireless debugging**: pair with a 6-digit code, or connect with host and port.
+- **Stub management**: install and hide the Shevery (`com.hamondev.shevery`) and Dhizuku (`com.rosan.dhizuku`) stubs.
+- **Permission manager**: grant, revoke and inspect the Shizuku permission of each app.
+- **App manager**: see all installed apps with package name and UID.
+- **System tools**: ADB shell terminal with command history, system diagnostics (CPU, RAM, pins, kernel, SELinux), display density (DPI), advanced power menu (reboot, recovery, bootloader), AppOps.
+- **Watchdog**: checks the server every 15 seconds, restarts it with backoff (20 s, 40 s, 80 s, 120 s), stops after 3 failed restarts and sends one notification.
+- **Loading gate**: a preload screen stays until server state, permissions and installed apps are ready.
+- **Responsive layout**: bottom navigation bar on phones, navigation rail on wide screens (600dp wide and 480dp tall or more).
+
+## Requirements
+
+- Android 7.0 or newer (minSdk 24).
+- Android 11 or newer for the `pm hide` feature.
+- Wireless debugging, a USB ADB connection, or root to start the server.
+- Tested on OPPO CPH2237 (1080×2400, density 480).
+
+## Build
+
+```bash
+cd compose_app
+
+# Debug
+./gradlew :app:assembleDebug
+
+# Release
+./gradlew :app:assembleRelease
+```
+
+The APK is at `compose_app/app/build/outputs/apk/debug/app-debug.apk`.
+
+Install it with ADB:
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  Flutter Presentation (Legacy)                      │
-│  (Material 3 Expressive, Riverpod, Riverpod)       │
+│  Presentation                                       │
+│  Jetpack Compose, Material 3 Expressive             │
 ├─────────────────────────────────────────────────────┤
-│  MethodChannel & EventChannel                       │
+│  Android native bridge                              │
+│  Kotlin, foreground service, Binder provider        │
 ├─────────────────────────────────────────────────────┤
-│  Android Native Bridge                              │
-│  (Kotlin, Foreground Service, Binder Provider)      │
-├─────────────────────────────────────────────────────┤
-│  Rust Core                                          │
-│  (ADB Engine, Watchdog, Permission Store, Shell)    │
+│  Rust core                                          │
+│  ADB engine, watchdog, permission store, shell      │
 └─────────────────────────────────────────────────────┘
 ```
 
-### Supported Platforms
-
-- **Android 7.0+** (minSdk 24)
-- **Android 11+** (for `pm hide` feature to hide stubs from launcher)
-- **Device**: Tested on OPPO CPH2237 (1080×2400, density 480)
-
-### Build Instructions
-
-```bash
-# Debug build
-cd compose_app
-./gradlew :app:assembleDebug
-
-# Release build
-./gradlew :app:assembleRelease
-
-# Install on device via ADB
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-
-# Or install release
-adb install -r app/build/outputs/apk/release/app-release.apk
-```
-
-### Directory Structure
+## Directory layout
 
 ```
 compose_app/
-├── app/                  # Main Compose module
-│   ├── build.gradle.kts  # Build config, version 1.0
-│   └── src/              # Kotlin source
-│
-├── core/                 # Rust + Kotlin core
-│   ├── build.gradle.kts
-│   └── src/              # Rust + Kotlin source
-│
-├── dist/                 # Distribution APKs
-│   ├── Nyshix-3.0.0-compose-debug.apk
-│   └── Nyshix-3.0.0-compose-release.apk
-│
-└── docs/                 # Additional documentation
+├── app/                  # UI module (Compose screens, view models)
+├── core/                 # Kotlin services, settings store, Rust bridge
+└── dist/                 # Built APKs
+
+rust_core/                # Rust ADB engine, shell and permission store
+screenshots/              # App screenshots
 ```
 
-### Roadmap
+## Roadmap
 
-- [x] Version 1.0 - Base release with stub management and loading gate
-- [ ] Version 1.1 - Sui API integration
-- [ ] Version 1.2 - Advanced diagnostics and system labs
-- [ ] Version 2.0 - Multi-user support and profile owner management
+- [x] 1.0: stub management, permission manager, system tools, two languages
+- [ ] 1.1: Sui API support
+- [ ] 1.2: more diagnostics and system lab features
+- [ ] 2.0: multi-user and profile owner support
 
-### License
+## Credits
 
-Nyshix is open source software. Details about licensing are in the `LICENSE` file.
+Nyshix follows the design of [Shizuku](https://github.com/RikkaApps/Shizuku) by RikkaApps. The package ID is the same on purpose, so client apps accept Nyshix as a Shizuku provider.
 
-### Contact
+## License
 
-- GitHub: [@your-username](https://github.com/your-username)
-- Issues: [GitHub Issues](https://github.com/your-username/nyshix/issues)
+The license is in the `LICENSE` file.

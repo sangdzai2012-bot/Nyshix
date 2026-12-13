@@ -62,6 +62,7 @@ import com.nyshix.systemmanager.compose.ui.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nyshix.systemmanager.compose.i18n.tr
 
 private data class ShellLog(
     val text: String,
@@ -118,7 +119,7 @@ fun ShellScreen(
             val output = when {
                 result.exitCode != 0 && result.stderr.isNotBlank() -> result.stderr
                 result.stdout.isNotBlank() -> result.stdout
-                else -> "(Tiến trình kết thúc với mã thoát ${result.exitCode})"
+                else -> tr("(Tiến trình kết thúc với mã thoát ${result.exitCode})")
             }
             logs.add(
                 ShellLog(
@@ -151,7 +152,7 @@ fun ShellScreen(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "Server chưa khởi động — lệnh đang chạy ở quyền ứng dụng thường.",
+                        tr("Server chưa khởi động — lệnh đang chạy ở quyền ứng dụng thường."),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
@@ -170,17 +171,17 @@ fun ShellScreen(
                     val text = logs.joinToString("\n") { it.text }
                     clipboard.setText(AnnotatedString(text))
                     scope.launch {
-                        snackbarHostState.showSnackbar("Đã sao chép nội dung console")
+                        snackbarHostState.showSnackbar(tr("Đã sao chép nội dung console"))
                     }
                 },
             ) {
-                Text("Sao chép")
+                Text(tr("Sao chép"))
             }
             TextButton(
                 onClick = { logs.clear() },
                 enabled = logs.isNotEmpty(),
             ) {
-                Text("Xóa log")
+                Text(tr("Xóa log"))
             }
         }
 
@@ -211,7 +212,7 @@ fun ShellScreen(
         ) {
             if (logs.isEmpty()) {
                 Text(
-                    "Nhập lệnh shell hoặc chọn gợi ý phía trên để chạy",
+                    tr("Nhập lệnh shell hoặc chọn gợi ý phía trên để chạy"),
                     modifier = Modifier
                         .align(Alignment.Center)
                         .padding(14.dp),
@@ -259,7 +260,7 @@ fun ShellScreen(
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Nhập lệnh shell...") },
+                    placeholder = { Text(tr("Nhập lệnh shell...")) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.extraLarge,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -276,7 +277,7 @@ fun ShellScreen(
                             strokeWidth = 2.dp,
                         )
                     } else {
-                        Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = "Chạy lệnh")
+                        Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = tr("Chạy lệnh"))
                     }
                 }
             }
@@ -286,10 +287,10 @@ fun ShellScreen(
     pendingDanger?.let { command ->
         AlertDialog(
             onDismissRequest = { pendingDanger = null },
-            title = { Text("Lệnh nguy hiểm") },
+            title = { Text(tr("Lệnh nguy hiểm")) },
             text = {
                 Text(
-                    "Lệnh này có thể xóa dữ liệu hoặc khởi động lại vào chế độ đặc biệt:\n\n$command",
+                    tr("Lệnh này có thể xóa dữ liệu hoặc khởi động lại vào chế độ đặc biệt:\n\n$command"),
                 )
             },
             confirmButton = {
@@ -302,17 +303,17 @@ fun ShellScreen(
                         submit(command, confirmed = true)
                     },
                 ) {
-                    Text("Vẫn chạy")
+                    Text(tr("Vẫn chạy"))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = {
                         pendingDanger = null
-                        logs.add(ShellLog("(Đã hủy lệnh nguy hiểm)", isInput = false))
+                        logs.add(ShellLog(tr("(Đã hủy lệnh nguy hiểm)"), isInput = false))
                     },
                 ) {
-                    Text("Hủy")
+                    Text(tr("Hủy"))
                 }
             },
         )

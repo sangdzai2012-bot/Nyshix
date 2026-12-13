@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nyshix.systemmanager.compose.i18n.tr
 
 /**
  * Direct Kotlin → Rust/Shizuku bridge for the UI. No MethodChannel: [ServerController]
@@ -86,7 +87,7 @@ class ServerViewModel(application: Application) : AndroidViewModel(application) 
             _busy.value = false
             if (!ok) {
                 _events.emit(
-                    _status.value.errorMessage ?: "Không thể khởi động Server.",
+                    _status.value.errorMessage ?: tr("Không thể khởi động Server."),
                 )
             }
         }
@@ -110,7 +111,7 @@ class ServerViewModel(application: Application) : AndroidViewModel(application) 
             refreshNow()
             _busy.value = false
             if (!ok) {
-                _events.emit(_status.value.errorMessage ?: "Khởi động lại thất bại.")
+                _events.emit(_status.value.errorMessage ?: tr("Khởi động lại thất bại."))
             }
         }
     }
