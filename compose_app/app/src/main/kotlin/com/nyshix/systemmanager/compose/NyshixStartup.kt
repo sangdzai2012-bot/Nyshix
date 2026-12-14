@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -43,7 +44,6 @@ import com.nyshix.systemmanager.compose.i18n.tr
 import com.nyshix.systemmanager.compose.ui.PermissionsViewModel
 import com.nyshix.systemmanager.compose.ui.ServerViewModel
 import com.nyshix.systemmanager.compose.ui.SettingsViewModel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,8 +60,11 @@ private enum class PreloadTask(val label: String, val bit: Int) {
     APPS("Lập chỉ mục ứng dụng đã cài", 4),
 }
 
-private val PRELOAD_TIMEOUT_MS = 12_000L
-private val MIN_LOADING_MS = 700L
+// The server status is the only preload the shell waits for. The cap keeps a slow
+// binder call from holding the loading screen.
+private val CORE_TIMEOUT_MS = 4_000L
+// Short floor so a warm start does not flash the loading screen for one frame.
+private val MIN_LOADING_MS = 350L
 
 /**
  * Shows a Material 3 loading screen while the app data and the first composition of
@@ -80,28 +83,26 @@ fun NyshixStartup(settingsViewModel: SettingsViewModel) {
     var showShell by remember { mutableStateOf(false) }
     var showLoading by remember { mutableStateOf(true) }
     var completedMask by remember { mutableIntStateOf(0) }
+    val preloadScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         val startedAt = SystemClock.elapsedRealtime()
 
-        // Server, Shizuku clients and the installed-app index are independent. Loading
-        // them together shortens the screen instead of three consecutive waits.
-        withTimeoutOrNull(PRELOAD_TIMEOUT_MS) {
-            coroutineScope {
-                launch {
-                    serverViewModel.refreshNow()
-                    completedMask = completedMask or PreloadTask.CORE.bit
-                }
-                launch {
-                    permissionsViewModel.loadRequestedNow()
-                    completedMask = completedMask or PreloadTask.PERMISSIONS.bit
-                }
-                launch {
-                    permissionsViewModel.loadInstalledNow()
-                    completedMask = completedMask or PreloadTask.APPS.bit
-                }
-            }
+        // The permission list and the installed-app index are the slow part: the app
+        // index walks every installed package. Both screens show their own progress,
+        // so fill them behind the shell instead of holding this screen for them.
+        preloadScope.launch {
+            permissionsViewModel.loadRequestedNow()
+            completedMask = completedMask or PreloadTask.PERMISSIONS.bit
         }
+        preloadScope.launch {
+            permissionsViewModel.loadInstalledNow()
+            completedMask = completedMask or PreloadTask.APPS.bit
+        }
+
+        // Home only needs the server status, so the shell waits for that alone.
+        withTimeoutOrNull(CORE_TIMEOUT_MS) { serverViewModel.refreshNow() }
+        completedMask = completedMask or PreloadTask.CORE.bit
 
         // Avoid a flash when the cached process starts almost instantly.
         val elapsed = SystemClock.elapsedRealtime() - startedAt
