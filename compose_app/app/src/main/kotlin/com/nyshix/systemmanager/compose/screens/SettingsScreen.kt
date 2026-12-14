@@ -58,9 +58,9 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nyshix.app.core.AppLanguage
 import com.nyshix.app.core.ThemeModeSetting
-import com.nyshix.app.core.UpdateChecker
 import com.nyshix.app.services.StubInstaller
 import com.nyshix.systemmanager.compose.ui.SettingsViewModel
+import com.nyshix.systemmanager.compose.ui.UpdateCenter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -76,14 +76,17 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
     var stubVersion by remember { mutableStateOf(StubInstaller.installedVersion(context)) }
     var stubMessage by remember { mutableStateOf<String?>(null) }
     var stubBusy by remember { mutableStateOf(false) }
-    val currentVersion = remember(context) {
-        runCatching {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull().orEmpty().ifBlank { "1.0" }
+    val currentVersion = remember(context) { UpdateCenter.installedVersion(context) }
+    // The shell runs the check at app start, so this row shows its result and can
+    // run a new check by hand.
+    val update by UpdateCenter.state.collectAsStateWithLifecycle()
+    val updateMessage = when {
+        update.checking -> tr("Đang kiểm tra…")
+        update.newer -> tr("Có bản ${update.latestVersion}. Chạm để tải.")
+        update.failed -> tr("Không kiểm tra được. Xem lại kết nối mạng.")
+        update.checked -> tr("Bạn đang dùng bản mới nhất.")
+        else -> tr("Chạm để tìm bản mới trên GitHub")
     }
-    var updateBusy by remember { mutableStateOf(false) }
-    var updateMessage by remember { mutableStateOf<String?>(null) }
-    var updateUrl by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -267,33 +270,16 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        val url = updateUrl
-                        if (url != null) {
+                        val url = update.downloadUrl
+                        if (update.newer && url != null) {
                             runCatching {
                                 context.startActivity(
                                     Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                                 )
                             }
-                            return@clickable
-                        }
-                        if (updateBusy) return@clickable
-                        updateBusy = true
-                        updateMessage = null
-                        scope.launch {
-                            val latest = withContext(Dispatchers.IO) { UpdateChecker.latest() }
-                            val newer = latest != null &&
-                                UpdateChecker.isNewer(latest.version, currentVersion)
-                            updateBusy = false
-                            updateMessage = when {
-                                latest == null ->
-                                    tr("Không kiểm tra được. Xem lại kết nối mạng.")
-                                newer -> tr("Có bản ${latest.version}. Chạm để tải.")
-                                else -> tr("Bạn đang dùng bản mới nhất.")
-                            }
-                            if (newer) {
-                                updateUrl = latest.apkUrl.ifBlank { latest.pageUrl }
-                            }
+                        } else {
+                            scope.launch { UpdateCenter.check(currentVersion) }
                         }
                     }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -308,12 +294,12 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 Column(Modifier.weight(1f)) {
                     Text(tr("Kiểm tra cập nhật"), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        updateMessage ?: tr("Chạm để tìm bản mới trên GitHub"),
+                        updateMessage,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (updateBusy) {
+                if (update.checking) {
                     Spacer(Modifier.width(8.dp))
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),

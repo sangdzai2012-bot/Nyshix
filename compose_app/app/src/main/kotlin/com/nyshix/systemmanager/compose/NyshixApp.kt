@@ -1,16 +1,23 @@
 package com.nyshix.systemmanager.compose
 
 import androidx.activity.compose.BackHandler
+import android.content.Intent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -33,6 +41,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +67,7 @@ import com.nyshix.systemmanager.compose.ui.NavItem
 import com.nyshix.systemmanager.compose.ui.PermissionsViewModel
 import com.nyshix.systemmanager.compose.ui.ServerViewModel
 import com.nyshix.systemmanager.compose.ui.SettingsViewModel
+import com.nyshix.systemmanager.compose.ui.UpdateCenter
 import com.nyshix.systemmanager.compose.i18n.tr
 
 private const val ROUTE_SETTINGS = "settings"
@@ -108,6 +119,13 @@ fun NyshixApp(
     val snackbarHostState = remember { SnackbarHostState() }
     val destinations = TopDestination.entries
 
+    // Runs once per app start. The row in Settings can run it again by hand.
+    val context = LocalContext.current
+    val update by UpdateCenter.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        UpdateCenter.check(UpdateCenter.installedVersion(context))
+    }
+
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var overlay by rememberSaveable { mutableStateOf<String?>(null) }
     // Compose every tab while the startup surface is still on screen. Later visits
@@ -140,6 +158,7 @@ fun NyshixApp(
         Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
+                Column {
                 TopAppBar(
                     title = {
                         Text(
@@ -169,6 +188,23 @@ fun NyshixApp(
                         }
                     },
                 )
+                    // Small line under the title bar while a newer release exists.
+                    if (update.newer) {
+                        val url = update.downloadUrl
+                        UpdateLine(
+                            onClick = {
+                                if (url != null) {
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
             },
             bottomBar = {
                 if (!expanded && isTopLevel) {
@@ -249,6 +285,35 @@ fun NyshixApp(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Small line under the title bar: a newer release is on GitHub. */
+@Composable
+private fun UpdateLine(onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Outlined.SystemUpdate,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                tr("Có bản cập nhật mới. Chạm để tải."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
         }
     }
 }

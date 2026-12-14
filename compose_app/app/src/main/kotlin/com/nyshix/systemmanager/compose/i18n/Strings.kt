@@ -138,6 +138,8 @@ private val ENGLISH: Map<String, String> = mapOf(
         "Pair Wireless debugging or run through USB ADB",
     "Cập nhật trạng thái" to "Refresh status",
     "Kiểm tra cập nhật" to "Check for updates",
+    "Đang kiểm tra…" to "Checking…",
+    "Có bản cập nhật mới. Chạm để tải." to "A newer version is out. Tap to download.",
     "Chạm để tìm bản mới trên GitHub" to "Tap to look for a new version on GitHub",
     "Không kiểm tra được. Xem lại kết nối mạng." to "Could not check. Look at your network connection.",
     "Bạn đang dùng bản mới nhất." to "You have the newest version.",

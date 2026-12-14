@@ -6,7 +6,7 @@ Android system manager in the spirit of Shizuku. It gives shell-level power to o
 ![Forks](https://img.shields.io/github/forks/sangdzai2012-bot/Nyshix?style=flat-square&label=FORKS&labelColor=4a4a4a&color=e8663a)
 ![Downloads](https://img.shields.io/github/downloads/sangdzai2012-bot/Nyshix/total?style=flat-square&label=DOWNLOADS&labelColor=4a4a4a&color=6aa800)
 ![Build](https://img.shields.io/badge/BUILD-PASSING-3fb950?style=flat-square&labelColor=4a4a4a)
-![Version](https://img.shields.io/badge/VERSION-1.1-1f6feb?style=flat-square&labelColor=4a4a4a)
+![Version](https://img.shields.io/badge/VERSION-1.1.1-1f6feb?style=flat-square&labelColor=4a4a4a)
 ![Android](https://img.shields.io/badge/ANDROID-7.0%2B-3ddc84?style=flat-square&labelColor=4a4a4a)
 
 Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku. Other apps then see the Shizuku dependency as installed and can request shell permission. The Kotlin namespace stays `com.nyshix.*`.
@@ -29,7 +29,7 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 - **App manager**: see all installed apps with package name and UID. Force-stop an app, freeze it, clear its data, and on Android 11 or newer hide it and unhide it.
 - **System tools**: ADB shell terminal with command history, system diagnostics (CPU, RAM, pins, kernel, SELinux), display density (DPI), advanced power menu (reboot, recovery, bootloader), AppOps.
 - **Watchdog**: checks the server every 15 seconds, restarts it with backoff (20 s, 40 s, 80 s, 120 s), stops after 3 failed restarts and sends one notification.
-- **Update check**: Settings compares the installed version with the latest GitHub release and opens the APK download when a newer one exists.
+- **Update check**: the app compares the installed version with the latest GitHub release each time it starts. A small line under the title bar appears when a newer release exists; tap it to download the APK. Settings has a row to check again by hand.
 - **Loading gate**: a preload screen stays until server state, permissions and installed apps are ready.
 - **Rust core**: ADB engine, wireless pairing crypto and the permission store are written in Rust and called from Kotlin over JNI.
 - **Responsive layout**: bottom navigation bar on phones, navigation rail on wide screens (600dp wide and 480dp tall or more).
@@ -96,8 +96,8 @@ builds the APK, signs it with the keystore in the repository secrets, and attach
 it to the GitHub Release.
 
 ```bash
-git tag v1.1
-git push origin v1.1
+git tag v1.1.1
+git push origin v1.1.1
 ```
 
 Repository secrets: `KEYSTORE_BASE64` (the `.jks` file encoded with
