@@ -62,7 +62,7 @@ private enum class PreloadTask(val label: String, val bit: Int) {
 
 // The server status is the only preload the shell waits for. The cap keeps a slow
 // binder call from holding the loading screen.
-private val CORE_TIMEOUT_MS = 4_000L
+private val CORE_TIMEOUT_MS = 1_500L
 // Short floor so a warm start does not flash the loading screen for one frame.
 private val MIN_LOADING_MS = 350L
 
@@ -72,8 +72,10 @@ private val MIN_LOADING_MS = 350L
  *
  * The shell used to be the first thing composed after the theme. Every tab then paid
  * its first-composition cost when it was opened, which looked like the app "lagging"
- * for a moment and becoming smooth later. Here the shell is composed behind the
- * loading surface; only after its first frame is rendered is the surface faded out.
+ * for a moment and becoming smooth later. The shell is still composed behind the
+ * loading surface, but only the visible tab is composed there: the other tabs are
+ * warmed one at a time after the shell shows, so opening the app stays short and a
+ * tap on a tab still finds its screen ready.
  */
 @Composable
 fun NyshixStartup(settingsViewModel: SettingsViewModel) {

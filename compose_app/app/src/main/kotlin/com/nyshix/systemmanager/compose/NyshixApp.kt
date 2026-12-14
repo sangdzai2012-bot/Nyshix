@@ -40,9 +40,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.delay
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -128,10 +130,20 @@ fun NyshixApp(
 
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var overlay by rememberSaveable { mutableStateOf<String?>(null) }
-    // Compose every tab while the startup surface is still on screen. Later visits
-    // then reuse a warm composition instead of paying that cost on the tap.
+    // Compose the visible tab first. The other tabs are warmed one at a time after the
+    // first frame: composing all five before the shell showed made the app take
+    // longer to open, while a tab that is warmed before a tap costs nothing on the tap.
     val visited = remember {
-        mutableStateListOf<Int>().apply { addAll(destinations.indices) }
+        mutableStateListOf<Int>().apply { add(tab) }
+    }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        destinations.indices.forEach { index ->
+            if (index !in visited) {
+                delay(70)
+                visited.add(index)
+            }
+        }
     }
     val saveableState = rememberSaveableStateHolder()
 
@@ -227,7 +239,7 @@ fun NyshixApp(
 
                 Box(Modifier.weight(1f)) {
                     destinations.forEachIndexed { index, destination ->
-                        if (index in visited) {
+                        if (index in visited || index == tab) {
                             val visible = isTopLevel && index == tab
                             Box(
                                 if (visible) Modifier.fillMaxSize() else Modifier.size(0.dp),
