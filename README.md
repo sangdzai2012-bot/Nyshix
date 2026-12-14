@@ -1,15 +1,23 @@
 # Nyshix
 
-<img src="screenshots/logo.png" width="96" height="96" alt="Nyshix logo">
-
-Android system manager in the spirit of Shizuku. It gives shell-level power to other apps through Binder IPC. The app uses a **Rust** core and a **Kotlin / Jetpack Compose (Material 3 Expressive)** user interface.
-
-![Stars](https://img.shields.io/github/stars/sangdzai2012-bot/Nyshix?style=flat-square&label=STARS&labelColor=4a4a4a&color=d9b600)
-![Forks](https://img.shields.io/github/forks/sangdzai2012-bot/Nyshix?style=flat-square&label=FORKS&labelColor=4a4a4a&color=e8663a)
-![Downloads](https://img.shields.io/github/downloads/sangdzai2012-bot/Nyshix/total?style=flat-square&label=DOWNLOADS&labelColor=4a4a4a&color=6aa800)
-![Build](https://img.shields.io/badge/BUILD-PASSING-3fb950?style=flat-square&labelColor=4a4a4a)
-![Version](https://img.shields.io/badge/VERSION-1.1.1-1f6feb?style=flat-square&labelColor=4a4a4a)
-![Android](https://img.shields.io/badge/ANDROID-7.0%2B-3ddc84?style=flat-square&labelColor=4a4a4a)
+<table>
+  <tr>
+    <td width="190" align="center" valign="middle">
+      <img src="screenshots/logo.png" width="168" height="168" alt="Nyshix logo">
+    </td>
+    <td valign="middle">
+      Android system manager in the spirit of Shizuku. It gives shell-level power to other apps through Binder IPC. The app uses a <b>Rust</b> core and a <b>Kotlin / Jetpack Compose (Material 3 Expressive)</b> user interface.
+      <br><br>
+      <a href="https://github.com/sangdzai2012-bot/Nyshix/stargazers"><img src="https://img.shields.io/github/stars/sangdzai2012-bot/Nyshix?style=flat-square&label=STARS&labelColor=4a4a4a&color=d9b600" alt="Stars"></a>
+      <a href="https://github.com/sangdzai2012-bot/Nyshix/forks"><img src="https://img.shields.io/github/forks/sangdzai2012-bot/Nyshix?style=flat-square&label=FORKS&labelColor=4a4a4a&color=e8663a" alt="Forks"></a>
+      <a href="https://github.com/sangdzai2012-bot/Nyshix/releases"><img src="https://img.shields.io/github/downloads/sangdzai2012-bot/Nyshix/total?style=flat-square&label=DOWNLOADS&labelColor=4a4a4a&color=6aa800" alt="Downloads"></a>
+      <br>
+      <img src="https://img.shields.io/badge/BUILD-PASSING-3fb950?style=flat-square&labelColor=4a4a4a" alt="Build">
+      <a href="https://github.com/sangdzai2012-bot/Nyshix/releases"><img src="https://img.shields.io/badge/VERSION-1.1.1-1f6feb?style=flat-square&labelColor=4a4a4a" alt="Version"></a>
+      <img src="https://img.shields.io/badge/ANDROID-7.0%2B-3ddc84?style=flat-square&labelColor=4a4a4a" alt="Android">
+    </td>
+  </tr>
+</table>
 
 Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku. Other apps then see the Shizuku dependency as installed and can request shell permission. The Kotlin namespace stays `com.nyshix.*`.
 
