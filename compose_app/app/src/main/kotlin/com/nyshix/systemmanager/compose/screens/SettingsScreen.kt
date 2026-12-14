@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -57,6 +58,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nyshix.app.core.AppLanguage
 import com.nyshix.app.core.ThemeModeSetting
+import com.nyshix.app.core.UpdateChecker
 import com.nyshix.app.services.StubInstaller
 import com.nyshix.systemmanager.compose.ui.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +76,14 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
     var stubVersion by remember { mutableStateOf(StubInstaller.installedVersion(context)) }
     var stubMessage by remember { mutableStateOf<String?>(null) }
     var stubBusy by remember { mutableStateOf(false) }
+    val currentVersion = remember(context) {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull().orEmpty().ifBlank { "1.0" }
+    }
+    var updateBusy by remember { mutableStateOf(false) }
+    var updateMessage by remember { mutableStateOf<String?>(null) }
+    var updateUrl by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -251,8 +261,66 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             InfoRow(
                 icon = Icons.Outlined.Info,
                 title = "Nyshix System Manager",
-                subtitle = tr("Phiên bản 3.0.0 • Rust Core + Compose M3"),
+                subtitle = tr("Phiên bản $currentVersion • Rust Core + Compose M3"),
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        val url = updateUrl
+                        if (url != null) {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                            return@clickable
+                        }
+                        if (updateBusy) return@clickable
+                        updateBusy = true
+                        updateMessage = null
+                        scope.launch {
+                            val latest = withContext(Dispatchers.IO) { UpdateChecker.latest() }
+                            val newer = latest != null &&
+                                UpdateChecker.isNewer(latest.version, currentVersion)
+                            updateBusy = false
+                            updateMessage = when {
+                                latest == null ->
+                                    tr("Không kiểm tra được. Xem lại kết nối mạng.")
+                                newer -> tr("Có bản ${latest.version}. Chạm để tải.")
+                                else -> tr("Bạn đang dùng bản mới nhất.")
+                            }
+                            if (newer) {
+                                updateUrl = latest.apkUrl.ifBlank { latest.pageUrl }
+                            }
+                        }
+                    }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Outlined.SystemUpdate,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(tr("Kiểm tra cập nhật"), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        updateMessage ?: tr("Chạm để tìm bản mới trên GitHub"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (updateBusy) {
+                    Spacer(Modifier.width(8.dp))
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
+            }
             InfoRow(
                 icon = Icons.Outlined.Code,
                 title = tr("Kiến trúc"),

@@ -137,6 +137,10 @@ private val ENGLISH: Map<String, String> = mapOf(
     "Cần ghép nối Wireless Debugging hoặc chạy qua USB ADB" to
         "Pair Wireless debugging or run through USB ADB",
     "Cập nhật trạng thái" to "Refresh status",
+    "Kiểm tra cập nhật" to "Check for updates",
+    "Chạm để tìm bản mới trên GitHub" to "Tap to look for a new version on GitHub",
+    "Không kiểm tra được. Xem lại kết nối mạng." to "Could not check. Look at your network connection.",
+    "Bạn đang dùng bản mới nhất." to "You have the newest version.",
     "Cổng ghép nối (VD: 37123)" to "Pairing port (e.g. 37123)",
     "DPI màn hình (VD: 400, 480)" to "Screen DPI (e.g. 400, 480)",
     "Dành cho thiết bị đã Root: chạy trực tiếp với UID 0" to
