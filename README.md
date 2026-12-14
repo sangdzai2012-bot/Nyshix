@@ -1,5 +1,7 @@
 # Nyshix
 
+<img src="screenshots/logo.png" width="96" height="96" alt="Nyshix logo">
+
 Android system manager in the spirit of Shizuku. It gives shell-level power to other apps through Binder IPC. The app uses a **Rust** core and a **Kotlin / Jetpack Compose (Material 3 Expressive)** user interface.
 
 ![Stars](https://img.shields.io/github/stars/sangdzai2012-bot/Nyshix?style=flat-square&label=STARS&labelColor=4a4a4a&color=d9b600)
