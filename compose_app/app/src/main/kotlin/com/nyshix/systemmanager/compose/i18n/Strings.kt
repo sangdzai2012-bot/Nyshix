@@ -140,6 +140,23 @@ private val ENGLISH: Map<String, String> = mapOf(
     "Kiểm tra cập nhật" to "Check for updates",
     "Đang kiểm tra…" to "Checking…",
     "Có bản cập nhật mới. Chạm để tải." to "A newer version is out. Tap to download.",
+    "Có bản cập nhật mới." to "A newer version is out.",
+    "Chạm để tải & cài." to "Tap to download & install.",
+    "Đang tải bản mới…" to "Downloading the new version…",
+    "Đang cài đặt bản mới…" to "Installing the new version…",
+    "Đã cài bản mới. Ứng dụng sẽ tự khởi động lại." to
+        "New version installed. The app will restart.",
+    "Đang mở bộ cài hệ thống. Hãy bấm Cài đặt." to
+        "Opening the system installer. Tap Install.",
+    "Không tải được bản mới. Xem lại kết nối mạng." to
+        "Could not download the new version. Check your network connection.",
+    "Bản phát hành không có file APK." to "The release has no APK file.",
+    "Không mở được bộ cài." to "Could not open the installer.",
+    "Gỡ cài đặt" to "Uninstall",
+    "Gỡ cài đặt %" to "Uninstall %",
+    "Gỡ cài đặt ứng dụng" to "Uninstall app",
+    "Ứng dụng % (%) sẽ bị gỡ khỏi thiết bị. " to
+        "App % (%) will be removed from the device. ",
     "Chạm để tìm bản mới trên GitHub" to "Tap to look for a new version on GitHub",
     "Không kiểm tra được. Xem lại kết nối mạng." to "Could not check. Look at your network connection.",
     "Bạn đang dùng bản mới nhất." to "You have the newest version.",

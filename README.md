@@ -13,7 +13,7 @@
       <a href="https://github.com/sangdzai2012-bot/Nyshix/releases"><img src="https://img.shields.io/github/downloads/sangdzai2012-bot/Nyshix/total?style=flat-square&label=DOWNLOADS&labelColor=4a4a4a&color=6aa800" alt="Downloads"></a>
       <br>
       <img src="https://img.shields.io/badge/BUILD-PASSING-3fb950?style=flat-square&labelColor=4a4a4a" alt="Build">
-      <a href="https://github.com/sangdzai2012-bot/Nyshix/releases"><img src="https://img.shields.io/badge/VERSION-1.1.1-1f6feb?style=flat-square&labelColor=4a4a4a" alt="Version"></a>
+      <a href="https://github.com/sangdzai2012-bot/Nyshix/releases"><img src="https://img.shields.io/badge/VERSION-1.1.2-1f6feb?style=flat-square&labelColor=4a4a4a" alt="Version"></a>
       <img src="https://img.shields.io/badge/ANDROID-7.0%2B-3ddc84?style=flat-square&labelColor=4a4a4a" alt="Android">
     </td>
   </tr>
@@ -36,10 +36,10 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 - **Wireless debugging**: pair with a 6-digit code, or connect with host and port.
 - **Stub management**: install the Shevery stub (`com.hamondev.shevery`) from a copy bundled in the APK. Nyshix installs it through the shell channel, and falls back to the system installer when that fails.
 - **Permission manager**: grant, revoke and inspect the Shizuku permission of each app.
-- **App manager**: see all installed apps with package name and UID. Force-stop an app, freeze it, clear its data, and on Android 11 or newer hide it and unhide it.
+- **App manager**: see all installed apps with package name and UID. Force-stop an app, freeze it, clear its data, uninstall it through the paired ADB connection, and on Android 11 or newer hide it and unhide it.
 - **System tools**: ADB shell terminal with command history, system diagnostics (CPU, RAM, pins, kernel, SELinux), display density (DPI), advanced power menu (reboot, recovery, bootloader), AppOps.
 - **Watchdog**: checks the server every 15 seconds, restarts it with backoff (20 s, 40 s, 80 s, 120 s), stops after 3 failed restarts and sends one notification.
-- **Update check**: the app compares the installed version with the latest GitHub release each time it starts. A small line under the title bar appears when a newer release exists; tap it to download the APK. Settings has a row to check again by hand.
+- **Update check**: the app compares the installed version with the latest GitHub release each time it starts. A small line under the title bar appears when a newer release exists; tap it to download and install the new APK in the app, with no browser. Settings has a row to check again by hand.
 - **Loading gate**: a preload screen stays until server state, permissions and installed apps are ready.
 - **Rust core**: ADB engine, wireless pairing crypto and the permission store are written in Rust and called from Kotlin over JNI.
 - **Responsive layout**: bottom navigation bar on phones, navigation rail on wide screens (600dp wide and 480dp tall or more).

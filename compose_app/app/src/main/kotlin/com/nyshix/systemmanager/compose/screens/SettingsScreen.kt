@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,7 +69,10 @@ import com.nyshix.systemmanager.compose.i18n.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    snackbarHostState: SnackbarHostState? = null,
+) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var showLicenses by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -81,8 +85,11 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
     // run a new check by hand.
     val update by UpdateCenter.state.collectAsStateWithLifecycle()
     val updateMessage = when {
+        update.installing -> tr("Đang cài đặt bản mới…")
+        update.downloading -> "${tr("Đang tải bản mới…")} ${(update.progress * 100f).toInt().coerceIn(0, 100)}%"
         update.checking -> tr("Đang kiểm tra…")
-        update.newer -> tr("Có bản ${update.latestVersion}. Chạm để tải.")
+        update.error != null -> tr("Không tải được bản mới. Xem lại kết nối mạng.")
+        update.newer -> "${tr("Có bản cập nhật mới.")} ${update.latestVersion.orEmpty()} • ${tr("Chạm để tải & cài.")}"
         update.failed -> tr("Không kiểm tra được. Xem lại kết nối mạng.")
         update.checked -> tr("Bạn đang dùng bản mới nhất.")
         else -> tr("Chạm để tìm bản mới trên GitHub")
@@ -270,13 +277,14 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        val url = update.downloadUrl
-                        if (update.newer && url != null) {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                )
+                        val busy = update.downloading || update.installing
+                        if (busy) return@clickable
+                        if (update.newer) {
+                            scope.launch {
+                                val message = UpdateCenter.downloadAndInstall(context)
+                                if (message.isNotBlank()) {
+                                    snackbarHostState?.showSnackbar(message)
+                                }
                             }
                         } else {
                             scope.launch { UpdateCenter.check(currentVersion) }
@@ -299,7 +307,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (update.checking) {
+                if (update.checking || update.downloading || update.installing) {
                     Spacer(Modifier.width(8.dp))
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),

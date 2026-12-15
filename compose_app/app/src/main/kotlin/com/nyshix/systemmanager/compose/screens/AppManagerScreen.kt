@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material.icons.outlined.Visibility
@@ -93,6 +94,7 @@ fun AppManagerScreen(
     var showSystemApps by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<AppEntry?>(null) }
     var confirmClear by remember { mutableStateOf<AppEntry?>(null) }
+    var confirmUninstall by remember { mutableStateOf<AppEntry?>(null) }
     var refreshing by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -117,7 +119,12 @@ fun AppManagerScreen(
         }
     }
 
-    fun runOperation(app: AppEntry, command: String, label: String) {
+    fun runOperation(
+        app: AppEntry,
+        command: String,
+        label: String,
+        refreshApps: Boolean = false,
+    ) {
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 ShellRepository.execute(context, command, confirmed = true)
@@ -134,6 +141,9 @@ fun AppManagerScreen(
                     tr("$label thất bại (mã lỗi ${result.exitCode}$detail)")
                 },
             )
+            if (result.exitCode == 0 && refreshApps) {
+                viewModel.loadInstalledNow(force = true)
+            }
         }
     }
 
@@ -402,11 +412,59 @@ fun AppManagerScreen(
                                 Icon(Icons.Outlined.CleaningServices, null, Modifier.size(16.dp))
                             },
                         )
+                        if (app.packageName != context.packageName) {
+                            AssistChip(
+                                onClick = {
+                                    selected = null
+                                    confirmUninstall = app
+                                },
+                                label = { Text(tr("Gỡ cài đặt")) },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Delete, null, Modifier.size(16.dp))
+                                },
+                            )
+                        }
                     }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { selected = null }) { Text(tr("Đóng")) }
+            },
+        )
+    }
+
+    confirmUninstall?.let { app ->
+        AlertDialog(
+            onDismissRequest = { confirmUninstall = null },
+            title = { Text(tr("Gỡ cài đặt ứng dụng")) },
+            text = {
+                Text(
+                    tr("Ứng dụng ${app.appName} (${app.packageName}) sẽ bị gỡ khỏi thiết bị. ") +
+                        tr("Thao tác này không thể hoàn tác."),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmUninstall = null
+                        val command = if (app.isSystem) {
+                            "pm uninstall --user 0 ${app.packageName}"
+                        } else {
+                            "pm uninstall ${app.packageName}"
+                        }
+                        runOperation(
+                            app,
+                            command,
+                            tr("Gỡ cài đặt ${app.appName}"),
+                            refreshApps = true,
+                        )
+                    },
+                ) {
+                    Text(tr("Gỡ cài đặt"), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmUninstall = null }) { Text(tr("Hủy")) }
             },
         )
     }

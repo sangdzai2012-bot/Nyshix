@@ -1,7 +1,6 @@
 package com.nyshix.systemmanager.compose
 
 import androidx.activity.compose.BackHandler
-import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -21,6 +20,7 @@ import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -45,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -124,6 +126,7 @@ fun NyshixApp(
     // Runs once per app start. The row in Settings can run it again by hand.
     val context = LocalContext.current
     val update by UpdateCenter.state.collectAsStateWithLifecycle()
+    val updateScope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         UpdateCenter.check(UpdateCenter.installedVersion(context))
     }
@@ -202,15 +205,24 @@ fun NyshixApp(
                 )
                     // Small line under the title bar while a newer release exists.
                     if (update.newer) {
-                        val url = update.downloadUrl
+                        val busy = update.downloading || update.installing
+                        val percent = (update.progress * 100f).toInt().coerceIn(0, 100)
+                        val label = when {
+                            update.installing -> tr("Đang cài đặt bản mới…")
+                            update.downloading -> "${tr("Đang tải bản mới…")} $percent%"
+                            else -> tr("Có bản cập nhật mới. Chạm để tải.")
+                        }
                         UpdateLine(
+                            text = label,
+                            busy = busy,
+                            progress = if (update.downloading) update.progress else null,
                             onClick = {
-                                if (url != null) {
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                        )
+                                if (!busy) {
+                                    updateScope.launch {
+                                        val message = UpdateCenter.downloadAndInstall(context)
+                                        if (message.isNotBlank()) {
+                                            snackbarHostState.showSnackbar(message)
+                                        }
                                     }
                                 }
                             },
@@ -285,7 +297,10 @@ fun NyshixApp(
                     }
 
                     when (overlay) {
-                        ROUTE_SETTINGS -> SettingsScreen(viewModel = settingsViewModel)
+                        ROUTE_SETTINGS -> SettingsScreen(
+                            viewModel = settingsViewModel,
+                            snackbarHostState = snackbarHostState,
+                        )
 
                         ROUTE_SHELL -> ShellScreen(
                             settingsViewModel = settingsViewModel,
@@ -303,29 +318,50 @@ fun NyshixApp(
 
 /** Small line under the title bar: a newer release is on GitHub. */
 @Composable
-private fun UpdateLine(onClick: () -> Unit) {
+private fun UpdateLine(
+    text: String,
+    busy: Boolean,
+    progress: Float?,
+    onClick: () -> Unit,
+) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(enabled = !busy, onClick = onClick),
         color = MaterialTheme.colorScheme.secondaryContainer,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                Icons.Outlined.SystemUpdate,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                tr("Có bản cập nhật mới. Chạm để tải."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
+        Column {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Outlined.SystemUpdate,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            if (busy) {
+                if (progress != null) {
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else {
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
         }
     }
 }
