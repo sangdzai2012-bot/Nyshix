@@ -25,9 +25,9 @@ Nyshix installs as `moe.shizuku.privileged.api`, the same package ID as Shizuku.
 
 | | |
 |:--:|:--:|
-| ![Screenshot](screenshots/screen-02.jpg) | ![Screenshot](screenshots/screen-03.jpg) |
-| ![Screenshot](screenshots/screen-04.jpg) | ![Screenshot](screenshots/screen-05.jpg) |
-| ![Screenshot](screenshots/screen-06.jpg) | ![Screenshot](screenshots/screen-07.jpg) |
+| ![Screenshot](screenshots/screen-01.jpg) | ![Screenshot](screenshots/screen-02.jpg) |
+| ![Screenshot](screenshots/screen-03.jpg) | ![Screenshot](screenshots/screen-04.jpg) |
+| ![Screenshot](screenshots/screen-05.jpg) | ![Screenshot](screenshots/screen-06.jpg) |
 
 ## Features
 
