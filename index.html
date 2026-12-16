@@ -1,1149 +1,1591 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="vi" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="google-site-verification" content="gnIRDAvwL9fPuZaavZeEgzBTV3n1TQDb6gdHayA99S8" />
-  <title>Nyshix — Trình quản lý hệ thống Android &amp; Shizuku-compatible</title>
-  <meta name="description" content="Nyshix: trình quản lý hệ thống Android theo tinh thần Shizuku. Android system manager with a Rust core and Material 3 Expressive UI.">
-  <link rel="canonical" href="https://sangdzai2012-bot.github.io/Nyshix/">
-  <meta property="og:title" content="Nyshix">
-  <meta property="og:description" content="Rust core, Material 3 Expressive, Shizuku-compatible.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-site-verification" content="gnIRDAvwL9fPuZaavZeEgzBTV3n1TQDb6gdHayA99S8" />
+<title>Nyshix | Android System Manager</title>
+<meta name="description" content="Nyshix — trình quản lý hệ thống Android: lõi Rust, Binder tương thích Shizuku, công cụ hệ thống trong giao diện Material 3 Expressive. Android 7–17.">
+<meta name="theme-color" content="#10150E">
+<meta property="og:title" content="Nyshix | Android System Manager">
+<meta property="og:description" content="Rust core · Shizuku-compatible Binder · Material 3 Expressive. Android 7–17.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png">
+<link id="siteFavicon" rel="icon" href="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Nyshix","operatingSystem":"Android 7.0 - 17","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0"},"author":{"@type":"Person","name":"sangdzai2012-bot","url":"https://github.com/sangdzai2012-bot"},"downloadUrl":"https://github.com/sangdzai2012-bot/Nyshix/releases/latest"}</script>
+<style>
+/* ============================================================
+   NYSHIX — MATERIAL 3 EXPRESSIVE (2025 DESIGN LANGUAGE)
+   Shape: morphing radii, cookie/scallop, asymmetric corners
+   Motion: springy physics, overshoot, expressive transitions
+   Color: vibrant high-chroma tonal palette + smooth theme wipe
+   ============================================================ */
+:root{
+  --fd:'Baloo 2',system-ui,sans-serif; --fb:'Be Vietnam Pro',system-ui,sans-serif; --fm:'JetBrains Mono',ui-monospace,monospace;
+  /* M3E spring physics */
+  --spring:cubic-bezier(.34,1.56,.64,1); --spring-soft:cubic-bezier(.22,1.36,.36,1); --ease:cubic-bezier(.2,0,0,1);
+  --theme-t:.42s var(--ease);
+  /* M3E shape scale */
+  --r-xs:8px; --r-sm:12px; --r-md:20px; --r-lg:32px; --r-xl:48px; --r-full:99px;
+  --navh:76px;
+  /* Neutral (green-tinted, balanced tonal steps) */
+  --surface:#F6FAF1; --s-low:#EDF4E7; --s-c:#E3EDDC; --s-high:#D8E5D0; --s-highest:#CDDEC4;
+  --on-s:#151B11; --on-sv:#42493B; --outline:#72796A; --outline-v:#C0C9B9;
+  --inv-s:#282E23; --inv-on:#F0F5EA; --scrim:rgba(15,20,10,.46);
+  /* Primary — vibrant accessible green */
+  --primary:#008F41; --on-primary:#FFFFFF; --primary-c:#A6F5B8; --on-primary-c:#00210C;
+  /* Secondary — expressive purple */
+  --secondary:#6E3FF2; --secondary-c:#EAE0FF; --on-secondary-c:#230D5B;
+  /* Accent hue groups */
+  --green-c:#A8F4BA; --green-on-c:#00210C; --green-bright:#00C853; --green-deep:#007C38;
+  --purple-c:#EAE0FF; --purple-on-c:#230D5B; --purple-bright:#9A6CFF; --purple-deep:#6336E5;
+  --amber-c:#FFE3AD; --amber-on-c:#2B1500; --amber-bright:#FFAE33; --amber-deep:#8A5200;
+  --blue-c:#D6E4FF; --blue-on-c:#001A41; --blue-bright:#4E8DF7; --blue-deep:#0B57D0;
+  --pink-c:#FFDCE5; --pink-on-c:#3E0022; --pink-bright:#FF5C9D; --pink-deep:#B81655;
+  --teal-c:#BFF2E9; --teal-on-c:#00201B; --teal-bright:#00BFA5; --teal-deep:#00695C;
+  --tertiary-c:#FFE3AD; --on-tertiary-c:#2B1500;
+  --error:#C62828; --error-c:#FFDAD6; --on-error-c:#410E0B;
+  --shadow-1:0 1px 3px rgba(21,27,17,.08),0 6px 18px rgba(21,27,17,.06);
+  --shadow-2:0 10px 28px rgba(21,27,17,.12),0 3px 10px rgba(21,27,17,.07);
+  --shadow-3:0 22px 56px rgba(21,27,17,.18),0 8px 20px rgba(21,27,17,.09);
+  --mesh-a:.55;
+}
+[data-theme="dark"]{
+  --surface:#0F140D; --s-low:#161C13; --s-c:#1C2317; --s-high:#252E1F; --s-highest:#303A28;
+  --on-s:#E2E8D9; --on-sv:#BAC4B0; --outline:#88917E; --outline-v:#424B3B;
+  --inv-s:#E2E8D9; --inv-on:#242A20; --scrim:rgba(0,0,0,.66);
+  --primary:#79E898; --on-primary:#003916; --primary-c:#00532A; --on-primary-c:#A8F4BA;
+  --secondary:#CBBEFF; --secondary-c:#47397A; --on-secondary-c:#EAE0FF;
+  --green-c:#00532A; --green-on-c:#A8F4BA; --green-bright:#79E898; --green-deep:#79E898;
+  --purple-c:#47397A; --purple-on-c:#EAE0FF; --purple-bright:#CBBEFF; --purple-deep:#CBBEFF;
+  --amber-c:#5A3D00; --amber-on-c:#FFE3AD; --amber-bright:#FFC46B; --amber-deep:#FFC46B;
+  --blue-c:#1D4191; --blue-on-c:#D6E4FF; --blue-bright:#AFC8FA; --blue-deep:#AFC8FA;
+  --pink-c:#78284A; --pink-on-c:#FFDCE5; --pink-bright:#FFA8C4; --pink-deep:#FFA8C4;
+  --teal-c:#004E48; --teal-on-c:#BFF2E9; --teal-bright:#4DDCC7; --teal-deep:#4DDCC7;
+  --tertiary-c:#5A3D00; --on-tertiary-c:#FFE3AD;
+  --error:#FFB4AB; --error-c:#93000A; --on-error-c:#FFDAD6;
+  --shadow-1:0 1px 3px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.32);
+  --shadow-2:0 10px 28px rgba(0,0,0,.52),0 3px 10px rgba(0,0,0,.4);
+  --shadow-3:0 22px 56px rgba(0,0,0,.64),0 8px 20px rgba(0,0,0,.48);
+  --mesh-a:.36;
+}
+/* View Transition API circular wipe */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:999}
+html.vt-active,html.vt-active *{transition:none!important}
 
-  <!-- Favicon SVG dự phòng sắc nét + link icon từ GitHub -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236440c9'/%3E%3Cpath d='M18 46V18h7l14 19V18h7v28h-7L25 27v19h-7z' fill='%23fff'/%3E%3C/svg%3E" type="image/svg+xml">
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--surface)}
+html.has-cursor,html.has-cursor *{cursor:none!important}
+body{background:var(--surface);color:var(--on-s);font-family:var(--fb);font-size:16px;line-height:1.65;overflow-x:hidden;-webkit-tap-highlight-color:transparent;transition:background-color var(--theme-t),color var(--theme-t)}
+body.locked{overflow:hidden}
+::selection{background:var(--primary-c);color:var(--on-primary-c)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--s-low)}
+::-webkit-scrollbar-thumb{background:var(--outline-v);border-radius:99px;border:2.5px solid var(--s-low)}
+::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+*{scrollbar-width:thin;scrollbar-color:var(--outline-v) var(--s-low)}
+img{max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit;background:none;border:0;font-size:inherit}
+:focus-visible{outline:3px solid var(--blue-deep);outline-offset:3px;border-radius:var(--r-sm)}
+.ic{width:1.25em;height:1.25em;display:block;flex:none}
+.skip{position:fixed;top:-70px;left:16px;z-index:300;background:var(--primary);color:var(--on-primary);padding:12px 22px;border-radius:var(--r-full);font-weight:600;transition:top .35s var(--spring)}
+.skip:focus{top:14px}
 
-  <!-- Material 3 Expressive Variable Font & Material Symbols Rounded -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght,GRAD,ROND@8..144,25..151,300..900,-200..150,0..100&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=block" rel="stylesheet">
+/* ============ AMBIENT MESH ============ */
+#mesh{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(105px);opacity:var(--mesh-a);will-change:transform;transition:opacity var(--theme-t)}
+.b1{width:58vw;height:58vw;min-width:430px;min-height:430px;left:-16%;top:-18%;background:radial-gradient(circle,var(--green-c),transparent 66%);animation:drift1 30s ease-in-out infinite alternate}
+.b2{width:50vw;height:50vw;min-width:390px;min-height:390px;right:-14%;top:6%;background:radial-gradient(circle,var(--purple-c),transparent 66%);animation:drift2 36s ease-in-out infinite alternate}
+.b3{width:46vw;height:46vw;min-width:350px;min-height:350px;left:18%;bottom:-26%;background:radial-gradient(circle,var(--amber-c),transparent 66%);animation:drift1 42s ease-in-out infinite alternate-reverse}
+.b4{width:38vw;height:38vw;min-width:300px;min-height:300px;right:12%;bottom:-10%;background:radial-gradient(circle,var(--blue-c),transparent 66%);animation:drift2 33s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(7vw,8vh) scale(1.14)}}
+@keyframes drift2{to{transform:translate(-6vw,7vh) scale(.9)}}
+.grain{position:fixed;inset:-40px;z-index:1;pointer-events:none;opacity:.035;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+main,footer{position:relative;z-index:2}
+#waveProg{position:fixed;top:0;left:0;width:100%;height:10px;z-index:96;pointer-events:none}
+#waveProg .wp-track{stroke:var(--outline-v);opacity:.55;transition:stroke var(--theme-t)}
+#waveProg .wp-fill{stroke:var(--primary);stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .15s linear,stroke var(--theme-t)}
 
-  <script>
-    var h = document.documentElement, s = {};
-    try { s = localStorage; } catch (e) {}
-    h.dataset.theme = s.nt || 'dark';
-    h.lang = s.nl || 'en';
-  </script>
+/* ============ CUSTOM CURSOR ============ */
+#cursor{position:fixed;left:0;top:0;z-index:999;pointer-events:none;opacity:0;transition:opacity .3s}
+#curRing,#curDot{position:fixed;left:0;top:0;will-change:transform}
+.cur-ring-core{width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--primary);background:transparent;display:grid;place-items:center;transition:width .4s var(--spring),height .4s var(--spring),margin .4s var(--spring),border-radius .4s var(--spring),background .3s,transform .3s var(--spring),opacity .2s,border-color var(--theme-t)}
+.cur-ring-core span{font-family:var(--fm);font-size:13px;font-weight:600;color:var(--primary);opacity:0;transition:opacity .2s;letter-spacing:2px}
+.cur-dot-core{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:99px;background:var(--primary);transition:transform .3s var(--spring),width .2s,height .2s,margin .2s,border-radius .2s,background-color var(--theme-t)}
+#cursor[data-state="hover"] .cur-ring-core{width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:32%;background:color-mix(in srgb,var(--primary) 12%,transparent)}
+@supports not (color:color-mix(in srgb,red 50%,blue)){#cursor[data-state="hover"] .cur-ring-core{background:var(--primary-c)}}
+#cursor[data-state="hover"] .cur-dot-core{transform:scale(.4)}
+#cursor[data-state="drag"] .cur-ring-core{width:66px;height:42px;margin:-21px 0 0 -33px;border-radius:99px;background:color-mix(in srgb,var(--primary) 14%,transparent)}
+#cursor[data-state="drag"] .cur-ring-core span{opacity:1}
+#cursor[data-state="drag"] .cur-dot-core{transform:scale(0)}
+#cursor[data-state="text"] .cur-ring-core{opacity:0;transform:scale(.4)}
+#cursor[data-state="text"] .cur-dot-core{width:3px;height:24px;margin:-12px 0 0 -1.5px;border-radius:2px}
+#cursor.down .cur-ring-core{transform:scale(.76);border-radius:26%}
+.pulse{position:fixed;z-index:998;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2.5px solid var(--primary);pointer-events:none;animation:pulse .55s var(--ease) forwards}
+@keyframes pulse{to{transform:scale(3.2);opacity:0}}
 
-  <style>
-    /* ==========================================================================
-       1. MATERIAL 3 EXPRESSIVE TOKENS & SPRING MOTION
-       ========================================================================== */
-    :root {
-      --bg: #fdf8ff;
-      --on: #1c1925;
-      --mut: #504a5e;
-      --c: #f1ebf9;
-      --c-hi: #e7dff4;
-      --p: #6440c9;
-      --onp: #ffffff;
-      --pc: #e8ddff;
-      --onpc: #21005e;
-      --sc: #c3eff5;
-      --onsc: #00363d;
-      --tc: #ffd9e2;
-      --ontc: #3e001d;
-      --outline: #cac3d6;
-      --sp: cubic-bezier(.34, 1.56, .64, 1);
-    }
+/* ============ TOP APP BAR ============ */
+#siteNav{position:fixed;top:0;left:0;right:0;z-index:90;height:var(--navh);background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border-bottom:1px solid transparent;transition:height .4s var(--ease),background-color var(--theme-t),border-color var(--theme-t),box-shadow .35s}
+@supports not (color:color-mix(in srgb,red 50%,blue)){#siteNav{background:var(--surface)}}
+#siteNav.scrolled{height:64px;box-shadow:var(--shadow-1);border-bottom-color:color-mix(in srgb,var(--outline-v) 45%,transparent)}
+.nav-in{max-width:1220px;height:100%;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--fd);font-weight:700;font-size:23px;letter-spacing:.2px;transition:transform .45s var(--spring)}
+.brand:hover{transform:translateY(-2px) scale(1.04)}
+.brand-img{width:34px;height:34px;object-fit:contain;display:block;border-radius:var(--r-sm)}
+.nav-links{display:flex;gap:4px;margin-left:14px}
+.nav-link{position:relative;padding:10px 17px;border-radius:var(--r-full);font-size:14px;font-weight:600;color:var(--on-sv);overflow:hidden;transition:color var(--theme-t),background-color .35s var(--spring),transform .45s var(--spring),border-radius .45s var(--spring)}
+.nav-link:hover{color:var(--on-s);background:var(--s-c);transform:translateY(-2px)}
+.nav-link:active{border-radius:var(--r-sm);transform:scale(.95)}
+.nav-link.on{color:var(--on-secondary-c);background:var(--secondary-c)}
+.nav-sp{flex:1}
+.icon-btn{width:44px;height:44px;border-radius:var(--r-full);display:grid;place-items:center;color:var(--on-sv);background:var(--s-c);position:relative;overflow:hidden;transition:transform .45s var(--spring),border-radius .45s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+.icon-btn:hover{transform:translateY(-2px) scale(1.07);background:var(--s-high);color:var(--on-s)}
+.icon-btn:active{border-radius:var(--r-sm);transform:scale(.9)}
+.lang-cur{width:auto;padding:0 15px;gap:7px;display:flex;font-weight:700;font-family:var(--fd);font-size:14px}
+.nav-cta{display:inline-flex}
 
-    @supports (animation-timing-function: linear(0, 1)) {
-      :root {
-        --sp: linear(0.000, 0.055, 0.193, 0.378, 0.577, 0.767, 0.930, 1.056, 1.142, 1.190, 1.205, 1.195, 1.167, 1.130, 1.089, 1.050, 1.016, 0.990, 0.972, 0.961, 0.958, 0.960, 0.965, 0.973, 0.981, 0.989, 0.996, 1.002, 1.006, 1.008, 1.009, 1.008, 1.007, 1.006, 1.004, 1.002, 1.001, 1.000, 0.999, 0.998, 1);
-      }
-    }
+/* ============ M3E BUTTONS ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:var(--r-full);font-weight:600;font-size:15px;font-family:var(--fb);border:1.5px solid transparent;position:relative;overflow:hidden;transition:transform .5s var(--spring),border-radius .5s var(--spring),box-shadow .35s,background-color var(--theme-t),color var(--theme-t),border-color var(--theme-t);transform:translate(var(--mx,0px),var(--my,0px))}
+.btn:hover{transform:translate(var(--mx,0px),var(--my,0px)) translateY(-3px) scale(1.03);box-shadow:var(--shadow-2)}
+.btn:active{border-radius:var(--r-md);transform:translate(var(--mx,0px),var(--my,0px)) scale(.95);box-shadow:none}
+.btn-filled{background:var(--primary);color:var(--on-primary)}
+.btn-tonal{background:var(--secondary-c);color:var(--on-secondary-c)}
+.btn-outlined{border-color:var(--outline);color:var(--primary);background:transparent}
+.btn-outlined:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.btn-outlined:hover{background:var(--primary-c)}}
+.btn-xl{height:62px;padding:0 32px;font-size:16.5px}
+.btn-sm{height:42px;padding:0 19px;font-size:13.5px}
+/* M3E split button */
+.split-btn{display:inline-flex;transform:translate(var(--mx,0px),var(--my,0px))}
+.split-btn .btn{transform:none}
+.sb-main{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:2px}
+.sb-caret{width:56px;height:62px;padding:0;border-top-left-radius:var(--r-sm);border-bottom-left-radius:var(--r-sm);border-left:1.5px solid color-mix(in srgb,var(--on-primary) 30%,transparent)}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.sb-caret{border-left-color:rgba(255,255,255,.3)}}
+.chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:var(--r-sm);border:1.5px solid var(--outline-v);background:color-mix(in srgb,var(--s-low) 55%,transparent);font-size:13.5px;font-weight:600;color:var(--on-sv);transition:transform .5s var(--spring),border-radius .5s var(--spring),background-color var(--theme-t),color var(--theme-t),border-color var(--theme-t)}
+.chip:hover{transform:translateY(-3px) scale(1.05);border-radius:var(--r-full);background:var(--s-c);color:var(--on-s)}
+.chip:active{transform:scale(.93)}
+.chip .ic{color:var(--ca,var(--primary));transition:color var(--theme-t)}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:9px;font-size:11.5px;font-weight:600;font-family:var(--fm);background:color-mix(in srgb,var(--toc,var(--on-s)) 10%,transparent);color:var(--toc,var(--on-sv));transition:transform .45s var(--spring),border-radius .45s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.tag{background:var(--s-c)}}
+.tag:hover{transform:translateY(-3px) scale(1.1);border-radius:var(--r-full)}
+.ripple{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.14;transform:scale(0);animation:rip .55s var(--ease) forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
 
-    [data-theme="dark"] {
-      --bg: #130e1c;
-      --on: #e9e2f3;
-      --mut: #c9c1d8;
-      --c: #211a2e;
-      --c-hi: #2c233c;
-      --p: #cdbdff;
-      --onp: #2f1278;
-      --pc: #48309c;
-      --onpc: #ebe2ff;
-      --sc: #004e58;
-      --onsc: #b8f1f9;
-      --tc: #5c1133;
-      --ontc: #ffd9e2;
-      --outline: #494256;
-    }
+/* ============ SHARED ============ */
+.wrap{max-width:1220px;margin:0 auto;padding:0 22px}
+section{padding:clamp(68px,7.5vw,108px) 0;scroll-margin-top:calc(var(--navh) + 14px);position:relative}
+.overline{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 17px;border-radius:var(--r-full);font-family:var(--fd);font-size:13px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--oc,var(--on-primary-c));background:var(--ocb,var(--primary-c));transition:transform .5s var(--spring),border-radius .5s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+.overline:hover{transform:translateY(-3px) rotate(-1.5deg) scale(1.05)}
+.overline:active{border-radius:var(--r-sm)}
+h1,h2,h3{font-family:var(--fd);line-height:1.12;letter-spacing:0}
+.h2{font-size:clamp(32px,4.8vw,54px);font-weight:800;margin:18px 0 12px}
+.h2 .acc{color:var(--ha,var(--primary));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 Q 8 1 14 6 T 26 6 T 38 6 T 50 6 T 62 6 T 74 6 T 86 6 T 98 6 T 110 6 T 118 6' fill='none' stroke='%23008F41' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:0 100%;background-size:100% .18em;padding-bottom:.12em;transition:color var(--theme-t)}
+[data-theme="dark"] .h2 .acc{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 Q 8 1 14 6 T 26 6 T 38 6 T 50 6 T 62 6 T 74 6 T 86 6 T 98 6 T 110 6 T 118 6' fill='none' stroke='%2379E898' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+.sub{color:var(--on-sv);font-size:16.5px;max-width:62ch;transition:color var(--theme-t)}
+.sec-head{margin-bottom:42px}
+.card{background:var(--s-low);border-radius:calc(var(--r-lg) + 4px);transition:border-radius .55s var(--spring),transform .55s var(--spring),box-shadow .35s,background-color var(--theme-t),color var(--theme-t)}
+.tilt{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));will-change:transform}
+.ibadge{width:52px;height:52px;border-radius:var(--r-full);display:grid;place-items:center;color:var(--toc,var(--on-primary-c));background:color-mix(in srgb,var(--toc,var(--on-primary-c)) 12%,transparent);transition:border-radius .5s var(--spring),transform .5s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.ibadge{background:var(--s-c)}}
+.ibadge .ic{width:25px;height:25px}
+:hover>.ibadge,.tilt:hover .ibadge{animation:boing .7s var(--spring);border-radius:30%}
+@keyframes boing{0%{transform:scale(1)}30%{transform:scale(1.24,.78)}55%{transform:scale(.86,1.16)}75%{transform:scale(1.1,.94)}100%{transform:scale(1)}}
+.rv{opacity:0;transform:translateY(30px) scale(.94);transition:opacity .7s var(--ease),transform .8s var(--spring-soft);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.linklike{color:var(--primary);font-weight:700;border-bottom:2px dotted var(--primary);padding-bottom:1px;transition:color .2s}
+.linklike:hover{color:var(--secondary)}
+.skl{display:inline-block;min-width:150px;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--s-c) 25%,var(--s-high) 50%,var(--s-c) 75%);background-size:200% 100%;animation:shim 1.4s infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.m3loader{width:22px;height:22px;background:var(--primary);display:inline-block;vertical-align:-5px;animation:m3morph 1.6s var(--ease) infinite}
+@keyframes m3morph{0%{border-radius:50%;transform:rotate(0)}25%{border-radius:28% 50% 28% 50%;transform:rotate(90deg)}50%{border-radius:50% 28% 50% 28%;transform:rotate(180deg)}75%{border-radius:32%;transform:rotate(270deg)}100%{border-radius:50%;transform:rotate(360deg)}}
+.scallop{display:block}
+.scallop path{transition:fill var(--theme-t)}
 
-    * { box-sizing: border-box; margin: 0; }
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 88px;
-      background: var(--bg);
-      color: var(--on);
-      font: 400 1.05rem/1.6 'Roboto Flex', system-ui, sans-serif;
-      transition: background-color 280ms ease, color 280ms ease;
-    }
-    body { overflow-x: hidden; }
-    html[lang="vi"] body [lang="en"],
-    html[lang="en"] body [lang="vi"],
-    [hidden] { display: none !important; }
+/* ============ HERO (CENTERED EDITORIAL LAYOUT) ============ */
+#top{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:calc(var(--navh) + 28px) 0 0;overflow:hidden}
+.hero-grid{display:flex;align-items:center;justify-content:center;flex:1;position:relative;z-index:2;padding:12px 0 8px}
+.hero-copy{max-width:860px;width:100%;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero-brand{display:inline-flex;align-items:center;justify-content:center;gap:14px;margin-bottom:18px}
+.hero-logo{width:56px;height:56px;object-fit:contain;display:block;border-radius:16px;filter:drop-shadow(0 8px 24px color-mix(in srgb,var(--primary) 38%,transparent))}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.hero-logo{filter:drop-shadow(0 8px 24px rgba(0,195,83,.35))}}
+.hero-brand-name{font-family:var(--fd);font-weight:800;font-size:31px;line-height:1;letter-spacing:.3px}
+.setup-chip{--ocb:var(--green-c);--oc:var(--green-on-c)}
+.hero-h1{font-size:clamp(44px,7.2vw,88px);font-weight:800;margin:20px 0 18px;line-height:1.03}
+#greet{display:inline-block;min-height:1.04em;transition:transform .23s ease,opacity .23s ease}
+#greet.out{transform:translateY(-18px) scale(.92);opacity:0}
+#greet.in{animation:greetIn .55s var(--spring)}
+@keyframes greetIn{from{transform:translateY(24px) scale(.86);opacity:0}}
+.and{color:var(--primary);display:inline-flex;align-items:center;justify-content:center;gap:.18em;transition:color var(--theme-t)}
+.and .bot{width:.82em;height:.82em;flex:none;object-fit:contain;transform:translateY(.06em);filter:drop-shadow(0 6px 16px color-mix(in srgb,var(--primary) 32%,transparent))}
+.hero-sub{font-size:clamp(16px,1.4vw,18px);color:var(--on-sv);max-width:58ch;margin:0 auto;transition:color var(--theme-t)}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:30px 0 24px;align-items:center}
+.hero-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ver-pill{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:22px;padding:7px 16px;border-radius:var(--r-full);background:color-mix(in srgb,var(--s-low) 78%,transparent);border:1px solid color-mix(in srgb,var(--outline-v) 55%,transparent);font-size:13.5px;color:var(--on-sv);transition:background-color var(--theme-t),border-color var(--theme-t),color var(--theme-t)}
+.ver-pill b{color:var(--primary);font-family:var(--fm);transition:color var(--theme-t)}
+.pdot{width:9px;height:9px;border-radius:50%;background:var(--green-bright);box-shadow:0 0 0 0 color-mix(in srgb,var(--green-bright) 55%,transparent);animation:pdot 2.2s infinite}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.pdot{box-shadow:none}}
+@keyframes pdot{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.setup-bar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:24px 0 34px;margin-top:26px;border-top:1px solid color-mix(in srgb,var(--outline-v) 45%,transparent);transition:border-color var(--theme-t)}
+.lang-group{display:flex;align-items:center;gap:12px}
+.lang-label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--on-sv);transition:color var(--theme-t)}
+.lang-label .ic{color:var(--primary)}
+/* M3E connected button group */
+.connected{display:flex;border:1.5px solid var(--outline-v);border-radius:var(--r-full);padding:4px;gap:4px;background:var(--s-low);transition:background-color var(--theme-t),border-color var(--theme-t)}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 20px;border-radius:var(--r-full);font-family:var(--fd);font-weight:700;font-size:15px;color:var(--on-sv);position:relative;overflow:hidden;transition:background-color .35s var(--spring),color .3s,border-radius .45s var(--spring),transform .45s var(--spring)}
+.lang-btn:hover{background:var(--s-c);transform:scale(1.05)}
+.lang-btn:active{border-radius:var(--r-sm);transform:scale(.93)}
+.lang-btn.on{background:var(--secondary-c);color:var(--on-secondary-c)}
+.lang-btn .ic{width:17px;height:17px;opacity:0;transform:scale(0);transition:opacity .3s,transform .45s var(--spring);margin-left:-4px}
+.lang-btn.on .ic{opacity:1;transform:scale(1);margin-left:0}
+.start-fab{display:inline-flex;align-items:center;gap:14px;height:66px;padding:0 28px 0 32px;border-radius:24px;background:var(--primary);color:var(--on-primary);font-family:var(--fd);font-weight:700;font-size:19px;box-shadow:var(--shadow-2);position:relative;overflow:hidden;transition:transform .55s var(--spring),border-radius .55s var(--spring),box-shadow .35s,background-color var(--theme-t),color var(--theme-t);transform:translate(var(--mx,0px),var(--my,0px))}
+.start-fab:hover{transform:translate(var(--mx,0px),var(--my,0px)) translateY(-4px) scale(1.03);border-radius:36px;box-shadow:var(--shadow-3)}
+.start-fab:active{border-radius:var(--r-sm);transform:scale(.94)}
+.start-fab .fab-ic{width:40px;height:40px;border-radius:var(--r-full);background:color-mix(in srgb,var(--on-primary) 18%,transparent);display:grid;place-items:center;transition:transform .5s var(--spring),border-radius .5s var(--spring)}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.start-fab .fab-ic{background:rgba(128,128,128,.25)}}
+.start-fab:hover .fab-ic{transform:translateX(5px);border-radius:30%}
 
-    a { color: var(--p); }
-    code, pre { font-family: 'JetBrains Mono', monospace; }
+/* ============ FEATURES — BENTO QS TILES ============ */
+#features{--ha:var(--green-deep)}
+.feat-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.feat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.feat-grid .tile:first-child{grid-column:span 2}
+.feat-grid .tile:last-child{grid-column:span 2}
+.tile{--tc:var(--green-c);--toc:var(--green-on-c);display:flex;flex-direction:column;background:var(--tc);color:var(--toc);border-radius:32px;padding:28px;position:relative;overflow:hidden;transition:border-radius .6s var(--spring),transform .55s var(--spring),box-shadow .35s,background-color var(--theme-t),color var(--theme-t)}
+.tile:hover{border-radius:56px 20px 56px 20px;transform:translateY(-7px);box-shadow:var(--shadow-2)}
+.tile:active{border-radius:20px;transform:scale(.97)}
+.tile::after{content:"";position:absolute;right:-38px;top:-38px;width:130px;height:130px;border-radius:50%;background:color-mix(in srgb,var(--toc) 10%,transparent);transition:transform .6s var(--spring),background-color var(--theme-t)}
+.tile:hover::after{transform:scale(1.5)}
+.t-green{--tc:var(--green-c);--toc:var(--green-on-c)}
+.t-purple{--tc:var(--purple-c);--toc:var(--purple-on-c)}
+.t-amber{--tc:var(--amber-c);--toc:var(--amber-on-c)}
+.t-blue{--tc:var(--blue-c);--toc:var(--blue-on-c)}
+.t-pink{--tc:var(--pink-c);--toc:var(--pink-on-c)}
+.t-teal{--tc:var(--teal-c);--toc:var(--teal-on-c)}
+.tile-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tile-num{font-family:var(--fm);font-size:12px;opacity:.65}
+.tile h3{font-size:22px;margin-bottom:8px;font-weight:700}
+.tile p{font-size:14px;opacity:.88;margin-bottom:18px}
+.tile-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto}
 
-    .ms {
-      font-family: 'Material Symbols Rounded';
-      font-size: 24px;
-      line-height: 1;
-      overflow: hidden;
-      width: 1em;
-      display: inline-block;
-      flex: none;
-      user-select: none;
-    }
+/* ============ SCREENSHOTS ============ */
+#screenshots{background:var(--s-low);border-radius:56px;max-width:1320px;margin:0 auto;padding:clamp(72px,7vw,96px) 0;overflow:hidden;transition:background-color var(--theme-t)}
+@media (max-width:1360px){#screenshots{margin:0 clamp(8px,1.5vw,16px)}}
+#screenshots::before{content:"";position:absolute;inset:0;background:radial-gradient(56% 42% at 50% 0%,var(--purple-c),transparent 72%);opacity:.48;pointer-events:none;transition:opacity var(--theme-t)}
+.shots-head{text-align:center;margin-bottom:8px;position:relative;z-index:2}
+.shots-h2{font-size:clamp(38px,5.8vw,66px);font-weight:800;margin:16px 0 10px}
+.shots-h2 .gdot{color:var(--primary);transition:color var(--theme-t)}
+.shots-sub{color:var(--on-sv);max-width:56ch;margin:0 auto;font-size:15.5px;transition:color var(--theme-t)}
+.deco{position:absolute;pointer-events:none;opacity:.85;z-index:1;transition:color var(--theme-t)}
+.deco-1{width:110px;top:60px;left:4%;color:var(--purple-c);animation:spin 46s linear infinite}
+.deco-2{width:80px;bottom:80px;right:5%;color:var(--green-c);animation:spin 38s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flow-wrap{display:flex;align-items:center;justify-content:center;gap:14px;margin:30px 0 6px;position:relative;z-index:5}
+.flow-btn{width:50px;height:50px;border-radius:var(--r-full);background:var(--secondary-c);color:var(--on-secondary-c);display:grid;place-items:center;transition:transform .5s var(--spring),border-radius .5s var(--spring),background-color var(--theme-t),color var(--theme-t),box-shadow .3s}
+.flow-btn:hover{transform:translateY(-3px) scale(1.1);border-radius:30%;box-shadow:var(--shadow-2)}
+.flow-btn:active{border-radius:var(--r-sm);transform:scale(.88)}
+.flow-pill{display:inline-flex;align-items:center;gap:9px;height:50px;padding:0 24px;border-radius:var(--r-full);background:var(--s-highest);font-size:14px;color:var(--on-sv);box-shadow:var(--shadow-1);transition:transform .5s var(--spring),border-radius .5s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+.flow-pill:hover{transform:scale(1.05);border-radius:20px}
+.flow-pill b{color:var(--primary);font-family:var(--fm);font-weight:600}
+.flow-pill .sep{color:var(--outline)}
+.flow-pill .lbl{color:var(--on-s);font-weight:600;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flow-stage{position:relative;height:calc(var(--ph,540px) + 64px);min-height:400px;perspective:1400px;touch-action:pan-y;user-select:none;-webkit-user-select:none;z-index:2}
+.flow-track{position:absolute;inset:0;perspective:1400px}
+.flow-slide{position:absolute;left:50%;top:50%;width:var(--pw,250px);will-change:transform,opacity;transition:transform .7s var(--spring-soft),opacity .5s,filter .5s}
+.flow-track.dragging .flow-slide{transition:none}
+.phone{aspect-ratio:9/19.5;border-radius:clamp(22px,2.6vw,34px);padding:6px;background:var(--s-highest);box-shadow:var(--shadow-2);transition:box-shadow .5s,border-radius .5s var(--spring),background-color var(--theme-t);position:relative}
+.phone img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;pointer-events:none;-webkit-user-drag:none}
+.flow-slide.is-active .phone{background:var(--surface);box-shadow:0 0 0 3px var(--primary),0 22px 60px -18px color-mix(in srgb,var(--purple-bright) 45%,transparent),var(--shadow-3);animation:bob 6.5s ease-in-out infinite}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.flow-slide.is-active .phone{box-shadow:0 0 0 3px var(--primary),var(--shadow-3)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.flow-glow{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:min(560px,72%);height:90px;background:radial-gradient(50% 50% at 50% 50%,var(--purple-c),var(--green-c) 46%,transparent 74%);filter:blur(20px);opacity:.9;animation:glowp 5s ease-in-out infinite;pointer-events:none}
+@keyframes glowp{50%{opacity:.55;transform:translateX(-50%) scaleX(1.14)}}
+.flow-dots{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:22px;position:relative;z-index:5}
+.dot{width:10px;height:10px;padding:0;border-radius:99px;background:var(--outline-v);transition:width .5s var(--spring),background-color .3s,transform .45s var(--spring);position:relative}
+.dot::after{content:"";position:absolute;inset:-10px}
+.dot:hover{transform:scale(1.45);background:var(--secondary)}
+.dot.on{width:30px;background:var(--primary)}
+.dot.on:hover{transform:none}
+.flow-auto{width:38px;height:38px;margin-left:12px;border-radius:var(--r-full);background:var(--s-c);color:var(--on-sv);display:grid;place-items:center;transition:transform .45s var(--spring),border-radius .45s var(--spring),color .25s,background-color var(--theme-t)}
+.flow-auto:hover{transform:scale(1.14);border-radius:30%;color:var(--primary);background:var(--primary-c)}
+.flow-auto .ic{width:15px;height:15px}
+.flow-status{text-align:center;margin-top:16px;font-size:13px;color:var(--on-sv);min-height:24px;position:relative;z-index:2}
+.flow-status .ok{color:var(--green-deep);font-weight:600}
+.flow-status button{margin-left:8px}
+.shots-link{display:flex;justify-content:center;margin-top:10px;position:relative;z-index:2}
+.shots-link a{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--on-sv);transition:color .25s,transform .45s var(--spring)}
+.shots-link a:hover{color:var(--primary);transform:translateY(-2px)}
+#lightbox{position:fixed;inset:0;z-index:120;background:var(--scrim);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;place-items:center;padding:20px}
+#lightbox.open{display:grid}
+.lb-fig{display:flex;flex-direction:column;align-items:center;gap:14px;animation:lbIn .5s var(--spring)}
+@keyframes lbIn{from{transform:scale(.86);opacity:0}}
+.lb-fig img{max-height:72vh;max-height:72svh;max-width:min(92vw,430px);border-radius:36px;box-shadow:var(--shadow-3);background:var(--s-highest);padding:6px}
+.lb-cap{color:#fff;font-size:15px;font-weight:700;font-family:var(--fd);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.lb-nav{display:flex;align-items:center;gap:18px}
+.lb-count{font-family:var(--fm);font-size:13px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+#lbClose{position:absolute;top:18px;right:18px;background:var(--s-low);color:var(--on-s)}
 
-    .w { max-width: 1140px; margin: auto; padding: 0 20px; }
+/* ============ COMPATIBILITY ============ */
+#compatibility{--ha:var(--blue-deep)}
+.compat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:52px;align-items:start}
+.ver-big{font-family:var(--fd);font-weight:800;font-size:clamp(70px,9.5vw,124px);line-height:1;color:var(--primary);margin:6px 0 4px;transition:color var(--theme-t)}
+.ver-cap{color:var(--on-sv);font-size:15px;margin-bottom:26px;transition:color var(--theme-t)}
+.abi-h{font-family:var(--fd);font-size:14px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--on-sv);margin-bottom:12px}
+.abi-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.note{display:flex;gap:13px;padding:18px 20px;border-radius:26px;background:var(--tertiary-c);color:var(--on-tertiary-c);font-size:13.5px;transition:border-radius .5s var(--spring),transform .5s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+.note:hover{border-radius:36px 16px 36px 16px;transform:translateY(-3px)}
+.note .ic{margin-top:2px}
+.ver-panel{background:var(--s-low);border-radius:36px;padding:30px;transition:border-radius .55s var(--spring),transform .55s var(--spring),box-shadow .35s,background-color var(--theme-t),color var(--theme-t)}
+.ver-panel:hover{border-radius:48px 24px 48px 24px;box-shadow:var(--shadow-1)}
+.vp-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:4px}
+.vp-head h3{font-size:19px;font-weight:700}
+.vp-out{font-family:var(--fd);font-weight:800;font-size:36px;color:var(--blue-deep);transition:color var(--theme-t)}
+.vp-out small{font-size:14px;color:var(--on-sv);font-weight:600;margin-right:5px}
+.vp-hint{font-size:12.5px;color:var(--on-sv);margin-bottom:14px}
+/* M3E wavy-gapped slider */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:56px;background:transparent;--fill:60%;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:22px;border-radius:99px;background:linear-gradient(90deg,var(--primary) var(--fill),var(--s-highest) var(--fill))}
+input[type=range]::-moz-range-track{height:22px;border-radius:99px;background:var(--s-highest)}
+input[type=range]::-moz-range-progress{height:22px;border-radius:99px;background:var(--primary)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:46px;margin-top:-12px;border-radius:99px;background:var(--primary);box-shadow:0 0 0 5px var(--s-low);transition:transform .35s var(--spring),background-color var(--theme-t)}
+input[type=range]::-webkit-slider-thumb:hover{transform:scaleX(1.6)}
+input[type=range]:active::-webkit-slider-thumb{transform:scaleX(2) scaleY(1.06)}
+input[type=range]::-moz-range-thumb{width:8px;height:46px;border-radius:99px;background:var(--primary);border:5px solid var(--s-low)}
+.ver-ticks{display:flex;justify-content:space-between;margin:0 2px 18px}
+.tick{font-family:var(--fm);font-size:11px;color:var(--on-sv);min-width:24px;text-align:center;padding:5px 4px;border-radius:9px;transition:color .25s,transform .4s var(--spring),background-color var(--theme-t)}
+.tick:hover{color:var(--primary);transform:translateY(-3px) scale(1.2)}
+.tick.on{color:var(--on-primary-c);font-weight:600;background:var(--primary-c)}
+.cap{display:flex;align-items:center;gap:12px;padding:12px 15px;border-radius:20px;background:var(--s-c);margin-bottom:9px;flex-wrap:wrap;transition:border-radius .45s var(--spring),background-color var(--theme-t),color var(--theme-t),transform .45s var(--spring)}
+.cap:hover{transform:translateX(5px);border-radius:28px 12px 28px 12px}
+.cap .ic{width:20px;height:20px}
+.cap-name{font-weight:600;font-size:14px}
+.cap-req{font-family:var(--fm);font-size:10.5px;padding:4px 10px;border-radius:99px;background:var(--s-highest);color:var(--on-sv);transition:background-color var(--theme-t),color var(--theme-t)}
+.cap-status{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700}
+.cap.ok{background:var(--green-c);color:var(--green-on-c)}
+.cap.ok .cap-status{color:var(--green-deep)}
+.cap.no{background:var(--error-c);color:var(--on-error-c)}
+.cap.no .cap-status{color:var(--error)}
+.cap.pop{animation:capPop .55s var(--spring)}
+@keyframes capPop{35%{transform:scale(1.04)}}
+.ver-sum{margin-top:14px;font-size:13.5px;color:var(--on-sv);text-align:center}
+.ver-sum b{color:var(--primary)}
 
-    /* ==========================================================================
-       2. TOP APP BAR
-       ========================================================================== */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--outline);
-    }
-    header .w {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 72px;
-      flex-wrap: wrap;
-      padding-block: 8px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-right: auto;
-      font-weight: 850;
-      font-size: 1.35rem;
-      color: var(--on);
-      text-decoration: none;
-      font-variation-settings: 'wdth' 110, 'ROND' 100;
-    }
-    .brand img {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      object-fit: cover;
-      background: var(--p);
-      transition: transform .5s var(--sp), border-radius .5s var(--sp);
-    }
-    .brand:hover img { transform: scale(1.08) rotate(-5deg); border-radius: 50%; }
+/* ============ START ============ */
+#start{--ha:var(--amber-deep)}
+.start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.method{display:flex;flex-direction:column;background:var(--s-low);border-radius:32px;padding:28px;transition:border-radius .6s var(--spring),transform .55s var(--spring),box-shadow .35s,background-color var(--theme-t),color var(--theme-t)}
+.method:hover{border-radius:52px 22px 52px 22px;transform:translateY(-6px);box-shadow:var(--shadow-2)}
+.method:active{border-radius:20px;transform:scale(.97)}
+.m-top{display:flex;align-items:center;gap:15px;margin-bottom:16px}
+.num-scallop{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center;transition:transform .55s var(--spring)}
+.method:hover .num-scallop{transform:rotate(14deg) scale(1.1)}
+.num-scallop .scallop{position:absolute;inset:0;color:var(--mc,var(--green-c))}
+.num-scallop b{position:relative;font-family:var(--fd);font-weight:800;font-size:19px;color:var(--moc,var(--green-on-c));transition:color var(--theme-t)}
+.method h3{font-size:18.5px;font-weight:700}
+.m-chip{display:inline-block;font-family:var(--fm);font-size:10.5px;font-weight:600;color:var(--moc,var(--green-on-c));background:var(--mc,var(--green-c));padding:3px 11px;border-radius:99px;margin-top:3px;transition:background-color var(--theme-t),color var(--theme-t)}
+.steps{list-style:none;counter-reset:st}
+.steps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:13.8px;color:var(--on-sv);transition:color var(--theme-t)}
+.steps li::before{content:counter(st);flex:none;width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font-family:var(--fd);font-size:13px;font-weight:700;color:var(--moc,var(--green-on-c));background:var(--mc,var(--green-c));margin-top:1px;transition:border-radius .4s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+.steps li:hover::before{border-radius:30%}
+.cmd-card{background:#151B11;color:#E2E8D9;border:1px solid color-mix(in srgb,var(--outline-v) 35%,transparent);border-radius:32px;padding:24px 26px;box-shadow:var(--shadow-2);transition:border-radius .55s var(--spring),border-color var(--theme-t)}
+.cmd-card:hover{border-radius:44px 22px 44px 22px}
+.cmd-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:13px}
+.cmd-label{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-size:14px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#79E898}
+.cmd-copy{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 19px;border-radius:var(--r-full);background:rgba(226,232,217,.12);color:#E2E8D9;font-size:13px;font-weight:600;transition:transform .5s var(--spring),border-radius .5s var(--spring),background .3s,color .3s}
+.cmd-copy:hover{transform:translateY(-2px) scale(1.06);border-radius:16px}
+.cmd-copy:active{transform:scale(.92)}
+.cmd-copy.done{color:#79E898}
+.cmd-code{display:block;font-family:var(--fm);font-size:13.5px;line-height:1.7;color:#79E898;background:rgba(121,232,152,.09);border-radius:20px;padding:15px 17px;word-break:break-all}
+.cmd-hint{margin-top:11px;font-size:12.5px;opacity:.75}
 
-    nav { display: flex; gap: 4px; }
-    nav a {
-      color: var(--mut);
-      text-decoration: none;
-      padding: 8px 14px;
-      border-radius: 99px;
-      font-weight: 550;
-      transition: background-color .25s ease, transform .4s var(--sp);
-    }
-    nav a:hover { background: var(--c); color: var(--on); transform: scale(1.05); }
+/* ============ ARCHITECTURE ============ */
+#architecture{--ha:var(--pink-deep)}
+.arch-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:60px;align-items:start}
+.arch-left{position:sticky;top:calc(var(--navh) + 34px)}
+.legend{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.layer{--tc:var(--purple-c);--toc:var(--purple-on-c);background:var(--tc);color:var(--toc);border-radius:30px;padding:26px;display:flex;gap:18px;align-items:center;transition:border-radius .6s var(--spring),transform .55s var(--spring),box-shadow .35s,background-color var(--theme-t),color var(--theme-t)}
+.layer:hover{border-radius:48px 20px 48px 20px;transform:translateY(-5px);box-shadow:var(--shadow-2)}
+.layer h3{font-size:19px;margin-bottom:4px;font-weight:700}
+.layer .meta{font-family:var(--fm);font-size:12px;opacity:.82}
+.layer .l-num{margin-left:auto;font-family:var(--fd);font-weight:800;font-size:15px;opacity:.55}
+.wave-conn{display:block;width:34px;height:56px;margin:2px auto}
+.wave-conn path{stroke:var(--outline);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-dasharray:5 8;animation:dashm 1.4s linear infinite;transition:stroke var(--theme-t)}
+@keyframes dashm{to{stroke-dashoffset:-13}}
 
-    button, .btn {
-      font: 650 .95rem 'Roboto Flex', system-ui, sans-serif;
-      border: 0;
-      cursor: pointer;
-      background: var(--c);
-      color: var(--on);
-      border-radius: 14px;
-      padding: 10px 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      transition: border-radius .38s var(--sp), transform .38s var(--sp), background-color .2s ease;
-    }
-    button:hover, .btn:hover { transform: translateY(-2px) scale(1.04); }
-    button:active, .btn:active { transform: scale(.93); border-radius: 8px; }
-    button[aria-pressed="true"] {
-      background: var(--p);
-      color: var(--onp);
-      border-radius: 99px;
-    }
-    :focus-visible { outline: 3px solid var(--p); outline-offset: 3px; }
+/* ============ RELEASE ============ */
+#release{--ha:var(--green-deep)}
+.rel-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:18px;align-items:start}
+.rel-main{background:var(--primary-c);color:var(--on-primary-c);border-radius:40px;padding:34px;transition:border-radius .6s var(--spring),transform .55s var(--spring),box-shadow .35s,background-color var(--theme-t),color var(--theme-t)}
+.rel-main:hover{border-radius:56px 26px 56px 26px;transform:translateY(-5px);box-shadow:var(--shadow-2)}
+.rel-main .btn-outlined{color:var(--on-primary-c);border-color:color-mix(in srgb,var(--on-primary-c) 55%,transparent)}
+.rel-main .btn-outlined:hover{background:color-mix(in srgb,var(--on-primary-c) 10%,transparent)}
+.rel-badge{display:inline-flex;align-items:center;gap:9px;font-family:var(--fd);font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
+.rel-ver{font-family:var(--fd);font-weight:800;font-size:clamp(44px,5.4vw,62px);margin:10px 0 4px;color:var(--green-deep);transition:color var(--theme-t)}
+.rel-date{display:flex;align-items:center;gap:9px;font-size:14px;opacity:.85;margin-bottom:20px;min-height:24px}
+.rel-chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+.rel-chips .chip{border-color:color-mix(in srgb,var(--on-primary-c) 30%,transparent);background:transparent;color:var(--on-primary-c)}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.rel-chips .chip{border-color:var(--outline)}}
+.rel-chips .chip:hover{background:color-mix(in srgb,var(--on-primary-c) 10%,transparent)}
+.rel-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.rel-side{display:flex;flex-direction:column;gap:18px}
+.rel-box{background:var(--s-low);border-radius:30px;padding:24px 26px;transition:border-radius .55s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+.rel-box:hover{border-radius:44px 20px 44px 20px}
+.rel-box h4{font-family:var(--fd);font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.rel-box h4 .ic{color:var(--primary)}
+.asset{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--s-c);margin-bottom:8px;transition:transform .5s var(--spring),border-radius .5s var(--spring),background-color var(--theme-t),color var(--theme-t);min-width:0}
+.asset:hover{transform:translateX(6px);border-radius:99px;background:var(--green-c);color:var(--green-on-c)}
+.asset .ic{color:var(--primary);transition:color var(--theme-t)}
+.asset:hover .ic{color:var(--green-deep)}
+.a-name{font-family:var(--fm);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.a-size{font-family:var(--fm);font-size:11px;opacity:.65;flex:none}
+.a-dl{display:flex;align-items:center;gap:5px;font-size:11px;opacity:.8;flex:none}
+.a-dl .ic{width:13px;height:13px}
+.rel-notes{max-height:320px;overflow-y:auto;padding-right:8px;font-size:13.5px;color:var(--on-sv)}
+.rel-notes h5{font-family:var(--fd);color:var(--on-s);font-size:15.5px;margin:14px 0 7px}
+.rel-notes h5:first-child{margin-top:0}
+.rel-notes ul{padding-left:19px;margin:7px 0}
+.rel-notes li{margin:4px 0}
+.rel-notes p{margin:7px 0}
+.rel-notes code{font-family:var(--fm);font-size:12px;background:var(--s-c);padding:2px 7px;border-radius:7px;color:var(--primary)}
+.rel-notes pre{font-family:var(--fm);font-size:12px;background:var(--s-c);padding:12px;border-radius:16px;overflow-x:auto;margin:9px 0}
+.rel-notes a{color:var(--blue-deep);text-decoration:underline}
+.rel-notes hr{border:0;border-top:1px solid var(--outline-v);margin:12px 0}
+.rel-notes blockquote{border-left:4px solid var(--secondary);padding-left:12px;margin:8px 0;border-radius:4px}
+.rel-more{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:13px;font-weight:700;color:var(--primary);transition:transform .45s var(--spring)}
+.rel-more:hover{transform:translateX(5px)}
+.rel-err{font-size:13.5px;color:var(--on-sv);padding:8px 0}
 
-    .seg {
-      display: flex;
-      gap: 4px;
-      background: var(--c);
-      padding: 3px;
-      border-radius: 99px;
-    }
-    .seg button { padding: 6px 12px; border-radius: 99px; background: transparent; }
-    .seg button[aria-pressed="true"] { background: var(--p); color: var(--onp); }
+/* ============ FAQ ============ */
+#faq{--ha:var(--purple-deep)}
+.faq-wrap{max-width:840px;margin:0 auto}
+#faq .sec-head{text-align:center}
+.faq-item{background:var(--s-low);border-radius:26px;margin-bottom:12px;transition:border-radius .55s var(--spring),background-color var(--theme-t),color var(--theme-t),transform .5s var(--spring),box-shadow .35s}
+.faq-item:hover{transform:translateY(-3px);border-radius:34px 18px 34px 18px;box-shadow:var(--shadow-1)}
+.faq-item.open{background:var(--secondary-c);color:var(--on-secondary-c);border-radius:34px}
+.faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;padding:19px 22px;font-weight:600;font-size:15.5px;font-family:var(--fb)}
+.faq-ic{width:38px;height:38px;flex:none;border-radius:var(--r-full);display:grid;place-items:center;background:color-mix(in srgb,var(--on-s) 8%,transparent);transition:transform .55s var(--spring),border-radius .55s var(--spring),background-color .35s}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.faq-ic{background:var(--s-c)}}
+.faq-item.open .faq-ic{transform:rotate(180deg);border-radius:30%;background:color-mix(in srgb,var(--on-secondary-c) 12%,transparent)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--spring-soft)}
+.faq-item.open .faq-a{grid-template-rows:1fr}
+.faq-a>div{overflow:hidden;min-height:0}
+.faq-a-in{padding:0 22px 21px;font-size:14.5px;opacity:.88;line-height:1.75}
 
-    .btn.cta { border-radius: 99px; padding: 15px 26px; font-size: 1.05rem; }
-    .btn.cta.f { background: var(--p); color: var(--onp); }
+/* ============ FOOTER ============ */
+footer{background:var(--s-c);border-radius:56px 56px 0 0;padding:52px 0 40px;margin-top:40px;transition:background-color var(--theme-t)}
+.foot-grid{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;margin-bottom:30px}
+.foot-brand{display:flex;align-items:center;gap:12px;font-family:var(--fd);font-weight:700;font-size:22px}
+.foot-tag{color:var(--on-sv);font-size:13px;margin-top:8px}
+.foot-links{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.foot-link{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 19px;border-radius:var(--r-full);background:var(--s-low);font-size:13.5px;font-weight:600;color:var(--on-sv);transition:transform .5s var(--spring),border-radius .5s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+.foot-link:hover{transform:translateY(-4px) scale(1.05);background:var(--primary-c);color:var(--on-primary-c)}
+.foot-link:active{border-radius:var(--r-sm);transform:scale(.93)}
+.foot-credit{color:var(--on-sv);font-size:13.5px;border-top:1.5px solid var(--outline-v);padding-top:22px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;transition:border-color var(--theme-t)}
+.foot-credit a{color:var(--primary);font-weight:700}
+.foot-credit a:hover{text-decoration:underline}
 
-    /* ==========================================================================
-       3. HERO SECTION & EXPRESSIVE SCALLOP BADGE
-       ========================================================================== */
-    .hero { text-align: center; padding-block: 44px 64px; }
-    .hero .icon, .hero .lead { margin: auto; }
-    .hero .row { justify-content: center; }
+/* ============ FLOATING / NAV / SNACKBAR ============ */
+#toTop{position:fixed;right:22px;bottom:24px;z-index:80;width:54px;height:54px;border-radius:20px;background:var(--primary-c);color:var(--on-primary-c);display:grid;place-items:center;box-shadow:var(--shadow-2);opacity:0;pointer-events:none;transform:translateY(20px) scale(.7);transition:opacity .35s,transform .55s var(--spring),border-radius .5s var(--spring),background-color var(--theme-t),color var(--theme-t)}
+#toTop.show{opacity:1;pointer-events:auto;transform:none}
+#toTop:hover{transform:translateY(-5px) scale(1.08);border-radius:99px}
+#toTop:active{border-radius:12px;transform:scale(.9)}
+#snack{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(90px);z-index:130;display:flex;align-items:center;gap:11px;padding:14px 24px;border-radius:20px;background:var(--inv-s);color:var(--inv-on);font-size:14px;font-weight:500;box-shadow:var(--shadow-3);transition:transform .55s var(--spring),background-color var(--theme-t),color var(--theme-t);pointer-events:none;max-width:92vw}
+#snack.show{transform:translateX(-50%) translateY(0)}
+#snack .ic{color:var(--green-bright)}
+#snack.warn .ic{color:var(--amber-bright)}
+[data-theme="dark"] #snack .ic{color:#00853D}
+[data-theme="dark"] #snack.warn .ic{color:#8A5200}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:88;display:none;background:var(--s-c);border-top:1px solid var(--outline-v);padding:8px 6px calc(8px + env(safe-area-inset-bottom));transition:background-color var(--theme-t),border-color var(--theme-t)}
+.bnav-in{display:flex;max-width:560px;margin:0 auto}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;color:var(--on-sv);position:relative;border-radius:16px;overflow:hidden}
+.bnav-ind{width:60px;height:31px;border-radius:99px;display:grid;place-items:center;background:transparent;transition:background-color .4s var(--spring),transform .5s var(--spring),border-radius .5s var(--spring)}
+.bnav-item .ic{width:23px;height:23px}
+.bnav-item span{font-size:11px;font-weight:600;line-height:1.2}
+.bnav-item.on{color:var(--on-secondary-c)}
+.bnav-item.on .bnav-ind{background:var(--secondary-c);animation:indPop .5s var(--spring)}
+.bnav-item:active .bnav-ind{transform:scale(.86);border-radius:12px}
+@keyframes indPop{from{transform:scaleX(.4)}}
 
-    .icon {
-      position: relative;
-      width: 204px;
-      aspect-ratio: 1;
-      display: grid;
-      place-items: center;
-      animation: pop 1.1s var(--sp) both;
-    }
-    .icon svg {
-      position: absolute;
-      inset: 0;
-      fill: var(--pc);
-      animation: spin 42s linear infinite;
-    }
-    .icon img {
-      position: relative;
-      width: 124px;
-      height: 124px;
-      object-fit: cover;
-      border-radius: 32px;
-      background: var(--p);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
-      transition: transform .5s var(--sp);
-    }
-    .icon:hover img { transform: scale(1.12) rotate(-6deg); }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    h1 {
-      font-size: clamp(4rem, 13vw, 8.8rem);
-      line-height: 1;
-      font-weight: 860;
-      font-variation-settings: 'wdth' 122, 'ROND' 100;
-      letter-spacing: -.03em;
-      margin-block: 14px;
-    }
-    h1 span {
-      display: inline-block;
-      animation: pop 1s var(--sp) both;
-      animation-delay: calc(var(--i) * 75ms);
-      transition: translate .45s var(--sp), font-variation-settings .45s ease;
-    }
-    h1 span:hover {
-      translate: 0 -14px;
-      font-variation-settings: 'wdth' 135, 'ROND' 100;
-    }
-
-    h2 {
-      font-size: clamp(2rem, 5vw, 3.1rem);
-      line-height: 1.18;
-      font-weight: 820;
-      font-variation-settings: 'wdth' 112, 'ROND' 80;
-      margin-bottom: 14px;
-    }
-    h3 { font-size: 1.3rem; line-height: 1.3; margin-bottom: 8px; font-weight: 740; }
-
-    .lead { font-size: 1.25rem; color: var(--mut); max-width: 34em; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .chip {
-      border: 1px solid var(--outline);
-      background: var(--c);
-      border-radius: 99px;
-      padding: 5px 14px;
-      font-size: .9rem;
-      font-weight: 560;
-      transition: transform .45s var(--sp);
-    }
-    .chip:hover { transform: scale(1.06); }
-
-    /* ==========================================================================
-       4. INTERACTIVE COVERFLOW SCREENSHOTS CAROUSEL
-       ========================================================================== */
-    #shots {
-      margin-inline: calc(50% - 50vw);
-      padding: 60px 0 44px;
-      background: #08070d;
-      color: #b8b5c4;
-      text-align: center;
-      border-block: 1px solid #242033;
-    }
-    #shots h2 { color: #d5c7ff; margin-bottom: 8px; }
-    #shots p { padding-inline: 16px; max-width: 56ch; margin: auto; }
-
-    .shot-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 20px;
-      flex-wrap: wrap;
-      padding-inline: 16px;
-    }
-    .shot-caption {
-      font-size: .95rem;
-      font-weight: 600;
-      color: #ffffff;
-      background: #1b1728;
-      border: 1px solid #352e4d;
-      padding: 6px 16px;
-      border-radius: 99px;
-      min-width: 220px;
-    }
-    .cf-nav-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 99px;
-      padding: 0;
-      background: #1f1b2e;
-      color: #e9e2f3;
-      border: 1px solid #3a3254;
-    }
-    .cf-nav-btn:hover { background: #31294b; }
-
-    .cf {
-      --w: min(272px, 62vw);
-      position: relative;
-      height: calc(var(--w) * 2.18 + 36px);
-      margin-top: 18px;
-      touch-action: pan-y;
-      user-select: none;
-      cursor: grab;
-      overflow: hidden;
-    }
-    .cf:active { cursor: grabbing; }
-    .cf figure {
-      position: absolute;
-      left: 50%;
-      top: 16px;
-      width: var(--w);
-      aspect-ratio: 9 / 19.6;
-      margin: 0;
-      border: 2px solid #35304a;
-      border-radius: 26px;
-      overflow: hidden;
-      background: #12101a;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
-      transition: transform .68s cubic-bezier(.34, 1.4, .64, 1), opacity .45s ease, border-color .3s ease;
-    }
-    .cf figure.on {
-      border: 3px solid #cdbdff;
-      box-shadow: 0 24px 56px rgba(100, 64, 201, .38);
-    }
-    .cf img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      background: #12101a;
-      pointer-events: none;
-    }
-
-    .dots {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 14px auto 8px;
-      padding-inline: 16px;
-    }
-    .dots button {
-      width: 11px;
-      height: 11px;
-      padding: 0;
-      border-radius: 99px;
-      background: #2f2945;
-      transition: transform .35s var(--sp), width .35s var(--sp), background-color .25s ease;
-    }
-    .dots button[aria-pressed="true"] {
-      width: 28px;
-      background: #cdbdff;
-    }
-
-    /* ==========================================================================
-       5. BENTO FEATURES, STEPS, ARCHITECTURE & FAQ
-       ========================================================================== */
-    section { padding-block: 52px; }
-    .section-sub { color: var(--mut); margin-bottom: 28px; max-width: 58ch; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 14px;
-    }
-    .grid article {
-      grid-column: span 2;
-      background: var(--c);
-      border-radius: 24px;
-      padding: 26px;
-      transition: transform .5s var(--sp), border-radius .5s var(--sp), background-color .25s ease;
-    }
-    .grid article.big {
-      grid-column: span 3;
-      border-radius: 44px 20px;
-      background: var(--pc);
-      color: var(--onpc);
-      padding: 32px;
-    }
-    .grid article.big + .big {
-      background: var(--sc);
-      color: var(--onsc);
-      border-radius: 20px 44px;
-    }
-    .grid .ms { font-size: 32px; margin-bottom: 12px; }
-    .grid article:hover {
-      transform: translateY(-8px) scale(1.02);
-      border-radius: 36px;
-    }
-
-    ol.steps, ul.ways {
-      list-style: none;
-      padding: 0;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-    ol.steps { counter-reset: n; }
-    ol.steps li {
-      background: var(--c);
-      border-radius: 28px;
-      padding: 24px;
-      transition: transform .5s var(--sp);
-    }
-    ol.steps li:hover, ul.ways li:hover { transform: translateY(-6px); }
-    ol.steps li:before {
-      counter-increment: n;
-      content: counter(n);
-      display: grid;
-      place-items: center;
-      width: 52px;
-      height: 52px;
-      margin-bottom: 14px;
-      background: var(--p);
-      color: var(--onp);
-      border-radius: 50% 50% 50% 14px;
-      font-weight: 850;
-      font-size: 1.35rem;
-    }
-    ul.ways li {
-      background: var(--c);
-      border-radius: 28px;
-      padding: 24px;
-      transition: transform .5s var(--sp);
-    }
-
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
-    .two > div { min-width: 0; }
-    .layer {
-      padding: 20px 24px;
-      border-radius: 14px;
-      margin-bottom: 6px;
-      background: var(--c);
-      transition: transform .45s var(--sp);
-    }
-    .layer:hover { transform: translateX(6px); }
-    .layer:first-of-type { border-radius: 30px 30px 14px 14px; }
-    .layer:last-child {
-      background: var(--sc);
-      color: var(--onsc);
-      border-radius: 14px 14px 30px 30px;
-    }
-
-    pre {
-      background: var(--c);
-      border-radius: 24px;
-      padding: 24px;
-      overflow-x: auto;
-      font-size: .9rem;
-      line-height: 1.65;
-      border: 1px solid var(--outline);
-    }
-
-    details {
-      background: var(--c);
-      border-radius: 16px;
-      padding: 0;
-      margin-bottom: 8px;
-      overflow: hidden;
-      transition: border-radius .38s var(--sp), background-color .25s ease;
-    }
-    details.is-open { border-radius: 28px; background: var(--c-hi); }
-    summary {
-      list-style: none;
-      cursor: pointer;
-      font-weight: 700;
-      padding: 18px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      user-select: none;
-    }
-    summary::-webkit-details-marker { display: none; }
-    summary .faq-arrow {
-      font-size: 22px;
-      color: var(--mut);
-      transition: transform .42s var(--sp), color .25s ease;
-    }
-    details.is-open summary .faq-arrow {
-      transform: rotate(180deg);
-      color: var(--p);
-    }
-    .faq-body {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition: grid-template-rows .42s var(--sp), opacity .28s ease;
-    }
-    details.is-open .faq-body {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
-    .faq-inner { overflow: hidden; }
-    .faq-inner p {
-      padding: 0 24px 20px;
-      margin: 0;
-      color: var(--mut);
-    }
-
-    footer {
-      padding-block: 40px;
-      color: var(--mut);
-      border-top: 1px solid var(--outline);
-      margin-top: 24px;
-    }
-    footer .row { margin: 0 0 12px; }
-
-    @keyframes pop {
-      from { opacity: 0; transform: translateY(30px) scale(.6); }
-      to { opacity: 1; transform: none; }
-    }
-
-    @media (max-width: 840px) {
-      nav { display: none; }
-      .two, ol.steps, ul.ways { grid-template-columns: 1fr; }
-      .grid article, .grid article.big { grid-column: span 6; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    }
-  </style>
+/* ============ RESPONSIVE ============ */
+@media (max-width:1024px){
+  .feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feat-grid .tile:first-child,.feat-grid .tile:last-child{grid-column:span 2}
+  .compat-grid,.arch-grid,.rel-grid{grid-template-columns:1fr;gap:36px}
+  .arch-left{position:static}
+  .nav-cta{display:none}
+}
+@media (max-width:900px){
+  .nav-links{display:none}
+  .start-grid{grid-template-columns:1fr}
+  #bnav{display:block}
+  footer{padding-bottom:120px}
+  #toTop{bottom:96px}
+  #snack{bottom:100px}
+  section{scroll-margin-top:calc(var(--navh) + 8px)}
+}
+@media (max-width:720px){
+  .wrap{padding:0 18px}
+  .feat-grid{grid-template-columns:1fr}
+  .feat-grid .tile:first-child,.feat-grid .tile:last-child{grid-column:span 1}
+  #screenshots{border-radius:40px;padding:64px 0}
+  .setup-bar{justify-content:center;gap:16px}
+  .start-fab{flex:1;justify-content:center;min-width:220px}
+  .hero-cta .btn,.split-btn{flex:1}
+  .sb-main{flex:1}
+  .flow-pill{padding:0 16px;font-size:12.5px;height:46px}
+  .flow-pill .lbl{max-width:92px}
+  .flow-btn{width:46px;height:46px}
+  .ver-panel{padding:22px 18px}
+  .rel-main{padding:26px 22px}
+  .foot-grid{flex-direction:column}
+  .deco{display:none}
+  .hero-logo{width:50px;height:50px}
+  .hero-brand-name{font-size:27px}
+}
+@media (max-width:420px){
+  .brand span.word{font-size:20px}
+  .nav-in{padding:0 14px;gap:7px}
+  .icon-btn{width:42px;height:42px}
+  .lang-cur{padding:0 12px}
+  .tick{font-size:9.5px;min-width:20px;padding:4px 2px}
+  .cap-req{display:none}
+  .lang-label span{display:none}
+}
+@media (hover:none){
+  .tilt{transform:none!important}
+  .tile:hover,.method:hover,.layer:hover,.rel-main:hover,.btn:hover,.chip:hover{transform:none}
+  .tile:active,.method:active,.btn:active,.chip:active,.flow-btn:active{transform:scale(.95)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.15s!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="w">
-      <a class="brand" href="#top">
-        <img id="brand-logo" src="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png" alt="Nyshix icon">
-        Nyshix
-      </a>
-      <nav>
-        <a href="#shots"><span lang="vi">Ảnh</span><span lang="en">Screens</span></a>
-        <a href="#features"><span lang="vi">Tính năng</span><span lang="en">Features</span></a>
-        <a href="#setup"><span lang="vi">Cài đặt</span><span lang="en">Setup</span></a>
-        <a href="#faq"><span lang="vi">Hỏi đáp</span><span lang="en">FAQ</span></a>
-      </nav>
-      <div class="seg" role="group" aria-label="Ngôn ngữ / Language">
-        <button type="button" data-l="vi">VI</button>
-        <button type="button" data-l="en">EN</button>
-      </div>
-      <button type="button" id="theme" aria-label="Sáng / tối, light / dark">
-        <span class="ms" aria-hidden="true">dark_mode</span>
-      </button>
-      <a class="btn" style="padding:10px 16px; border-radius:99px;" href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </div>
-  </header>
+<a class="skip" href="#main" data-vi="Bỏ qua điều hướng" data-en="Skip to content">Bỏ qua điều hướng</a>
+<div id="mesh" aria-hidden="true"><div class="blob b1" data-sp="0.05"></div><div class="blob b2" data-sp="0.08"></div><div class="blob b3" data-sp="0.035"></div><div class="blob b4" data-sp="0.06"></div></div>
+<div class="grain" aria-hidden="true"></div>
+<svg id="waveProg" viewBox="0 0 1200 10" preserveAspectRatio="none" aria-hidden="true"><path class="wp-track" fill="none" stroke-width="2.5" stroke-linecap="round"/><path class="wp-fill" fill="none" stroke-width="2.5" stroke-linecap="round" pathLength="100"/></svg>
+<div id="cursor" aria-hidden="true"><div id="curRing"><div class="cur-ring-core"><span>‹ ›</span></div></div><div id="curDot"><div class="cur-dot-core"></div></div></div>
 
-  <main id="top" class="w">
-    <!-- HERO -->
-    <div class="hero">
+<header id="siteNav">
+  <div class="nav-in">
+    <a href="#top" class="brand" aria-label="Nyshix">
+      <img class="brand-img" src="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png" alt="">
+      <span class="word">Nyshix</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a class="nav-link ripple" href="#features" data-sec="features" data-vi="Tính năng" data-en="Features">Tính năng</a>
+      <a class="nav-link ripple" href="#screenshots" data-sec="screenshots" data-vi="Ảnh thực tế" data-en="Screenshots">Ảnh thực tế</a>
+      <a class="nav-link ripple" href="#compatibility" data-sec="compatibility" data-vi="Tương thích" data-en="Compatibility">Tương thích</a>
+      <a class="nav-link ripple" href="#start" data-sec="start" data-vi="Bắt đầu" data-en="Get started">Bắt đầu</a>
+      <a class="nav-link ripple" href="#release" data-sec="release" data-vi="Phát hành" data-en="Releases">Phát hành</a>
+    </nav>
+    <div class="nav-sp"></div>
+    <button id="langCur" class="icon-btn lang-cur ripple" data-vi-aria="Đổi ngôn ngữ" data-en-aria="Switch language" aria-label="Đổi ngôn ngữ"><span data-ic="globe"></span><span id="langCurTxt">VI</span></button>
+    <button id="themeBtn" class="icon-btn ripple" data-vi-aria="Đổi giao diện sáng/tối" data-en-aria="Toggle light/dark theme" aria-label="Đổi giao diện sáng/tối"><span id="themeIcon"></span></button>
+    <a class="btn btn-tonal btn-sm nav-cta magnetic ripple" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener"><span data-ic="download"></span><span data-vi="Tải Nyshix" data-en="Get Nyshix">Tải Nyshix</span></a>
+  </div>
+</header>
+
+<main id="main">
+<!-- ================= HERO — ANDROID WELCOME ================= -->
+<section id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="hero-brand rv">
+        <img class="brand-img hero-logo" src="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png" alt="Nyshix">
+        <span class="hero-brand-name">Nyshix</span>
+      </div>
+      <span class="overline setup-chip rv" style="--d:.05s"><span data-ic="android"></span><span data-vi="Trình quản lý hệ thống Android" data-en="Android system manager">Trình quản lý hệ thống Android</span></span>
+      <h1 class="hero-h1 rv" style="--d:.1s" aria-label="Xin chào, Android."><span id="greet" aria-hidden="true">Xin chào.</span><br><span class="and" aria-hidden="true">Android.
+        <img class="bot" src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Android_robot.svg" onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Android_logo_2019.svg/240px-Android_logo_2019.svg.png'" alt="" aria-hidden="true">
+      </span></h1>
+      <p class="hero-sub rv" style="--d:.18s" data-vi="Nyshix mang đến một cách chủ động hơn để quản lý Android: lõi Rust, giao tiếp Binder tương thích Shizuku và bộ công cụ hệ thống trong một giao diện Material 3 Expressive." data-en="Nyshix brings a more deliberate way to manage Android: a Rust core, Shizuku-compatible Binder communication, and practical system tools in a Material 3 Expressive interface.">Nyshix mang đến một cách chủ động hơn để quản lý Android: lõi Rust, giao tiếp Binder tương thích Shizuku và bộ công cụ hệ thống trong một giao diện Material 3 Expressive.</p>
+      <div class="hero-cta rv" style="--d:.26s">
+        <span class="split-btn magnetic ripple"><a class="btn btn-filled btn-xl sb-main" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener"><span data-ic="download"></span><span data-vi="Tải Nyshix" data-en="Get Nyshix">Tải Nyshix</span></a><a class="btn btn-filled btn-xl sb-caret" href="https://github.com/sangdzai2012-bot/Nyshix/releases" target="_blank" rel="noopener" data-vi-aria="Tất cả bản phát hành" data-en-aria="All releases" aria-label="Tất cả bản phát hành"><span data-ic="chevD"></span></a></span>
+        <a class="btn btn-tonal btn-xl magnetic ripple" href="#features"><span data-vi="Khám phá tính năng" data-en="Explore features">Khám phá tính năng</span><span data-ic="arrowDown"></span></a>
+      </div>
+      <div class="hero-chips rv" style="--d:.34s">
+        <span class="chip" style="--ca:var(--amber-deep)"><span data-ic="chip"></span><span data-vi="Lõi Rust" data-en="Rust core">Lõi Rust</span></span>
+        <span class="chip" style="--ca:var(--blue-deep)"><span data-ic="link"></span><span data-vi="Tương thích Shizuku" data-en="Shizuku-compatible">Tương thích Shizuku</span></span>
+        <span class="chip" style="--ca:var(--purple-deep)"><span data-ic="palette"></span><span>Material 3 Expressive</span></span>
+      </div>
+      <div class="ver-pill rv" style="--d:.42s"><span class="pdot"></span><span data-vi="Phiên bản mới nhất:" data-en="Latest version:">Phiên bản mới nhất:</span>&nbsp;<b id="heroVer">v1.1.1</b></div>
+    </div>
+  </div>
+  <div class="wrap setup-bar rv" style="--d:.47s">
+    <div class="lang-group">
+      <span class="lang-label"><span data-ic="globe"></span><span data-vi="Ngôn ngữ" data-en="Language">Ngôn ngữ</span></span>
+      <div class="connected" role="group" aria-label="Language">
+        <button class="lang-btn ripple" data-lang="vi"><span data-ic="check"></span>Tiếng Việt</button>
+        <button class="lang-btn ripple" data-lang="en"><span data-ic="check"></span>English</button>
+      </div>
+    </div>
+    <a class="start-fab magnetic ripple" href="#features"><span data-vi="Bắt đầu" data-en="Start">Bắt đầu</span><span class="fab-ic"><span data-ic="arrowFwd"></span></span></a>
+  </div>
+</section>
+
+<!-- ================= FEATURES — QUICK SETTINGS TILES ================= -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head feat-head">
       <div>
-        <div class="icon">
-          <svg viewBox="0 0 200 200" aria-hidden="true">
-            <path d="M198.0 100.0L197.6 102.6L196.5 105.1L194.8 107.5L192.7 109.7L190.2 111.9L187.7 113.9L185.4 115.8L183.5 117.7L182.0 119.7L181.1 121.7L180.9 124.0L181.2 126.4L181.9 129.0L182.9 131.8L184.1 134.8L185.1 137.9L185.8 140.9L186.1 143.9L185.8 146.6L184.9 149.0L183.3 151.0L181.1 152.6L178.4 153.9L175.4 154.8L172.2 155.4L169.0 155.9L166.1 156.4L163.4 157.1L161.2 158.1L159.4 159.4L158.1 161.2L157.1 163.4L156.4 166.1L155.9 169.0L155.4 172.2L154.8 175.4L153.9 178.4L152.6 181.1L151.0 183.3L149.0 184.9L146.6 185.8L143.9 186.1L140.9 185.8L137.9 185.1L134.8 184.1L131.8 182.9L129.0 181.9L126.4 181.2L124.0 180.9L121.7 181.1L119.7 182.0L117.7 183.5L115.8 185.4L113.9 187.7L111.9 190.2L109.7 192.7L107.5 194.8L105.1 196.5L102.6 197.6L100.0 198.0L97.4 197.6L94.9 196.5L92.5 194.8L90.3 192.7L88.1 190.2L86.1 187.7L84.2 185.4L82.3 183.5L80.3 182.0L78.3 181.1L76.0 180.9L73.6 181.2L71.0 181.9L68.2 182.9L65.2 184.1L62.1 185.1L59.1 185.8L56.1 186.1L53.4 185.8L51.0 184.9L49.0 183.3L47.4 181.1L46.1 178.4L45.2 175.4L44.6 172.2L44.1 169.0L43.6 166.1L42.9 163.4L41.9 161.2L40.6 159.4L38.8 158.1L36.6 157.1L33.9 156.4L31.0 155.9L27.8 155.4L24.6 154.8L21.6 153.9L18.9 152.6L16.7 151.0L15.1 149.0L14.2 146.6L13.9 143.9L14.2 140.9L14.9 137.9L15.9 134.8L17.1 131.8L18.1 129.0L18.8 126.4L19.1 124.0L18.9 121.7L18.0 119.7L16.5 117.7L14.6 115.8L12.3 113.9L9.8 111.9L7.3 109.7L5.2 107.5L3.5 105.1L2.4 102.6L2.0 100.0L2.4 97.4L3.5 94.9L5.2 92.5L7.3 90.3L9.8 88.1L12.3 86.1L14.6 84.2L16.5 82.3L18.0 80.3L18.9 78.3L19.1 76.0L18.8 73.6L18.1 71.0L17.1 68.2L15.9 65.2L14.9 62.1L14.2 59.1L13.9 56.1L14.2 53.4L15.1 51.0L16.7 49.0L18.9 47.4L21.6 46.1L24.6 45.2L27.8 44.6L31.0 44.1L33.9 43.6L36.6 42.9L38.8 41.9L40.6 40.6L41.9 38.8L42.9 36.6L43.6 33.9L44.1 31.0L44.6 27.8L45.2 24.6L46.1 21.6L47.4 18.9L49.0 16.7L51.0 15.1L53.4 14.2L56.1 13.9L59.1 14.2L62.1 14.9L65.2 15.9L68.2 17.1L71.0 18.1L73.6 18.8L76.0 19.1L78.3 18.9L80.3 18.0L82.3 16.5L84.2 14.6L86.1 12.3L88.1 9.8L90.3 7.3L92.5 5.2L94.9 3.5L97.4 2.4L100.0 2.0L102.6 2.4L105.1 3.5L107.5 5.2L109.7 7.3L111.9 9.8L113.9 12.3L115.8 14.6L117.7 16.5L119.7 18.0L121.7 18.9L124.0 19.1L126.4 18.8L129.0 18.1L131.8 17.1L134.8 15.9L137.9 14.9L140.9 14.2L143.9 13.9L146.6 14.2L149.0 15.1L151.0 16.7L152.6 18.9L153.9 21.6L154.8 24.6L155.4 27.8L155.9 31.0L156.4 33.9L157.1 36.6L158.1 38.8L159.4 40.6L161.2 41.9L163.4 42.9L166.1 43.6L169.0 44.1L172.2 44.6L175.4 45.2L178.4 46.1L181.1 47.4L183.3 49.0L184.9 51.0L185.8 53.4L186.1 56.1L185.8 59.1L185.1 62.1L184.1 65.2L182.9 68.2L181.9 71.0L181.2 73.6L180.9 76.0L181.1 78.3L182.0 80.3L183.5 82.3L185.4 84.2L187.7 86.1L190.2 88.1L192.7 90.3L194.8 92.5L196.5 94.9L197.6 97.4Z"/>
-          </svg>
-          <img id="hero-logo" src="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png" alt="Nyshix app icon">
+        <span class="overline rv"><span data-ic="grid"></span><span data-vi="Bộ công cụ" data-en="Toolbox">Bộ công cụ</span></span>
+        <h2 class="h2 rv" style="--d:.08s"><span data-vi="Nhiều quyền kiểm soát hơn." data-en="More control.">Nhiều quyền kiểm soát hơn.</span><br><span class="acc" data-vi="Một nơi duy nhất." data-en="One place.">Một nơi duy nhất.</span></h2>
+        <p class="sub rv" style="--d:.14s" data-vi="Từ quản lý ứng dụng đến kiểm tra hệ thống, Nyshix tập hợp những công cụ Android thường cần dùng vào một trải nghiệm thống nhất." data-en="From app management to system inspection, Nyshix brings practical Android tools into one consistent experience.">Từ quản lý ứng dụng đến kiểm tra hệ thống, Nyshix tập hợp những công cụ Android thường cần dùng vào một trải nghiệm thống nhất.</p>
+      </div>
+      <a class="btn btn-outlined btn-sm rv ripple" style="--d:.2s" href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener"><span data-vi="Xem mã nguồn" data-en="View source">Xem mã nguồn</span><span data-ic="external"></span></a>
+    </div>
+    <div class="feat-grid">
+      <article class="tile tilt t-green rv" data-hover>
+        <div class="tile-top"><span class="ibadge"><span data-ic="grid"></span></span><span class="tile-num">01 / 06</span></div>
+        <h3 data-vi="Quản lý ứng dụng" data-en="App Manager">Quản lý ứng dụng</h3>
+        <p data-vi="Xem ứng dụng đã cài cùng package name và UID. Thực hiện Force Stop, Freeze, Clear Data và Hide/Unhide trên Android 11 trở lên." data-en="Browse installed apps with package names and UIDs. Force stop, freeze, clear data, and hide or unhide apps on Android 11 and newer.">Xem ứng dụng đã cài cùng package name và UID. Thực hiện Force Stop, Freeze, Clear Data và Hide/Unhide trên Android 11 trở lên.</p>
+        <div class="tile-tags"><span class="tag">Force Stop</span><span class="tag">Freeze</span><span class="tag">Clear Data</span><span class="tag">Hide / Unhide*</span></div>
+      </article>
+      <article class="tile tilt t-purple rv" style="--d:.07s" data-hover>
+        <div class="tile-top"><span class="ibadge"><span data-ic="shield"></span></span><span class="tile-num">02 / 06</span></div>
+        <h3 data-vi="Quản lý quyền" data-en="Permission Manager">Quản lý quyền</h3>
+        <p data-vi="Kiểm tra trạng thái quyền Shizuku của từng ứng dụng, cấp quyền hoặc thu hồi quyền khi cần." data-en="Inspect each app's Shizuku permission state, grant access, or revoke it when needed.">Kiểm tra trạng thái quyền Shizuku của từng ứng dụng, cấp quyền hoặc thu hồi quyền khi cần.</p>
+        <div class="tile-tags"><span class="tag">Grant</span><span class="tag">Revoke</span><span class="tag">Inspect</span></div>
+      </article>
+      <article class="tile tilt t-amber rv" style="--d:.14s" data-hover>
+        <div class="tile-top"><span class="ibadge"><span data-ic="terminal"></span></span><span class="tile-num">03 / 06</span></div>
+        <h3>ADB Shell Terminal</h3>
+        <p data-vi="Chạy lệnh shell trực tiếp qua Nyshix và xem lại lịch sử lệnh đã sử dụng." data-en="Run shell commands through Nyshix and revisit your command history.">Chạy lệnh shell trực tiếp qua Nyshix và xem lại lịch sử lệnh đã sử dụng.</p>
+        <div class="tile-tags"><span class="tag">Shell</span><span class="tag">Command history</span></div>
+      </article>
+      <article class="tile tilt t-blue rv" data-hover>
+        <div class="tile-top"><span class="ibadge"><span data-ic="activity"></span></span><span class="tile-num">04 / 06</span></div>
+        <h3 data-vi="Chẩn đoán hệ thống" data-en="System Diagnostics">Chẩn đoán hệ thống</h3>
+        <p data-vi="Theo dõi thông tin CPU, RAM, kernel và trạng thái SELinux để hiểu rõ hơn thiết bị đang hoạt động ra sao." data-en="Inspect CPU, RAM, kernel, and SELinux information to better understand your device's current state.">Theo dõi thông tin CPU, RAM, kernel và trạng thái SELinux để hiểu rõ hơn thiết bị đang hoạt động ra sao.</p>
+        <div class="tile-tags"><span class="tag">CPU</span><span class="tag">RAM</span><span class="tag">Kernel</span><span class="tag">SELinux</span></div>
+      </article>
+      <article class="tile tilt t-pink rv" style="--d:.07s" data-hover>
+        <div class="tile-top"><span class="ibadge"><span data-ic="frame"></span></span><span class="tile-num">05 / 06</span></div>
+        <h3 data-vi="Mật độ hiển thị" data-en="Display Density">Mật độ hiển thị</h3>
+        <p data-vi="Điều chỉnh mật độ hiển thị DPI để thay đổi tỷ lệ nội dung hiển thị trên màn hình." data-en="Adjust display density (DPI) to change how interface content is scaled on screen.">Điều chỉnh mật độ hiển thị DPI để thay đổi tỷ lệ nội dung hiển thị trên màn hình.</p>
+        <div class="tile-tags"><span class="tag">DPI</span><span class="tag">Display</span></div>
+      </article>
+      <article class="tile tilt t-teal rv" style="--d:.14s" data-hover>
+        <div class="tile-top"><span class="ibadge"><span data-ic="ops"></span></span><span class="tile-num">06 / 06</span></div>
+        <h3>AppOps</h3>
+        <p data-vi="Truy cập công cụ AppOps được tích hợp trong bộ công cụ hệ thống của Nyshix." data-en="Access the AppOps tool included in Nyshix's system toolbox.">Truy cập công cụ AppOps được tích hợp trong bộ công cụ hệ thống của Nyshix.</p>
+        <div class="tile-tags"><span class="tag">App operations</span><span class="tag">Per-app</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCREENSHOTS ================= -->
+<section id="screenshots">
+  <svg class="deco deco-1 scallop" viewBox="0 0 200 200" aria-hidden="true"><path data-scallop="9" fill="currentColor"/></svg>
+  <svg class="deco deco-2 scallop" viewBox="0 0 200 200" aria-hidden="true"><path data-scallop="4" data-deep="1" fill="currentColor"/></svg>
+  <div class="wrap">
+    <div class="shots-head">
+      <span class="overline rv" style="--ocb:var(--purple-c);--oc:var(--purple-on-c)"><span data-ic="image"></span><span data-vi="Ảnh chụp thực tế" data-en="Real app screens">Ảnh chụp thực tế</span></span>
+      <h2 class="shots-h2 rv" style="--d:.08s">Screenshots<span class="gdot">.</span></h2>
+      <p class="shots-sub rv" style="--d:.14s" data-vi="Nyshix trên thiết bị thật — ảnh được tải trực tiếp từ thư mục screenshots/ của repository trên GitHub." data-en="Nyshix on a real device — loaded directly from the repository's screenshots/ folder on GitHub.">Nyshix trên thiết bị thật — ảnh được tải trực tiếp từ thư mục screenshots/ của repository trên GitHub.</p>
+    </div>
+    <div class="flow-wrap rv" style="--d:.2s">
+      <button class="flow-btn magnetic ripple" id="flowPrev" data-vi-aria="Ảnh trước" data-en-aria="Previous screen" aria-label="Ảnh trước"><span data-ic="chevL"></span></button>
+      <div class="flow-pill" id="flowPill" aria-live="polite">Screen <b id="flowCount">1/6</b><span class="sep">•</span><span class="lbl" id="flowLabel">—</span></div>
+      <button class="flow-btn magnetic ripple" id="flowNext" data-vi-aria="Ảnh tiếp theo" data-en-aria="Next screen" aria-label="Ảnh tiếp theo"><span data-ic="chevR"></span></button>
+    </div>
+    <div class="flow-stage rv" style="--d:.26s" id="flowStage" tabindex="0" role="region" aria-roledescription="carousel" data-vi-aria="Thư viện ảnh màn hình Nyshix" data-en-aria="Nyshix screenshot gallery" aria-label="Thư viện ảnh màn hình Nyshix">
+      <div class="flow-glow" aria-hidden="true"></div>
+      <div class="flow-track" id="flowTrack"></div>
+      <noscript><p style="text-align:center;padding-top:40px">Bật JavaScript để xem thư viện ảnh. / Enable JavaScript to view the gallery.</p></noscript>
+    </div>
+    <div class="flow-dots rv" style="--d:.32s" id="flowDots"></div>
+    <p class="flow-status" id="flowStatus"></p>
+    <div class="shots-link"><a href="https://github.com/sangdzai2012-bot/Nyshix/tree/main/screenshots" target="_blank" rel="noopener"><span data-ic="external"></span><span data-vi="Mở thư mục screenshots trên GitHub" data-en="Open the screenshots folder on GitHub">Mở thư mục screenshots trên GitHub</span></a></div>
+  </div>
+</section>
+
+<!-- ================= COMPATIBILITY ================= -->
+<section id="compatibility">
+  <div class="wrap compat-grid">
+    <div>
+      <span class="overline rv" style="--ocb:var(--blue-c);--oc:var(--blue-on-c)"><span data-ic="android"></span><span data-vi="Khả năng tương thích" data-en="Compatibility">Khả năng tương thích</span></span>
+      <h2 class="h2 rv" style="--d:.08s" data-vi="Thiết kế cho nhiều thế hệ Android." data-en="Made for more Android generations.">Thiết kế cho nhiều thế hệ Android.</h2>
+      <div class="ver-big rv" style="--d:.14s">7–17</div>
+      <p class="ver-cap rv" style="--d:.18s" data-vi="Android 7.0 đến Android 17" data-en="Android 7.0 through Android 17">Android 7.0 đến Android 17</p>
+      <p class="abi-h rv" data-vi="Kiến trúc được hỗ trợ" data-en="Supported ABIs">Kiến trúc được hỗ trợ</p>
+      <div class="abi-row rv" style="--d:.06s">
+        <span class="chip" style="--ca:var(--green-deep)"><span data-ic="chip"></span>ARM32</span>
+        <span class="chip" style="--ca:var(--blue-deep)"><span data-ic="chip"></span>ARM64</span>
+        <span class="chip" style="--ca:var(--purple-deep)"><span data-ic="monitor"></span>x86_64</span>
+      </div>
+      <div class="note rv" style="--d:.1s"><span data-ic="info"></span><p><b data-vi="Lưu ý:" data-en="Note:">Lưu ý:</b> <span data-vi="Tính năng Hide/Unhide ứng dụng yêu cầu Android 11 trở lên. Việc khởi chạy dịch vụ cần Wireless Debugging, ADB qua USB hoặc quyền Root." data-en="The app Hide/Unhide feature requires Android 11 or newer. Starting the service requires Wireless Debugging, USB ADB, or root access.">Tính năng Hide/Unhide ứng dụng yêu cầu Android 11 trở lên. Việc khởi chạy dịch vụ cần Wireless Debugging, ADB qua USB hoặc quyền Root.</span></p></div>
+    </div>
+    <div class="ver-panel tilt rv" style="--d:.12s" data-hover>
+      <div class="vp-head"><h3 data-vi="Thử theo phiên bản Android" data-en="Try an Android version">Thử theo phiên bản Android</h3><div class="vp-out"><small>Android</small><output id="verOut" for="verRange">13</output></div></div>
+      <p class="vp-hint" data-vi="Kéo thanh trượt để xem tính năng khả dụng trên từng phiên bản." data-en="Drag the slider to see feature availability per version.">Kéo thanh trượt để xem tính năng khả dụng trên từng phiên bản.</p>
+      <input type="range" id="verRange" min="7" max="17" step="1" value="13" data-vi-aria="Chọn phiên bản Android" data-en-aria="Choose an Android version" aria-label="Chọn phiên bản Android">
+      <div class="ver-ticks" id="verTicks"></div>
+      <div id="capList">
+        <div class="cap" data-min="11"><span data-ic="wifi"></span><span class="cap-name" data-vi="Gỡ lỗi không dây" data-en="Wireless Debugging">Gỡ lỗi không dây</span><span class="cap-req">Android 11+</span><span class="cap-status"></span></div>
+        <div class="cap" data-min="11"><span data-ic="eyeoff"></span><span class="cap-name" data-vi="Hide / Unhide ứng dụng" data-en="App Hide / Unhide">Hide / Unhide ứng dụng</span><span class="cap-req">Android 11+</span><span class="cap-status"></span></div>
+        <div class="cap" data-min="7"><span data-ic="usb"></span><span class="cap-name" data-vi="ADB qua USB" data-en="USB ADB">ADB qua USB</span><span class="cap-req">Android 7+</span><span class="cap-status"></span></div>
+        <div class="cap" data-min="7"><span data-ic="key"></span><span class="cap-name" data-vi="Quyền Root" data-en="Root access">Quyền Root</span><span class="cap-req">Android 7+</span><span class="cap-status"></span></div>
+        <div class="cap" data-min="7"><span data-ic="grid"></span><span class="cap-name" data-vi="Bộ công cụ lõi" data-en="Core toolbox">Bộ công cụ lõi</span><span class="cap-req">Android 7+</span><span class="cap-status"></span></div>
+      </div>
+      <p class="ver-sum" id="verSummary"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GET STARTED ================= -->
+<section id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="overline rv" style="--ocb:var(--amber-c);--oc:var(--amber-on-c)"><span data-ic="bolt"></span><span data-vi="Bắt đầu sử dụng" data-en="Get started">Bắt đầu sử dụng</span></span>
+      <h2 class="h2 rv" style="--d:.08s" data-vi="Bạn chọn cách khởi chạy." data-en="Choose how to start.">Bạn chọn cách khởi chạy.</h2>
+      <p class="sub rv" style="--d:.14s" data-vi="Nyshix hỗ trợ ba cách khởi chạy dịch vụ, tùy theo thiết bị và quyền truy cập bạn đang có." data-en="Nyshix supports three ways to start its service, depending on your device and available access.">Nyshix hỗ trợ ba cách khởi chạy dịch vụ, tùy theo thiết bị và quyền truy cập bạn đang có.</p>
+    </div>
+    <div class="start-grid">
+      <article class="method tilt rv" style="--mc:var(--green-c);--moc:var(--green-on-c)" data-hover>
+        <div class="m-top"><span class="num-scallop"><svg class="scallop" viewBox="0 0 200 200" aria-hidden="true"><path data-scallop="8" fill="currentColor"/></svg><b>01</b></span><div><h3 data-vi="Gỡ lỗi không dây" data-en="Wireless Debugging">Gỡ lỗi không dây</h3><span class="m-chip">Android 11+</span></div></div>
+        <ol class="steps">
+          <li data-vi="Bật Developer Options trên thiết bị." data-en="Enable Developer Options on the device.">Bật Developer Options trên thiết bị.</li>
+          <li data-vi="Bật Wireless Debugging, ghép nối bằng mã 6 chữ số." data-en="Turn on Wireless Debugging, pair with the 6-digit code.">Bật Wireless Debugging, ghép nối bằng mã 6 chữ số.</li>
+          <li data-vi="Khởi chạy dịch vụ ngay trong Nyshix." data-en="Start the service right inside Nyshix.">Khởi chạy dịch vụ ngay trong Nyshix.</li>
+        </ol>
+      </article>
+      <article class="method tilt rv" style="--mc:var(--blue-c);--moc:var(--blue-on-c);--d:.08s" data-hover>
+        <div class="m-top"><span class="num-scallop"><svg class="scallop" viewBox="0 0 200 200" aria-hidden="true"><path data-scallop="8" fill="currentColor"/></svg><b>02</b></span><div><h3 data-vi="ADB qua máy tính" data-en="ADB from a computer">ADB qua máy tính</h3><span class="m-chip">USB</span></div></div>
+        <ol class="steps">
+          <li data-vi="Bật USB Debugging trong Developer Options." data-en="Enable USB Debugging in Developer Options.">Bật USB Debugging trong Developer Options.</li>
+          <li data-vi="Kết nối thiết bị với máy tính qua cáp USB." data-en="Connect the device to your computer over USB.">Kết nối thiết bị với máy tính qua cáp USB.</li>
+          <li data-vi="Chạy lệnh khởi chạy Nyshix từ terminal bên dưới." data-en="Run the Nyshix startup command from the terminal below.">Chạy lệnh khởi chạy Nyshix từ terminal bên dưới.</li>
+        </ol>
+      </article>
+      <article class="method tilt rv" style="--mc:var(--amber-c);--moc:var(--amber-on-c);--d:.16s" data-hover>
+        <div class="m-top"><span class="num-scallop"><svg class="scallop" viewBox="0 0 200 200" aria-hidden="true"><path data-scallop="8" fill="currentColor"/></svg><b>03</b></span><div><h3 data-vi="Thiết bị đã Root" data-en="Rooted device">Thiết bị đã Root</h3><span class="m-chip">Superuser</span></div></div>
+        <ol class="steps">
+          <li data-vi="Mở giải pháp Root đang dùng trên thiết bị." data-en="Open the root solution installed on your device.">Mở giải pháp Root đang dùng trên thiết bị.</li>
+          <li data-vi="Cấp quyền Superuser cho Nyshix." data-en="Grant Nyshix Superuser access.">Cấp quyền Superuser cho Nyshix.</li>
+          <li data-vi="Khởi chạy dịch vụ — quyền Root tự duy trì." data-en="Start the service — root access persists.">Khởi chạy dịch vụ — quyền Root tự duy trì.</li>
+        </ol>
+      </article>
+    </div>
+    <div class="cmd-card rv">
+      <div class="cmd-head">
+        <span class="cmd-label"><span data-ic="terminal"></span><span data-vi="Lệnh khởi chạy qua ADB" data-en="ADB startup command">Lệnh khởi chạy qua ADB</span></span>
+        <button class="cmd-copy ripple" id="copyBtn"><span id="copyIcon"></span><span data-vi="Sao chép lệnh" data-en="Copy command">Sao chép lệnh</span></button>
+      </div>
+      <code class="cmd-code" id="adbCmd">adb shell sh /sdcard/Android/data/io.nyshix.manager/start.sh</code>
+      <p class="cmd-hint" data-vi="Không cần Root — Nyshix chạy với quyền shell (UID 2000) do ADB cấp." data-en="No root required — Nyshix runs with shell privileges (UID 2000) granted by ADB.">Không cần Root — Nyshix chạy với quyền shell (UID 2000) do ADB cấp.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARCHITECTURE ================= -->
+<section id="architecture">
+  <div class="wrap arch-grid">
+    <div class="arch-left">
+      <span class="overline rv" style="--ocb:var(--pink-c);--oc:var(--pink-on-c)"><span data-ic="layers"></span><span data-vi="Kiến trúc" data-en="Architecture">Kiến trúc</span></span>
+      <h2 class="h2 rv" style="--d:.08s" data-vi="Cách Nyshix được xây dựng." data-en="How Nyshix is built.">Cách Nyshix được xây dựng.</h2>
+      <p class="sub rv" style="--d:.14s" data-vi="Ba tầng tách bạch — giao diện, cầu nối và lõi — giao tiếp qua Binder, giữ cho phần thực thi nặng nằm gọn trong Rust." data-en="Three clean layers — UI, bridge and core — talking over Binder, keeping the heavy execution work inside Rust.">Ba tầng tách bạch — giao diện, cầu nối và lõi — giao tiếp qua Binder, giữ cho phần thực thi nặng nằm gọn trong Rust.</p>
+      <div class="legend rv" style="--d:.2s">
+        <span class="chip" style="--ca:var(--purple-deep)"><span data-ic="palette"></span>Kotlin · Compose</span>
+        <span class="chip" style="--ca:var(--amber-deep)"><span data-ic="bolt"></span>Rust</span>
+        <span class="chip" style="--ca:var(--blue-deep)"><span data-ic="hub"></span>Binder IPC</span>
+      </div>
+    </div>
+    <div class="arch-right">
+      <article class="layer tilt rv" style="--tc:var(--purple-c);--toc:var(--purple-on-c)" data-hover><span class="ibadge"><span data-ic="palette"></span></span><div><h3>Jetpack Compose UI</h3><p class="meta">Kotlin · Material 3 Expressive · App screens</p></div><span class="l-num">L3</span></article>
+      <svg class="wave-conn" viewBox="0 0 34 56" aria-hidden="true"><path d="M17 2 Q 30 9 17 16 Q 4 23 17 30 Q 30 37 17 44 Q 4 51 17 54"/></svg>
+      <article class="layer tilt rv" style="--tc:var(--blue-c);--toc:var(--blue-on-c);--d:.1s" data-hover><span class="ibadge"><span data-ic="hub"></span></span><div><h3>Android bridge</h3><p class="meta">Kotlin · Foreground service · Binder provider</p></div><span class="l-num">L2</span></article>
+      <svg class="wave-conn" viewBox="0 0 34 56" aria-hidden="true"><path d="M17 2 Q 30 9 17 16 Q 4 23 17 30 Q 30 37 17 44 Q 4 51 17 54"/></svg>
+      <article class="layer tilt rv" style="--tc:var(--green-c);--toc:var(--green-on-c);--d:.2s" data-hover><span class="ibadge"><span data-ic="chip"></span></span><div><h3>Nyshix Rust core</h3><p class="meta">ADB engine · Pairing · Permissions · Shell</p></div><span class="l-num">L1</span></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RELEASE ================= -->
+<section id="release">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="overline rv"><span data-ic="rocket"></span><span data-vi="Phiên bản & tải xuống" data-en="Version & downloads">Phiên bản & tải xuống</span></span>
+      <h2 class="h2 rv" style="--d:.08s" data-vi="Luôn xem đúng bản phát hành." data-en="Always find the current release.">Luôn xem đúng bản phát hành.</h2>
+      <p class="sub rv" style="--d:.14s" data-vi="Thông tin phiên bản, ngày phát hành, dung lượng APK và changelog được lấy trực tiếp từ GitHub Releases." data-en="Version, release date, APK size, and changelog are fetched directly from GitHub Releases.">Thông tin phiên bản, ngày phát hành, dung lượng APK và changelog được lấy trực tiếp từ GitHub Releases.</p>
+    </div>
+    <div class="rel-grid">
+      <div class="rel-main tilt rv" data-hover>
+        <span class="rel-badge"><span data-ic="rocket"></span><span data-vi="Bản phát hành mới nhất" data-en="Latest release">Bản phát hành mới nhất</span></span>
+        <div class="rel-ver" id="relVer">v1.1.1</div>
+        <div class="rel-date"><span data-ic="clock"></span><span id="relDate"><span class="skl"></span></span></div>
+        <div class="rel-chips">
+          <span class="chip"><span data-ic="android"></span>Android 7–17</span>
+          <span class="chip"><span data-ic="chip"></span>ARM32 · ARM64 · x86_64</span>
         </div>
-        <h1 aria-label="Nyshix">
-          <span aria-hidden="true" style="--i:0">N</span><span aria-hidden="true" style="--i:1">y</span><span aria-hidden="true" style="--i:2">s</span><span aria-hidden="true" style="--i:3">h</span><span aria-hidden="true" style="--i:4">i</span><span aria-hidden="true" style="--i:5">x</span>
-        </h1>
-        <p class="lead">
-          <span lang="vi">Trình quản lý hệ thống Android theo tinh thần Shizuku: cấp quyền shell cho ứng dụng khác qua Binder IPC với lõi Rust và giao diện Material 3 Expressive.</span>
-          <span lang="en">An Android system manager in the spirit of Shizuku: it gives other apps shell-level power through Binder IPC with a Rust core and Material 3 Expressive UI.</span>
-        </p>
-        <div class="row">
-          <a id="download-apk-btn" class="btn cta f" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener noreferrer">
-            <span class="ms" aria-hidden="true">download</span>
-            <span lang="vi">Tải APK</span>
-            <span lang="en">Download APK</span>
-          </a>
-          <a class="btn cta" href="#setup">
-            <span lang="vi">Hướng dẫn cài đặt</span>
-            <span lang="en">Setup guide</span>
-          </a>
+        <div class="rel-cta">
+          <a class="btn btn-filled magnetic ripple" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener"><span data-ic="download"></span><span data-vi="Tải APK" data-en="Download APK">Tải APK</span></a>
+          <a class="btn btn-outlined ripple" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener"><span data-vi="Trang phát hành" data-en="Release page">Trang phát hành</span><span data-ic="external"></span></a>
         </div>
-        <div class="row">
-          <span class="chip"><span lang="vi">Phiên bản</span><span lang="en">Version</span> <strong id="app-version" style="font-weight:750">1.1.1</strong></span>
-          <span class="chip">Android 7.0+</span>
-          <span class="chip">Rust + Kotlin</span>
-          <span class="chip">Material 3 Expressive</span>
+      </div>
+      <div class="rel-side">
+        <div class="rel-box rv" style="--d:.08s">
+          <h4><span data-ic="file"></span><span data-vi="Tệp APK" data-en="APK assets">Tệp APK</span></h4>
+          <div id="relAssets"><span class="skl" style="width:100%;height:44px"></span></div>
+        </div>
+        <div class="rel-box rv" style="--d:.16s">
+          <h4><span data-ic="notes"></span><span>Changelog</span></h4>
+          <div class="rel-notes" id="relNotes"><span class="skl" style="width:90%"></span><br><br><span class="skl" style="width:70%"></span></div>
+          <a class="rel-more" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener"><span data-vi="Xem changelog đầy đủ" data-en="Read full changelog">Xem changelog đầy đủ</span><span data-ic="external"></span></a>
         </div>
       </div>
     </div>
+  </div>
+</section>
 
-    <!-- SCREENSHOTS COVERFLOW -->
-    <section id="shots">
-      <h2><span lang="vi">Ảnh chụp màn hình</span><span lang="en">Screenshots</span></h2>
-      <p>
-        <span lang="vi">Khám phá giao diện thực tế của Nyshix trực tiếp từ thư mục <code>screenshots/</code> trên GitHub.</span>
-        <span lang="en">Explore the real Nyshix interface loaded directly from the GitHub <code>screenshots/</code> folder.</span>
-      </p>
-
-      <div class="shot-toolbar">
-        <button type="button" class="cf-nav-btn" id="cf-prev" aria-label="Ảnh trước / Previous screenshot">
-          <span class="ms" aria-hidden="true">chevron_left</span>
-        </button>
-        <div class="shot-caption" id="shot-caption">
-          <span lang="vi">Đang tải danh sách ảnh...</span>
-          <span lang="en">Loading screenshots...</span>
-        </div>
-        <button type="button" class="cf-nav-btn" id="cf-next" aria-label="Ảnh tiếp theo / Next screenshot">
-          <span class="ms" aria-hidden="true">chevron_right</span>
-        </button>
-      </div>
-
-      <div class="cf" id="cf-stage" tabindex="0" aria-label="Screenshots carousel"></div>
-      <div class="dots" id="cf-dots" role="tablist" aria-label="Chọn ảnh chụp màn hình"></div>
-    </section>
-
-    <!-- FEATURES -->
-    <section id="features">
-      <h2><span lang="vi">Tính năng cốt lõi</span><span lang="en">Core capabilities</span></h2>
-      <p class="section-sub">
-        <span lang="vi">Kết hợp hiệu năng và độ an toàn bộ nhớ của Rust với ngôn ngữ thiết kế Material 3 Expressive của Android hiện đại.</span>
-        <span lang="en">Combining Rust’s memory safety and speed with modern Android’s Material 3 Expressive design language.</span>
-      </p>
-
-      <div class="grid">
-        <article class="big">
-          <span class="ms" aria-hidden="true">memory</span>
-          <h3><span lang="vi">Lõi Daemon viết bằng Rust</span><span lang="en">Native Rust Daemon Core</span></h3>
-          <p>
-            <span lang="vi">Tiến trình nền nhỏ gọn, khởi động tức thì và không tốn bộ nhớ quản lý rác (GC), xử lý yêu cầu nâng quyền ổn định trên Android 7.0 đến Android 15+.</span>
-            <span lang="en">Lightweight native background daemon with instant startup and zero garbage-collection overhead, reliably brokering elevated requests from Android 7.0 to 15+.</span>
-          </p>
-        </article>
-
-        <article class="big">
-          <span class="ms" aria-hidden="true">extension</span>
-          <h3><span lang="vi">Tương thích hệ sinh thái Shizuku</span><span lang="en">Shizuku Ecosystem Compatible</span></h3>
-          <p>
-            <span lang="vi">Giao tiếp trực tiếp qua Binder IPC giúp các ứng dụng như App Ops, Hail, Canta hay trình quản lý tệp hoạt động mượt mà không cần root toàn hệ thống.</span>
-            <span lang="en">Communicates natively over Binder IPC so tools like App Ops, Hail, Canta, and file managers work seamlessly without full system root.</span>
-          </p>
-        </article>
-
-        <article>
-          <span class="ms" aria-hidden="true">wifi</span>
-          <h3><span lang="vi">Gỡ lỗi không dây</span><span lang="en">Wireless Debugging</span></h3>
-          <p>
-            <span lang="vi">Ghép nối trực tiếp trên thiết bị từ Android 11+ mà không cần kết nối cáp USB với máy tính.</span>
-            <span lang="en">Pair directly on-device on Android 11+ without needing a USB cable connected to a PC.</span>
-          </p>
-        </article>
-
-        <article>
-          <span class="ms" aria-hidden="true">shield</span>
-          <h3><span lang="vi">Kiểm soát quyền từng ứng dụng</span><span lang="en">Per-App Authorization</span></h3>
-          <p>
-            <span lang="vi">Chủ động cấp hoặc thu hồi quyền truy cập API hệ thống cho từng gói ứng dụng chỉ với một chạm.</span>
-            <span lang="en">Grant or revoke system API access for individual packages with a single tap.</span>
-          </p>
-        </article>
-
-        <article>
-          <span class="ms" aria-hidden="true">monitor_heart</span>
-          <h3><span lang="vi">Theo dõi trạng thái thời gian thực</span><span lang="en">Live Service Telemetry</span></h3>
-          <p>
-            <span lang="vi">Hiển thị rõ PID, chế độ chạy (ADB / Root), phiên bản giao thức và số lượng ứng dụng đã cấp phép.</span>
-            <span lang="en">Inspect active PID, privilege mode (ADB / Root), protocol version, and authorized app count in real time.</span>
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <!-- SETUP -->
-    <section id="setup">
-      <h2><span lang="vi">Hướng dẫn kích hoạt</span><span lang="en">Quick setup</span></h2>
-      <p class="section-sub">
-        <span lang="vi">Chọn một trong ba phương thức khởi chạy dịch vụ Nyshix tùy theo quyền hạn thiết bị của bạn.</span>
-        <span lang="en">Start the Nyshix service using any of the three methods below depending on your device setup.</span>
-      </p>
-
-      <ul class="ways">
-        <li>
-          <span class="ms" aria-hidden="true" style="color:var(--p);font-size:32px;margin-bottom:10px">wifi</span>
-          <h3><span lang="vi">1. Gỡ lỗi không dây (Android 11+)</span><span lang="en">1. Wireless Debugging (Android 11+)</span></h3>
-          <p>
-            <span lang="vi">Bật <strong>Tùy chọn nhà phát triển → Gỡ lỗi không dây</strong>, nhập mã ghép nối 6 chữ số vào Nyshix và nhấn Khởi chạy.</span>
-            <span lang="en">Enable <strong>Developer Options → Wireless Debugging</strong>, enter the 6-digit pairing code in Nyshix, and tap Start.</span>
-          </p>
-        </li>
-        <li>
-          <span class="ms" aria-hidden="true" style="color:var(--p);font-size:32px;margin-bottom:10px">adb</span>
-          <h3><span lang="vi">2. Qua máy tính với ADB</span><span lang="en">2. Computer via ADB</span></h3>
-          <p>
-            <span lang="vi">Kết nối cáp USB, bật Gỡ lỗi USB và chạy lệnh khởi động daemon từ cửa sổ dòng lệnh trên máy tính.</span>
-            <span lang="en">Connect via USB, enable USB Debugging, and execute the daemon startup script from your PC terminal.</span>
-          </p>
-        </li>
-        <li>
-          <span class="ms" aria-hidden="true" style="color:var(--p);font-size:32px;margin-bottom:10px">terminal</span>
-          <h3><span lang="vi">3. Thiết bị đã Root</span><span lang="en">3. Rooted Devices</span></h3>
-          <p>
-            <span lang="vi">Cấp quyền Superuser (Magisk / KernelSU / APatch) để khởi chạy tức thì và tự động kích hoạt sau khi khởi động lại.</span>
-            <span lang="en">Grant Superuser access (Magisk / KernelSU / APatch) for instant startup and automatic boot persistence.</span>
-          </p>
-        </li>
-      </ul>
-
-      <div class="two" style="margin-top:32px">
-        <div>
-          <h3><span lang="vi">Kiến trúc 3 tầng</span><span lang="en">Three-layer architecture</span></h3>
-          <p style="color:var(--mut);margin-bottom:16px">
-            <span lang="vi">Tách biệt rõ ràng giữa giao diện người dùng không đặc quyền và tiến trình lõi thực thi lệnh hệ thống.</span>
-            <span lang="en">Clean separation between the unprivileged UI client and the elevated native daemon.</span>
-          </p>
-          <div class="layer">
-            <strong>Jetpack Compose UI (Kotlin)</strong>
-            <div style="font-size:.92rem;color:var(--mut)">Material 3 Expressive, Dynamic Color &amp; App Manager</div>
-          </div>
-          <div class="layer">
-            <strong>Binder IPC Bridge</strong>
-            <div style="font-size:.92rem;color:var(--mut)">Shizuku-compatible AIDL &amp; UID Verification</div>
-          </div>
-          <div class="layer">
-            <strong>Nyshix Native Daemon (Rust)</strong>
-            <div style="font-size:.92rem">Low-overhead privilege broker (UID 2000 / UID 0)</div>
-          </div>
-        </div>
-
-        <div>
-          <h3><span lang="vi">Lệnh khởi chạy ADB</span><span lang="en">ADB startup command</span></h3>
-          <p style="color:var(--mut);margin-bottom:16px">
-            <span lang="vi">Dán lệnh sau vào terminal trên máy tính sau khi cài đặt APK:</span>
-            <span lang="en">Run this command from your computer terminal after installing the APK:</span>
-          </p>
-          <pre><code>adb shell sh /sdcard/Android/data/io.nyshix.manager/start.sh</code></pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq">
-      <h2><span lang="vi">Câu hỏi thường gặp</span><span lang="en">Frequently asked questions</span></h2>
-
-      <details>
-        <summary>
-          <span><span lang="vi">Nyshix có cần Root máy không?</span><span lang="en">Does Nyshix require root access?</span></span>
-          <span class="ms faq-arrow" aria-hidden="true">expand_more</span>
-        </summary>
-        <div class="faq-body">
-          <div class="faq-inner">
-            <p>
-              <span lang="vi">Không bắt buộc. Bạn có thể chạy Nyshix với quyền ADB (UID 2000) thông qua Gỡ lỗi không dây trên Android 11+ hoặc qua máy tính. Nếu máy đã root, Nyshix cũng hỗ trợ chạy với quyền UID 0.</span>
-              <span lang="en">No. You can run Nyshix under ADB shell privileges (UID 2000) via Wireless Debugging on Android 11+ or via PC. Rooted devices can also launch it with UID 0.</span>
-            </p>
-          </div>
-        </div>
-      </details>
-
-      <details>
-        <summary>
-          <span><span lang="vi">Các ứng dụng hỗ trợ Shizuku có dùng được với Nyshix không?</span><span lang="en">Do existing Shizuku-compatible apps work with Nyshix?</span></span>
-          <span class="ms faq-arrow" aria-hidden="true">expand_more</span>
-        </summary>
-        <div class="faq-body">
-          <div class="faq-inner">
-            <p>
-              <span lang="vi">Có. Nyshix triển khai giao diện giao tiếp Binder tương thích với API của Shizuku để các ứng dụng bên thứ ba có thể kết nối và yêu cầu quyền trực tiếp.</span>
-              <span lang="en">Yes. Nyshix implements a Shizuku-compatible Binder interface so third-party apps can bind and request permissions seamlessly.</span>
-            </p>
-          </div>
-        </div>
-      </details>
-
-      <details>
-        <summary>
-          <span><span lang="vi">Tại sao phải khởi động lại dịch vụ sau khi tắt nguồn máy?</span><span lang="en">Why does the service stop after a reboot on non-rooted devices?</span></span>
-          <span class="ms faq-arrow" aria-hidden="true">expand_more</span>
-        </summary>
-        <div class="faq-body">
-          <div class="faq-inner">
-            <p>
-              <span lang="vi">Theo cơ chế bảo mật của Android, các tiến trình chạy bằng quyền ADB không được phép tự khởi động cùng hệ thống. Bạn chỉ cần bật lại Gỡ lỗi không dây và bấm Khởi chạy trong ứng dụng.</span>
-              <span lang="en">By Android security design, ADB-spawned processes do not persist across reboots. Simply re-enable Wireless Debugging and tap Start inside the app.</span>
-            </p>
-          </div>
-        </div>
-      </details>
-    </section>
-  </main>
-
-  <footer>
-    <div class="w">
-      <div class="row">
-        <a href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <span>•</span>
-        <a href="https://github.com/sangdzai2012-bot/Nyshix/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <span>•</span>
-        <a href="https://github.com/sangdzai2012-bot/Nyshix/tree/main/screenshots" target="_blank" rel="noopener noreferrer">Screenshots</a>
-      </div>
-      <p>Nyshix — <span lang="vi">Dự án mã nguồn mở phát triển bởi</span><span lang="en">Open-source project by</span> <a href="https://github.com/sangdzai2012-bot" target="_blank" rel="noopener noreferrer">sangdzai2012-bot</a>.</p>
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="wrap faq-wrap">
+    <div class="sec-head">
+      <span class="overline rv" style="--ocb:var(--purple-c);--oc:var(--purple-on-c)"><span data-ic="chat"></span><span data-vi="Cần biết thêm?" data-en="A few answers">Cần biết thêm?</span></span>
+      <h2 class="h2 rv" style="--d:.08s" data-vi="Câu hỏi thường gặp." data-en="Frequently asked questions.">Câu hỏi thường gặp.</h2>
     </div>
-  </footer>
+    <div id="faqList">
+      <div class="faq-item open rv">
+        <button class="faq-q ripple" aria-expanded="true"><span data-vi="Nyshix có bắt buộc phải Root không?" data-en="Does Nyshix require root?">Nyshix có bắt buộc phải Root không?</span><span class="faq-ic"><span data-ic="chevD"></span></span></button>
+        <div class="faq-a"><div><div class="faq-a-in" data-vi="Không bắt buộc. Bạn có thể khởi chạy dịch vụ bằng Wireless Debugging trên Android 11+ hoặc ADB qua máy tính. Thiết bị đã Root cũng có thể cấp quyền Superuser cho Nyshix." data-en="No. You can start the service with Wireless Debugging on Android 11+ or ADB from a computer. Rooted devices can also grant Nyshix Superuser access.">Không bắt buộc. Bạn có thể khởi chạy dịch vụ bằng Wireless Debugging trên Android 11+ hoặc ADB qua máy tính. Thiết bị đã Root cũng có thể cấp quyền Superuser cho Nyshix.</div></div></div>
+      </div>
+      <div class="faq-item rv" style="--d:.05s">
+        <button class="faq-q ripple" aria-expanded="false"><span data-vi="Ứng dụng hỗ trợ Shizuku có thể kết nối với Nyshix không?" data-en="Can Shizuku-compatible apps connect to Nyshix?">Ứng dụng hỗ trợ Shizuku có thể kết nối với Nyshix không?</span><span class="faq-ic"><span data-ic="chevD"></span></span></button>
+        <div class="faq-a"><div><div class="faq-a-in" data-vi="Có. Nyshix cung cấp giao tiếp Binder tương thích Shizuku để các ứng dụng phụ thuộc vào Shizuku có thể nhận diện dịch vụ và yêu cầu quyền shell." data-en="Yes. Nyshix provides Shizuku-compatible Binder communication so apps that depend on Shizuku can detect the service and request shell access.">Có. Nyshix cung cấp giao tiếp Binder tương thích Shizuku để các ứng dụng phụ thuộc vào Shizuku có thể nhận diện dịch vụ và yêu cầu quyền shell.</div></div></div>
+      </div>
+      <div class="faq-item rv" style="--d:.1s">
+        <button class="faq-q ripple" aria-expanded="false"><span data-vi="Tất cả tính năng có hoạt động trên mọi phiên bản Android không?" data-en="Do all features work on every Android version?">Tất cả tính năng có hoạt động trên mọi phiên bản Android không?</span><span class="faq-ic"><span data-ic="chevD"></span></span></button>
+        <div class="faq-a"><div><div class="faq-a-in" data-vi="Không hẳn. Ví dụ, Hide/Unhide ứng dụng yêu cầu Android 11 trở lên. Khả năng thao tác còn phụ thuộc vào phiên bản Android và phương thức khởi chạy dịch vụ." data-en="Not every feature is available on every version. For example, app Hide/Unhide requires Android 11 or newer. Available operations also depend on Android version and how the service was started.">Không hẳn. Ví dụ, Hide/Unhide ứng dụng yêu cầu Android 11 trở lên. Khả năng thao tác còn phụ thuộc vào phiên bản Android và phương thức khởi chạy dịch vụ.</div></div></div>
+      </div>
+      <div class="faq-item rv" style="--d:.15s">
+        <button class="faq-q ripple" aria-expanded="false"><span data-vi="Vì sao phải khởi chạy lại dịch vụ sau khi khởi động lại máy?" data-en="Why do I need to restart the service after reboot?">Vì sao phải khởi chạy lại dịch vụ sau khi khởi động lại máy?</span><span class="faq-ic"><span data-ic="chevD"></span></span></button>
+        <div class="faq-a"><div><div class="faq-a-in" data-vi="Tiến trình được khởi chạy bằng quyền ADB không tự tồn tại sau khi thiết bị khởi động lại. Trên thiết bị không Root, hãy bật lại Wireless Debugging và khởi chạy Nyshix." data-en="A process started with ADB privileges does not persist after a device reboot. On non-rooted devices, enable Wireless Debugging again and start Nyshix.">Tiến trình được khởi chạy bằng quyền ADB không tự tồn tại sau khi thiết bị khởi động lại. Trên thiết bị không Root, hãy bật lại Wireless Debugging và khởi chạy Nyshix.</div></div></div>
+      </div>
+      <div class="faq-item rv" style="--d:.2s">
+        <button class="faq-q ripple" aria-expanded="false"><span data-vi="Nyshix có phải là dự án mã nguồn mở không?" data-en="Is Nyshix an open-source project?">Nyshix có phải là dự án mã nguồn mở không?</span><span class="faq-ic"><span data-ic="chevD"></span></span></button>
+        <div class="faq-a"><div><div class="faq-a-in" data-vi="Có. Toàn bộ mã nguồn được công khai trên GitHub dưới tài khoản sangdzai2012-bot. Bạn có thể xem mã, báo lỗi hoặc đóng góp cho dự án." data-en="Yes. The full source is public on GitHub under sangdzai2012-bot. You can browse the code, report issues, or contribute to the project.">Có. Toàn bộ mã nguồn được công khai trên GitHub dưới tài khoản sangdzai2012-bot. Bạn có thể xem mã, báo lỗi hoặc đóng góp cho dự án.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
 
-  <script>
-    (function () {
-      const root = document.documentElement;
-      const storage = (() => { try { return localStorage; } catch (e) { return {}; } })();
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><img class="brand-img" src="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png" alt=""><span>Nyshix</span></div>
+        <p class="foot-tag">Nyshix · Android system manager · Material 3 Expressive</p>
+      </div>
+      <div class="foot-links">
+        <a class="foot-link ripple" href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener"><span data-ic="github"></span>GitHub</a>
+        <a class="foot-link ripple" href="https://github.com/sangdzai2012-bot/Nyshix/releases" target="_blank" rel="noopener"><span data-ic="rocket"></span>Releases</a>
+        <a class="foot-link ripple" href="https://github.com/sangdzai2012-bot/Nyshix/tree/main/screenshots" target="_blank" rel="noopener"><span data-ic="image"></span>Screenshots</a>
+        <a class="foot-link ripple" href="#faq"><span data-ic="chat"></span>FAQ</a>
+      </div>
+    </div>
+    <div class="foot-credit">
+      <span><span data-vi="Nyshix là dự án mã nguồn mở được phát triển bởi" data-en="Nyshix is an open-source project by">Nyshix là dự án mã nguồn mở được phát triển bởi</span> <a href="https://github.com/sangdzai2012-bot" target="_blank" rel="noopener">sangdzai2012-bot</a>.</span>
+      <span>© <span id="yearNow">2026</span> Nyshix</span>
+    </div>
+  </div>
+</footer>
 
-      // Khai báo trạng thái carousel trước để tránh lỗi Temporal Dead Zone khi setLang gọi updateCaption
-      let slides = [];
-      let activeIndex = 0;
+<nav id="bnav" aria-label="Mobile">
+  <div class="bnav-in">
+    <a class="bnav-item ripple" href="#features" data-sec="features"><span class="bnav-ind"><span data-ic="grid"></span></span><span data-vi="Tính năng" data-en="Features">Tính năng</span></a>
+    <a class="bnav-item ripple" href="#screenshots" data-sec="screenshots"><span class="bnav-ind"><span data-ic="image"></span></span><span data-vi="Ảnh" data-en="Screens">Ảnh</span></a>
+    <a class="bnav-item ripple" href="#compatibility" data-sec="compatibility"><span class="bnav-ind"><span data-ic="android"></span></span><span data-vi="Tương thích" data-en="Android">Tương thích</span></a>
+    <a class="bnav-item ripple" href="#start" data-sec="start"><span class="bnav-ind"><span data-ic="bolt"></span></span><span data-vi="Bắt đầu" data-en="Start">Bắt đầu</span></a>
+    <a class="bnav-item ripple" href="#release" data-sec="release"><span class="bnav-ind"><span data-ic="download"></span></span><span data-vi="Tải về" data-en="Get">Tải về</span></a>
+  </div>
+</nav>
 
-      // 1. Chuyển đổi ngôn ngữ VI / EN
-      const langBtns = document.querySelectorAll('[data-l]');
-      function setLang(l) {
-        root.lang = l;
-        try { storage.nl = l; } catch (e) {}
-        langBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
-        updateCaption();
-      }
-      langBtns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
-      setLang(root.lang || 'en');
+<button id="toTop" class="magnetic" data-vi-aria="Lên đầu trang" data-en-aria="Back to top" aria-label="Lên đầu trang"><span data-ic="arrowUp"></span></button>
+<div id="snack" role="status"><span id="snackIcon"></span><span id="snackMsg"></span></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+  <button class="flow-btn ripple" id="lbClose" data-vi-aria="Đóng" data-en-aria="Close" aria-label="Đóng"><span data-ic="close"></span></button>
+  <figure class="lb-fig">
+    <img id="lbImg" alt="">
+    <figcaption class="lb-cap" id="lbCap"></figcaption>
+    <div class="lb-nav">
+      <button class="flow-btn ripple" id="lbPrev" data-vi-aria="Ảnh trước" data-en-aria="Previous" aria-label="Ảnh trước"><span data-ic="chevL"></span></button>
+      <span class="lb-count" id="lbCount"></span>
+      <button class="flow-btn ripple" id="lbNext" data-vi-aria="Ảnh tiếp theo" data-en-aria="Next" aria-label="Ảnh tiếp theo"><span data-ic="chevR"></span></button>
+    </div>
+  </figure>
+</div>
 
-      // 2. Chuyển đổi giao diện Sáng / Tối
-      const themeBtn = document.getElementById('theme');
-      const themeIcon = themeBtn.querySelector('.ms');
-      function applyTheme(t) {
-        root.dataset.theme = t;
-        themeIcon.textContent = t === 'dark' ? 'light_mode' : 'dark_mode';
-        try { storage.nt = t; } catch (e) {}
-      }
-      applyTheme(root.dataset.theme || 'dark');
-      themeBtn.addEventListener('click', () => {
-        applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
-      });
-
-      // Fallback Logo SVG nếu chưa tải được icon.png từ GitHub (do repo private hoặc mạng Preview)
-      const FALLBACK_ICON_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c58e6'/%3E%3Cstop offset='100%25' stop-color='%234a28a8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='32' fill='url(%23g)'/%3E%3Cpath d='M38 90V38h13l26 36V38h13v52H77L51 54v36H38z' fill='%23fff'/%3E%3C/svg%3E";
-      ['brand-logo', 'hero-logo'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.onerror = () => { el.onerror = null; el.src = FALLBACK_ICON_SVG; };
-      });
-
-      // Tạo ảnh chụp màn hình mô phỏng Material 3 Expressive dự phòng khi repo Private hoặc bị chặn mạng
-      function makeMockScreen(title, badge, status, rows) {
-        const rowsSvg = rows.map((r, i) => `
-          <rect x="24" y="${250 + i * 74}" width="312" height="60" rx="18" fill="#211a2e"/>
-          <circle cx="52" cy="${280 + i * 74}" r="14" fill="#48309c"/>
-          <text x="78" y="${276 + i * 74}" fill="#e9e2f3" font-family="sans-serif" font-size="14" font-weight="600">${r[0]}</text>
-          <text x="78" y="${296 + i * 74}" fill="#9e95b0" font-family="sans-serif" font-size="11">${r[1]}</text>
-        `).join('');
-
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 780">
-          <rect width="360" height="780" fill="#130e1c"/>
-          <rect x="140" y="14" width="80" height="22" rx="11" fill="#08060c"/>
-          <text x="24" y="76" fill="#e9e2f3" font-family="sans-serif" font-size="24" font-weight="800">Nyshix</text>
-          <rect x="250" y="56" width="86" height="26" rx="13" fill="#48309c"/>
-          <text x="293" y="73" text-anchor="middle" fill="#ebe2ff" font-family="sans-serif" font-size="11" font-weight="700">${badge}</text>
-          <rect x="24" y="104" width="312" height="118" rx="28" fill="#cdbdff"/>
-          <text x="44" y="142" fill="#2f1278" font-family="sans-serif" font-size="18" font-weight="800">${title}</text>
-          <text x="44" y="168" fill="#3d228a" font-family="sans-serif" font-size="13">${status}</text>
-          <rect x="44" y="182" width="124" height="24" rx="12" fill="#2f1278"/>
-          <text x="106" y="198" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="11" font-weight="700">Rust Daemon • UID 2000</text>
-          ${rowsSvg}
-          <rect x="24" y="694" width="312" height="58" rx="29" fill="#211a2e"/>
-          <circle cx="86" cy="723" r="16" fill="#cdbdff"/>
-          <circle cx="180" cy="723" r="10" fill="#504a5e"/>
-          <circle cx="274" cy="723" r="10" fill="#504a5e"/>
-        </svg>`;
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-      }
-
-      const MOCK_SLIDES = [
-        {
-          label: 'Home Dashboard',
-          url: makeMockScreen('Nyshix is running', 'v1.1.1', 'PID 14820 • Binder IPC Ready', [
-            ['Authorized Apps', '12 apps granted shell API'],
-            ['Wireless Debugging', 'Start via ADB over Wi-Fi'],
-            ['Root Mode', 'Magisk / KernelSU / APatch'],
-            ['Live Telemetry', 'Rust core memory: 3.4 MB']
-          ])
-        },
-        {
-          label: 'Wireless Pairing',
-          url: makeMockScreen('Wireless Debugging', 'Android 11+', 'Enter 6-digit pairing code', [
-            ['1. Developer Options', 'Enable Wireless debugging'],
-            ['2. Pair with code', 'Port 37492 detected automatically'],
-            ['3. Start Daemon', 'Launch native Rust service'],
-            ['Auto-reconnect', 'Quick tile ready in status bar']
-          ])
-        },
-        {
-          label: 'Authorized Apps',
-          url: makeMockScreen('App Permissions', '12 Active', 'Manage Shizuku-compatible apps', [
-            ['App Ops', 'Allowed • Full Binder access'],
-            ['Hail', 'Allowed • Freeze system apps'],
-            ['Canta', 'Allowed • Debloat packages'],
-            ['MiXplorer', 'Allowed • Android/data access']
-          ])
-        },
-        {
-          label: 'Material 3 Expressive',
-          url: makeMockScreen('Appearance & Core', 'Dynamic Color', 'Monet theme & Rust runtime', [
-            ['Material You', 'Follows system wallpaper palette'],
-            ['Expressive Motion', 'Spring physics transitions'],
-            ['Bilingual UI', 'Vietnamese & English built-in'],
-            ['Daemon Logs', 'Zero-allocation Rust logger']
-          ])
+<script>
+(function(){'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fine=matchMedia('(pointer:fine)'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const store={get(k){try{return JSON.parse(sessionStorage.getItem('nyshix-'+k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem('nyshix-'+k,JSON.stringify(v))}catch(e){}},
+  pref(k,d){try{const v=localStorage.getItem('nyshix-'+k);return v===null?d:v}catch(e){return d}},setPref(k,v){try{localStorage.setItem('nyshix-'+k,v)}catch(e){}}};
+let locks=0; const lockScroll=on=>{locks=Math.max(0,locks+(on?1:-1));document.body.classList.toggle('locked',locks>0)};
+const REPO='sangdzai2012-bot/Nyshix';
+async function getJSON(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||10000);
+  try{const r=await fetch(url,{signal:c.signal,headers:{'Accept':'application/vnd.github+json'}});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+/* ---------- icons ---------- */
+const ICONS={
+close:'<path d="M6 6l12 12M18 6L6 18"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/>',
+download:'<path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/>',
+arrowDown:'<path d="M12 4v16M6 14l6 6 6-6"/>',arrowUp:'<path d="M12 20V4M6 10l6-6 6 6"/>',
+arrowFwd:'<path d="M4 12h15M13 6l6 6-6 6"/>',
+external:'<path d="M7 17L17 7M9 7h8v8"/>',
+chevD:'<path d="M6 9l6 6 6-6"/>',chevL:'<path d="M15 5l-7 7 7 7"/>',chevR:'<path d="M9 5l7 7-7 7"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+check:'<path d="M4 12l5 5L20 6"/>',
+bolt:'<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>',
+chip:'<rect x="7" y="7" width="10" height="10" rx="2.5"/><rect x="10.5" y="10.5" width="3" height="3"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+link:'<path d="M9.5 14.5l5-5M8.5 12.5l-2.2 2.2a3.4 3.4 0 1 0 4.8 4.8l2.2-2.2M15.5 11.5l2.2-2.2a3.4 3.4 0 1 0-4.8-4.8l-2.2 2.2"/>',
+palette:'<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2.2-.9 2.2-2 0-.6-.2-1-.6-1.5-.4-.4-.6-.9-.6-1.5a2 2 0 0 1 2-2h2.3A4.7 4.7 0 0 0 22 9.3C21.4 5.6 17.1 3 12 3z"/><circle cx="7" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.8" cy="6.9" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.3" cy="6.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.4" cy="9.6" r="1.1" fill="currentColor" stroke="none"/>',
+terminal:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M7 9l3 3-3 3M13 15h4"/>',
+hub:'<circle cx="12" cy="12" r="2.2"/><circle cx="5" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/><path d="M6.3 6.3l4.1 4.1M17.7 6.3l-4.1 4.1M6.3 17.7l4.1-4.1M17.7 17.7l-4.1-4.1"/>',
+grid:'<rect x="4" y="4" width="7" height="7" rx="2.5"/><rect x="13" y="4" width="7" height="7" rx="2.5"/><rect x="4" y="13" width="7" height="7" rx="2.5"/><rect x="13" y="13" width="7" height="7" rx="2.5"/>',
+shield:'<path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6l7-3z"/><path d="M9 11.5l2 2 4-4"/>',
+activity:'<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>',
+frame:'<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="8" y="9" width="8" height="6" rx="1.5"/>',
+ops:'<path d="M4 6h8M4 18h8M13 12h7"/><circle cx="17" cy="6" r="2.5"/><circle cx="7.5" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/>',
+image:'<rect x="3" y="5" width="18" height="14" rx="4"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5-8 8"/>',
+monitor:'<rect x="3" y="4" width="18" height="12" rx="3"/><path d="M9 20h6M12 16v4"/>',
+android:'<path d="M6.5 11a5.5 5.5 0 0 1 11 0v5.5h-11V11z"/><path d="M8 6.5L6.8 4.7M16 6.5l1.2-1.8"/><circle cx="9.6" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="14.4" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="M8.5 19.5v1.5M15.5 19.5v1.5"/>',
+rocket:'<path d="M12 3c2.8 1.8 4.3 4.6 4.3 7.8l-1.8 2.2h-5L7.7 10.8C7.7 7.6 9.2 4.8 12 3z"/><circle cx="12" cy="8.6" r="1.5"/><path d="M9.5 13L7 16.5l3-.6M14.5 13l2.5 3.5-3-.6M12 16.5v3.5"/>',
+layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/>',
+wifi:'<path d="M2.5 9a15 15 0 0 1 19 0M5.5 12.5a10 10 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/>',
+usb:'<circle cx="12" cy="20" r="1.6"/><path d="M12 18.4V4M12 4l-2.3 3.4h4.6L12 4zM12 13l-4.2-2.4V8.2M12 10.5l4.2-2.4V7"/><circle cx="7.8" cy="6.8" r="1.5"/><rect x="14.7" y="4.2" width="3" height="3" rx=".8"/>',
+key:'<circle cx="7.5" cy="15.5" r="3.5"/><path d="M10 13L20 3M16 7l3 3M13 10l2 2"/>',
+github:'<path fill="currentColor" stroke="none" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+file:'<path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4"/>',
+notes:'<path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/>',
+chat:'<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9.5h8M8 12.5h5"/>',
+info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.5v.5"/>',
+warn:'<path d="M12 3L22 20H2L12 3z"/><path d="M12 9.5v4.5M12 17v.5"/>',
+play:'<path d="M8 5l11 7-11 7V5z" fill="currentColor" stroke="none"/>',
+pause:'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/>',
+eyeoff:'<path d="M4 4l16 16M9.9 5.9A9.4 9.4 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.3 4M6 7.3A16 16 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 3.5-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'};
+const svgIcon=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';
+function mountIcons(){$$('[data-ic]').forEach(el=>{el.innerHTML=svgIcon(el.dataset.ic);el.style.display='inline-flex'})}
+/* ---------- M3 expressive scallop shapes ---------- */
+function scallopD(n,R,deep){const cx=100,cy=100,pts=[];
+  for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2;pts.push([cx+R*Math.cos(a),cy+R*Math.sin(a)])}
+  const chord=2*R*Math.sin(Math.PI/n),rb=chord*(deep?0.85:0.62);
+  let d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(let i=0;i<n;i++){const p=pts[(i+1)%n];d+=' A '+rb.toFixed(1)+' '+rb.toFixed(1)+' 0 0 1 '+p[0].toFixed(1)+' '+p[1].toFixed(1)}
+  return d+' Z'}
+$$('[data-scallop]').forEach(p=>{p.setAttribute('d',scallopD(+p.dataset.scallop,86,p.dataset.deep))});
+/* ---------- i18n ---------- */
+const T={
+vi:{copied:'Đã sao chép lệnh vào clipboard',copyFail:'Không sao chép được — hãy chọn và sao chép thủ công',
+  screens:{home:'Trang chủ',settings:'Cài đặt',toolbox:'Công cụ',apps:'Ứng dụng',terminal:'Terminal',diag:'Chẩn đoán'},
+  shotsLoading:'Đang tải ảnh thực tế từ GitHub…',shotsOk:'ảnh thực tế từ repository',shotsErr:'Không kết nối được GitHub — đang hiển thị bản xem trước.',retry:'Thử lại',
+  avail:'Khả dụng',needs11:'Cần Android 11+',verSum:'Android {v}: {x}/5 nhóm tính năng khả dụng',
+  relErr:'Không tải được dữ liệu phát hành từ GitHub.',notesErr:'Không tải được ghi chú phát hành.',
+  viewOnGh:'Xem trên GitHub',noAssets:'Bản phát hành này không có tệp đính kèm.',
+  shotAlt:'Ảnh màn hình Nyshix',dotAlt:'Xem ảnh',pause:'Tạm dừng tự động chạy',play:'Bật tự động chạy',
+  greet:['Xin chào.','Hello.']},
+en:{copied:'Command copied to clipboard',copyFail:'Copy failed — select and copy manually',
+  screens:{home:'Home',settings:'Settings',toolbox:'Toolbox',apps:'Apps',terminal:'Terminal',diag:'Diagnostics'},
+  shotsLoading:'Loading real screenshots from GitHub…',shotsOk:'real screenshots from the repository',shotsErr:'Can\u2019t reach GitHub — showing preview screens.',retry:'Retry',
+  avail:'Available',needs11:'Needs Android 11+',verSum:'Android {v}: {x}/5 feature groups available',
+  relErr:'Couldn\u2019t load release data from GitHub.',notesErr:'Couldn\u2019t load release notes.',
+  viewOnGh:'View on GitHub',noAssets:'This release has no attached assets.',
+  shotAlt:'Nyshix screen',dotAlt:'View screen',pause:'Pause autoplay',play:'Enable autoplay',
+  greet:['Hello.','Xin chào.']}
+};
+let lang=store.pref('lang','vi'); if(!T[lang])lang='vi';
+const t=()=>T[lang];
+/* ---------- snackbar ---------- */
+let snackTimer=null;
+function toast(msg,icon){const el=$('#snack');$('#snackMsg').textContent=msg;$('#snackIcon').innerHTML=svgIcon(icon||'check');
+  el.classList.toggle('warn',icon==='warn');el.classList.add('show');clearTimeout(snackTimer);snackTimer=setTimeout(()=>el.classList.remove('show'),2600)}
+/* ---------- theme (default: dark, circular View Transition wipe) ---------- */
+let theme=store.pref('theme','dark');
+function applyTheme(){
+  document.documentElement.dataset.theme=theme;
+  $('#themeIcon').innerHTML=svgIcon(theme==='dark'?'sun':'moon');
+  const m=$('meta[name="theme-color"]');if(m)m.content=theme==='dark'?'#0F140D':'#F6FAF1';
+}
+$('#themeBtn').addEventListener('click',e=>{
+  const next=theme==='dark'?'light':'dark';
+  const commit=()=>{theme=next;store.setPref('theme',theme);applyTheme()};
+  if(!document.startViewTransition||reduced.matches){commit();return}
+  const r=e.currentTarget.getBoundingClientRect();
+  const x=r.left+r.width/2,y=r.top+r.height/2;
+  const endR=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  document.documentElement.classList.add('vt-active');
+  const vt=document.startViewTransition(commit);
+  vt.ready.then(()=>{
+    document.documentElement.animate(
+      {clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+endR+'px at '+x+'px '+y+'px)']},
+      {duration:560,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'}
+    );
+  }).catch(()=>{});
+  vt.finished.finally(()=>document.documentElement.classList.remove('vt-active'));
+});
+/* ---------- greeting cycle (Android welcome) ---------- */
+let greetToken=0;
+function startGreet(){
+  const tk=++greetToken,el=$('#greet'),list=t().greet;let i=0;
+  el.classList.remove('out','in');el.textContent=list[0];
+  if(reduced.matches)return;
+  (function tick(){
+    setTimeout(()=>{if(tk!==greetToken)return;
+      el.classList.add('out');
+      setTimeout(()=>{if(tk!==greetToken)return;
+        i=(i+1)%list.length;el.textContent=list[i];
+        el.classList.remove('out');el.classList.add('in');
+        setTimeout(()=>{if(tk===greetToken)el.classList.remove('in')},560);
+        tick();
+      },240);
+    },2700);
+  })();
+}
+/* ---------- preview screens (SVG) ---------- */
+function svgBase(o){
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  let s="<svg xmlns='http://www.w3.org/2000/svg' width='360' height='780' viewBox='0 0 360 780' font-family='Roboto,system-ui,sans-serif'>";
+  s+="<rect width='360' height='780' fill='#0b1017'/>";
+  s+="<text x='24' y='33' font-size='13' font-weight='600' fill='#cfe0ea'>20:42</text>";
+  s+="<g fill='#cfe0ea'><path d='M296 25l7 8 7-8a10 10 0 0 0-14 0z'/><rect x='320' y='24' width='17' height='9' rx='2.5'/><rect x='338' y='26.5' width='2.5' height='4' rx='1'/></g>";
+  if(o.back)s+="<path d='M32 66l-9 8 9 8' stroke='#dfe9f2' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/>";
+  s+="<text x='"+(o.back?46:24)+"' y='81' font-size='21' font-weight='700' fill='#eef4f9'>"+esc(o.title)+"</text>";
+  s+="<g stroke='#8fa3b8' stroke-width='1.8' fill='none'><circle cx='332' cy='73' r='4'/><path d='M332 65v3M332 78v3M324 73h3M337 73h3M326.5 67.5l2 2M335.5 76.5l2 2M337.5 67.5l-2 2M328.5 76.5l-2 2'/></g>";
+  s+=o.body;
+  if(o.nav!==undefined){
+    s+="<rect x='14' y='706' width='332' height='58' rx='29' fill='#0f2430' stroke='#1d3a46'/>";
+    const cx=[47,113,180,247,313];
+    if(o.nav>=0)s+="<rect x='"+(cx[o.nav]-33)+"' y='715' width='66' height='40' rx='20' fill='#1c4a55'/>";
+    const glyphs=[
+      c=>"<path d='M"+(c-8)+" "+(737)+"l8-7 8 7M"+(c-6)+" "+(735)+"v8h12v-8'/>",
+      c=>"<path d='M"+(c-7)+" "+(738)+"a4 4 0 0 1 0-6l3-3a4 4 0 0 1 6 6M"+(c+7)+" "+(732)+"a4 4 0 0 1 0 6l-3 3a4 4 0 0 1-6-6'/>",
+      c=>"<path d='M"+c+" "+(728)+"l6 2.5v4c0 4-2.5 6.5-6 8-3.5-1.5-6-4-6-8v-4z'/>",
+      c=>"<g><rect x='"+(c-8)+"' y='728' width='6.5' height='6.5' rx='1.5'/><rect x='"+(c+1.5)+"' y='728' width='6.5' height='6.5' rx='1.5'/><rect x='"+(c-8)+"' y='737.5' width='6.5' height='6.5' rx='1.5'/><rect x='"+(c+1.5)+"' y='737.5' width='6.5' height='6.5' rx='1.5'/></g>",
+      c=>"<path d='M"+(c+6)+" "+(729)+"a5 5 0 0 0-7 6l-5 5 3 3 5-5a5 5 0 0 0 6-7l-3.5 3.5-2.5-2.5z'/>"];
+    cx.forEach((c,i)=>{const on=i===o.nav;s+="<g stroke='"+(on?'#7fe7d4':'#6c8896')+"' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'>"+glyphs[i](c)+"</g>"});
+  }
+  s+="</svg>";
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+const tx=(x,y,sz,f,str,w,anchor)=>"<text x='"+x+"' y='"+y+"' font-size='"+sz+"' fill='"+f+"'"+(w?" font-weight='"+w+"'":"")+(anchor?" text-anchor='"+anchor+"'":"")+">"+String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;')+"</text>";
+const card=(x,y,w,h)=>"<rect x='"+x+"' y='"+y+"' width='"+w+"' height='"+h+"' rx='16' fill='#101b26' stroke='#1d3242'/>";
+const toggle=(x,y,on)=>"<rect x='"+x+"' y='"+y+"' width='40' height='22' rx='11' fill='"+(on?'#1f5c50':'#243244')+"'/><circle cx='"+(on?x+29:x+11)+"' cy='"+(y+11)+"' r='8' fill='"+(on?'#2fe6c8':'#8fa3b8')+"'/>";
+const chipS=(x,y,w,label,fg,bg)=>"<rect x='"+x+"' y='"+y+"' width='"+w+"' height='22' rx='11' fill='"+bg+"'/>"+tx(x+w/2,y+15,10.5,fg,label,600,'middle');
+function appRow(y,color,name,pkg,chipTxt,chipFg,chipBg){
+  return "<rect x='24' y='"+y+"' width='312' height='52' rx='13' fill='#0f1822'/>"+
+  "<circle cx='50' cy='"+(y+26)+"' r='13' fill='"+color+"'/>"+tx(50,y+31,12,'#0b1017',name[0],700,'middle')+
+  tx(72,y+22,12.5,'#eef4f9',name,600)+tx(72,y+40,10,'#7d93a8',pkg)+chipS(268,y+15,58,chipTxt,chipFg,chipBg);
+}
+function previewScreens(){
+  const home=svgBase({title:'Nyshix',nav:0,body:
+    chipS(24,100,116,'● Đang chạy','#7ce8b0','#123528')+
+    "<rect x='24' y='138' width='44' height='44' rx='14' fill='#12303a'/><path d='M46 146l10 4v6c0 7-4.5 11.5-10 14-5.5-2.5-10-7-10-14v-6z' fill='none' stroke='#2fe6c8' stroke-width='2'/><path d='M41 160l4 4 7-7' fill='none' stroke='#2fe6c8' stroke-width='2' stroke-linecap='round'/>"+
+    tx(80,157,15.5,'#eef4f9','Nyshix Server đang hoạt động',700)+tx(80,177,11,'#8fa3b8','Sẵn sàng cấp quyền & thực thi lệnh')+
+    card(24,196,312,62)+tx(40,220,10,'#7d93a8','PHƯƠNG THỨC KHỞI ĐỘNG',600)+tx(40,242,14,'#eef4f9','Wireless Debugging',600)+
+    "<path d='M296 224a12 12 0 0 1 16 0M300 229a7 7 0 0 1 8 0' stroke='#2fe6c8' stroke-width='2' fill='none' stroke-linecap='round'/><circle cx='304' cy='234' r='1.6' fill='#2fe6c8'/>"+
+    card(24,272,150,70)+tx(40,296,10,'#7d93a8','UID tiến trình')+tx(40,322,16,'#2fe6c8','2000 (shell)',700)+
+    card(186,272,150,70)+tx(202,296,10,'#7d93a8','Tiến trình PID')+tx(202,322,16,'#eef4f9','10249',700)+
+    card(24,354,150,70)+tx(40,378,10,'#7d93a8','Tương thích')+tx(40,404,16,'#eef4f9','Shizuku ✓',700)+
+    card(186,354,150,70)+tx(202,378,10,'#7d93a8','Thời gian chạy')+tx(202,404,16,'#eef4f9','00:00:32',700)+
+    "<rect x='24' y='444' width='150' height='44' rx='22' fill='none' stroke='#2fe6c8' stroke-width='1.6'/>"+tx(99,471,12.5,'#2fe6c8','Khởi động lại',600,'middle')+
+    "<rect x='186' y='444' width='150' height='44' rx='22' fill='#3a1520'/>"+tx(261,471,12.5,'#ff8095','Dừng Server',600,'middle')+
+    tx(24,528,15,'#eef4f9','Tổng quan quyền hạn',700)+tx(336,528,12,'#2fe6c8','Chi tiết',600,'end')+
+    tx(24,548,10.5,'#8fa3b8','Các ứng dụng đã đăng ký dịch vụ Shizuku')+
+    appRow(562,'#2fe6c8','App Manager','com.example.appmgr','Đã cấp','#7ce8b0','#123528')+
+    appRow(622,'#ffb454','Termux','com.termux','Đã cấp','#7ce8b0','#123528')});
+  const settings=svgBase({title:'Cài đặt',back:true,body:
+    tx(24,116,10.5,'#7d93a8','GIAO DIỆN & HIỂN THỊ',600)+card(24,128,312,152)+
+    tx(40,156,13,'#eef4f9','Chế độ giao diện',600)+chipS(150,166,52,'Sáng','#8fa3b8','#16222f')+chipS(208,166,52,'Tối ✓','#7fe7d4','#1c4a55')+chipS(266,166,58,'Hệ thống','#8fa3b8','#16222f')+
+    "<path d='M40 200h280' stroke='#1d3242'/>"+tx(40,228,13,'#eef4f9','Màu động Material You',600)+toggle(288,212,true)+
+    "<path d='M40 248h280' stroke='#1d3242'/>"+tx(40,272,13,'#eef4f9','Ngôn ngữ',600)+tx(324,272,12,'#8fa3b8','Tiếng Việt',400,'end')+
+    tx(24,312,10.5,'#7d93a8','KHỞI ĐỘNG & VÒNG ĐỜI',600)+card(24,324,312,112)+
+    tx(40,352,13,'#eef4f9','Tự khởi động khi mở app',600)+toggle(288,336,false)+
+    "<path d='M40 372h280' stroke='#1d3242'/>"+tx(40,398,13,'#eef4f9','Giám sát Server (Watchdog)',600)+tx(40,416,10,'#7d93a8','Tự khôi phục khi bị kill')+toggle(288,384,true)+
+    tx(24,468,10.5,'#7d93a8','BẢO MẬT & AN TOÀN',600)+card(24,480,312,112)+
+    tx(40,508,13,'#eef4f9','Xác nhận lệnh nhạy cảm',600)+tx(40,526,10,'#7d93a8','Force Stop · Clear Data')+toggle(288,494,true)+
+    "<path d='M40 546h280' stroke='#1d3242'/>"+tx(40,572,13,'#eef4f9','Ẩn ứng dụng khỏi launcher',600)+"<path d='M316 560l7 7-7 7' stroke='#8fa3b8' stroke-width='2' fill='none' stroke-linecap='round'/>"+
+    tx(24,632,11,'#67809a','Nyshix v1.1.1 · io.nyshix.manager')+tx(24,652,10,'#4d617a','Gỡ phép (dọn app khách)')});
+  const toolRow=(y,color,title,sub,g)=>"<rect x='24' y='"+y+"' width='312' height='70' rx='16' fill='#101b26' stroke='#1d3242'/><rect x='38' y='"+(y+15)+"' width='40' height='40' rx='12' fill='"+color+"22'/><g stroke='"+color+"' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'>"+g(58,y+35)+"</g>"+tx(92,y+31,13.5,'#eef4f9',title,600)+tx(92,y+50,10.5,'#7d93a8',sub)+"<path d='M314 "+(y+28)+"l7 7-7 7' stroke='#8fa3b8' stroke-width='2' fill='none' stroke-linecap='round'/>";
+  const toolbox=svgBase({title:'Công cụ hệ thống',nav:3,body:
+    toolRow(104,'#2fe6c8','ADB Shell Terminal','Chạy lệnh shell trực tiếp',(c,y)=>"<rect x='"+(c-9)+"' y='"+(y-8)+"' width='18' height='16' rx='3'/><path d='M"+(c-5)+" "+(y-3)+"l3 3-3 3M"+(c+1)+" "+(y+3)+"h4'/>")+
+    toolRow(186,'#5ea8ff','Thông tin & Chẩn đoán','CPU · RAM · Kernel · SELinux',(c,y)=>"<path d='M"+(c-9)+" "+y+"h4l2.5-6 4 12 2.5-6h5'/>")+
+    toolRow(268,'#a78bfa','Mật độ hiển thị (DPI)','Điều chỉnh tỷ lệ giao diện',(c,y)=>"<rect x='"+(c-9)+"' y='"+(y-6)+"' width='18' height='12' rx='2'/><rect x='"+(c-4)+"' y='"+(y-3)+"' width='8' height='6' rx='1'/>")+
+    toolRow(350,'#ffb454','Điều khiển nguồn ứng dụng','Force Stop · Freeze · Hide',(c,y)=>"<path d='M"+c+" "+(y-8)+"v8M"+(c-6)+" "+(y-5)+"a8 8 0 1 0 12 0'/>")+
+    toolRow(432,'#ff6ac1','App Operations (AppOps)','Quyền nâng cao theo ứng dụng',(c,y)=>"<path d='M"+(c-9)+" "+(y-5)+"h8M"+(c+1)+" "+(y+5)+"h8'/><circle cx='"+(c+5)+"' cy='"+(y-5)+"' r='3'/><circle cx='"+(c-5)+"' cy='"+(y+5)+"' r='3'/>")+
+    card(24,530,312,110)+tx(40,560,13,'#eef4f9','Mẹo',700)+tx(40,584,11,'#8fa3b8','Kết hợp dịch vụ tương thích Shizuku để mở khóa')+tx(40,602,11,'#8fa3b8','toàn bộ công cụ hệ thống cho ứng dụng khác.')+chipS(40,614,100,'Shizuku ✓','#7fe7d4','#1c4a55')});
+  const apps=svgBase({title:'Quản lý ứng dụng',nav:3,body:
+    "<rect x='24' y='102' width='312' height='44' rx='22' fill='#0f1822' stroke='#1d3242'/><circle cx='48' cy='124' r='6' fill='none' stroke='#67809a' stroke-width='1.8'/><path d='M53 129l4 4' stroke='#67809a' stroke-width='1.8' stroke-linecap='round'/>"+tx(66,129,12,'#67809a','Tìm tên / package…')+
+    chipS(24,160,86,'Tất cả · 128','#7fe7d4','#1c4a55')+chipS(118,160,86,'Người dùng','#8fa3b8','#16222f')+chipS(212,160,76,'Hệ thống','#8fa3b8','#16222f')+
+    appRow(200,'#2fe6c8','Nyshix','io.nyshix.manager','Đã cấp','#7ce8b0','#123528')+
+    appRow(260,'#ffb454','Termux','com.termux','Đã cấp','#7ce8b0','#123528')+
+    appRow(320,'#ff6ac1','MT Manager','bin.mt.plus','Chưa cấp','#8fa3b8','#16222f')+
+    appRow(380,'#5ea8ff','Shizuku','moe.shizuku.api','Đã cấp','#7ce8b0','#123528')+
+    appRow(440,'#a78bfa','Cài đặt','com.android.settings','Hệ thống','#9fc4ff','#14263f')+
+    tx(24,540,11,'#67809a','128 ứng dụng · 12 đã cấp quyền Shizuku')});
+  const terminal=svgBase({title:'ADB Shell',back:true,body:
+    "<rect x='20' y='102' width='320' height='470' rx='16' fill='#05080d' stroke='#1b2836'/>"+
+    "<g font-family='monospace' font-size='12'>"+
+    tx(36,134,12,'#2fe6c8','$ pm list packages | grep nyshix')+tx(36,156,12,'#cfe0ea','package:io.nyshix.manager')+
+    tx(36,190,12,'#2fe6c8','$ getprop ro.build.version.sdk')+tx(36,212,12,'#cfe0ea','34')+
+    tx(36,246,12,'#2fe6c8','$ wm density')+tx(36,268,12,'#cfe0ea','Physical density: 440')+
+    tx(36,302,12,'#2fe6c8','$ settings get global adb_enabled')+tx(36,324,12,'#cfe0ea','1')+
+    tx(36,358,12,'#2fe6c8','$ ')+"<rect x='48' y='347' width='8' height='14' fill='#2fe6c8'/></g>"+
+    tx(24,606,10.5,'#7d93a8','LỊCH SỬ LỆNH',600)+
+    chipS(24,618,96,'wm density','#9fc4ff','#14263f')+chipS(128,618,130,'pm list packages','#9fc4ff','#14263f')+chipS(266,618,70,'getprop','#9fc4ff','#14263f')+
+    "<rect x='20' y='664' width='320' height='48' rx='24' fill='#0f1822' stroke='#1d3242'/>"+tx(44,693,12.5,'#67809a','Nhập lệnh…')+
+    "<circle cx='312' cy='688' r='17' fill='#2fe6c8'/><path d='M305 688l14-6-6 14-2-6z' fill='#0b1017'/>"});
+  const diag=svgBase({title:'Chẩn đoán',nav:3,body:
+    card(24,104,312,122)+tx(40,134,13,'#eef4f9','CPU',700)+tx(320,134,15,'#2fe6c8','34%',700,'end')+
+    "<rect x='40' y='148' width='280' height='10' rx='5' fill='#16222f'/><rect x='40' y='148' width='95' height='10' rx='5' fill='#2fe6c8'/>"+
+    [18,30,12,26,34,16,28,20].map((h,i)=>"<rect x='"+(40+i*36)+"' y='"+(206-h)+"' width='26' height='"+h+"' rx='4' fill='"+(i===4?'#2fe6c8':'#1f6f63')+"'/>").join('')+
+    tx(40,220,10,'#7d93a8','8 lõi · arm64-v8a')+
+    card(24,240,312,104)+tx(40,270,13,'#eef4f9','RAM',700)+tx(320,270,15,'#5ea8ff','62%',700,'end')+
+    "<rect x='40' y='284' width='280' height='10' rx='5' fill='#16222f'/><rect x='40' y='284' width='174' height='10' rx='5' fill='#5ea8ff'/>"+
+    tx(40,320,11,'#8fa3b8','4.9 GB / 8 GB')+
+    card(24,360,312,180)+
+    tx(40,392,12,'#8fa3b8','Kernel')+tx(320,392,12,'#eef4f9','5.15.123-android13',600,'end')+
+    "<path d='M40 408h280' stroke='#1d3242'/>"+tx(40,436,12,'#8fa3b8','SELinux')+chipS(246,420,74,'Enforcing','#7ce8b0','#123528')+
+    "<path d='M40 452h280' stroke='#1d3242'/>"+tx(40,480,12,'#8fa3b8','Uptime')+tx(320,480,12,'#eef4f9','12:41:07',600,'end')+
+    "<path d='M40 496h280' stroke='#1d3242'/>"+tx(40,524,12,'#8fa3b8','Android')+tx(320,524,12,'#eef4f9','14 (SDK 34)',600,'end')+
+    tx(24,572,10.5,'#67809a','Số liệu làm mới mỗi 2 giây')});
+  return [{src:home,key:'home'},{src:settings,key:'settings'},{src:toolbox,key:'toolbox'},{src:apps,key:'apps'},{src:terminal,key:'terminal'},{src:diag,key:'diag'}];
+}
+/* ---------- coverflow ---------- */
+const stage=$('#flowStage'),track=$('#flowTrack'),dotsEl=$('#flowDots');
+let shots=previewScreens(),active=0,curPos=0,spacing=170,depth=150,angle=36,maxVis=3;
+let drag=null,lastDragEnd=0,lastUser=0,hoverPause=false,stageVisible=true,autoOn=!reduced.matches,lbOpen=false,lbIdx=0,shotsStatus='loading';
+const labelFor=s=>s.real?s.label:t().screens[s.key];
+function circOff(i,pos,n){let d=(i-pos)%n;if(d>n/2)d-=n;if(d<-n/2)d+=n;return d}
+function buildSlides(){
+  track.innerHTML='';
+  shots.forEach((s,i)=>{
+    const f=document.createElement('figure');f.className='flow-slide';f.dataset.idx=i;
+    f.setAttribute('role','group');f.setAttribute('aria-label',(i+1)+' / '+shots.length);
+    const ph=document.createElement('div');ph.className='phone';
+    const im=document.createElement('img');im.src=s.src;im.alt=t().shotAlt+' — '+labelFor(s);im.draggable=false;
+    ph.appendChild(im);f.appendChild(ph);track.appendChild(f);
+    f.addEventListener('click',()=>{if(Date.now()-lastDragEnd<350)return;
+      if(i===active&&Math.abs(curPos-active)<.01)openLightbox(i);else go(i)});
+  });
+}
+function buildDots(){
+  dotsEl.innerHTML='';
+  shots.forEach((s,i)=>{const b=document.createElement('button');b.className='dot ripple';b.setAttribute('aria-label',t().dotAlt+' '+(i+1));
+    b.addEventListener('click',()=>go(i));dotsEl.appendChild(b)});
+  const a=document.createElement('button');a.className='flow-auto';a.id='flowAuto';
+  a.innerHTML=svgIcon(autoOn?'pause':'play');a.setAttribute('aria-label',autoOn?t().pause:t().play);
+  a.addEventListener('click',()=>{autoOn=!autoOn;a.innerHTML=svgIcon(autoOn?'pause':'play');a.setAttribute('aria-label',autoOn?t().pause:t().play);lastUser=0});
+  dotsEl.appendChild(a);
+}
+function layout(){
+  const w=stage.clientWidth||320;
+  const pw=clamp(Math.round(w*0.27),150,290);
+  stage.style.setProperty('--pw',pw+'px');stage.style.setProperty('--ph',Math.round(pw*19.5/9)+'px');
+  spacing=pw*(w<560?0.62:0.74);depth=w<560?110:150;angle=w<560?30:36;maxVis=w<560?2:3;
+  render(curPos);
+}
+function render(pos){
+  curPos=pos;const n=shots.length;
+  const near=((Math.round(pos)%n)+n)%n;
+  $$('.flow-slide',track).forEach((f,i)=>{
+    const off=circOff(i,pos,n),a=Math.abs(off);
+    const x=off*spacing,ry=clamp(-off*angle,-60,60);
+    f.style.transform='translate(-50%,-50%) translateX('+x.toFixed(1)+'px) translateZ('+(-a*depth).toFixed(1)+'px) rotateY('+ry.toFixed(1)+'deg)';
+    f.style.opacity=a>maxVis+0.35?0:Math.max(0,1-a*0.27).toFixed(2);
+    f.style.visibility=a>maxVis+0.5?'hidden':'visible';
+    f.style.pointerEvents=a>maxVis?'none':'auto';
+    f.style.filter='brightness('+Math.max(.35,1-a*.2).toFixed(2)+')';
+    f.style.zIndex=60-Math.round(a*10);
+    f.classList.toggle('is-active',i===near&&a<.5);
+    f.setAttribute('aria-hidden',a>maxVis?'true':'false');
+  });
+  $('#flowCount').textContent=(near+1)+'/'+n;
+  $('#flowLabel').textContent=labelFor(shots[near]);
+  $$('.dot',dotsEl).forEach((d,i)=>d.classList.toggle('on',i===near));
+}
+function go(i){active=((i%shots.length)+shots.length)%shots.length;lastUser=Date.now();render(active)}
+$('#flowPrev').addEventListener('click',()=>go(active-1));
+$('#flowNext').addEventListener('click',()=>go(active+1));
+stage.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'){e.preventDefault();go(active-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();go(active+1)}
+  else if(e.key==='Home'){e.preventDefault();go(0)}
+  else if(e.key==='End'){e.preventDefault();go(shots.length-1)}
+  else if(e.key==='Enter'){openLightbox(active)}
+});
+stage.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,pos:active,intent:null,vx:0,lx:e.clientX,lt:performance.now(),moved:false};
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  if(!drag.intent){
+    if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){drag.intent='h';track.classList.add('dragging')}
+    else if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){endDrag(false);return}
+    else return;
+  }
+  const now=performance.now(),dt=Math.max(1,now-drag.lt);
+  drag.vx=(e.clientX-drag.lx)/dt;drag.lx=e.clientX;drag.lt=now;drag.moved=true;
+  render(drag.pos-dx/spacing);
+});
+function endDrag(commit){
+  if(!drag)return;const d=drag;drag=null;
+  track.classList.remove('dragging');
+  try{stage.releasePointerCapture(d.id)}catch(err){}
+  if(d.moved)lastDragEnd=Date.now();
+  if(commit&&d.intent==='h'){
+    let target=Math.round(curPos+(-d.vx*180/spacing));
+    target=clamp(target,d.pos-3,d.pos+3);go(target);
+  }else render(active);
+}
+stage.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)endDrag(true)});
+stage.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)endDrag(false)});
+stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hoverPause=true});
+stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hoverPause=false});
+setInterval(()=>{if(autoOn&&!drag&&!hoverPause&&!lbOpen&&stageVisible&&!reduced.matches&&document.visibilityState==='visible'&&Date.now()-lastUser>7000)go(active+1)},4600);
+new IntersectionObserver(en=>{stageVisible=en[0].isIntersecting},{threshold:.1}).observe(stage);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>layout()).observe(stage);
+window.addEventListener('resize',()=>layout());
+window.addEventListener('orientationchange',()=>setTimeout(layout,280));
+function setShotsStatus(st){
+  shotsStatus=st;const el=$('#flowStatus');
+  if(st==='loading')el.innerHTML='<span class="m3loader"></span> '+t().shotsLoading;
+  else if(st==='ok')el.innerHTML='<span class="ok">✓ '+shots.length+' '+t().shotsOk+'</span>';
+  else el.innerHTML=t().shotsErr+' <button class="linklike" data-retry-shots>'+t().retry+'</button>';
+}
+/* logo / icon / banner files never belong in the screenshot gallery */
+const isBrandAsset=n=>/(logo|icon|launcher|splash|banner|cover)/i.test(String(n).replace(/\.[a-z0-9]+$/i,''));
+function setLogoUrl(url){
+  if(!url)return;
+  $$('.brand-img').forEach(im=>{im.src=url});
+  const fav=$('#siteFavicon');if(fav)fav.href=url;
+  const og=$('meta[property="og:image"]');if(og)og.content=url;
+}
+async function loadProjectLogo(){
+  const cached=store.get('logo_url');
+  if(cached){setLogoUrl(cached);return}
+  const score=p=>{
+    const f=p.split('/').pop().toLowerCase();
+    if(!/\.(png|webp|jpe?g|svg)$/.test(f))return 0;
+    if(/^(icon|logo)\.(png|webp|jpe?g|svg)$/.test(f))return 120;
+    if(/ic_launcher-playstore|playstore|app_icon|nyshix/.test(f))return 110;
+    if(/ic_launcher(_round)?\.(png|webp|jpe?g)$/.test(f)){
+      if(/xxxhdpi/.test(p))return 100;
+      if(/xxhdpi/.test(p))return 95;
+      if(/xhdpi/.test(p))return 90;
+      return 85;
+    }
+    if(/(icon|logo)/.test(f))return 75;
+    return 0;
+  };
+  for(const branch of ['main','master']){
+    try{
+      const tree=await getJSON('https://api.github.com/repos/'+REPO+'/git/trees/'+branch+'?recursive=1');
+      if(tree&&Array.isArray(tree.tree)){
+        const best=tree.tree.filter(n=>n.type==='blob'&&score(n.path)>0).sort((a,b)=>score(b.path)-score(a.path))[0];
+        if(best){
+          const raw='https://raw.githubusercontent.com/'+REPO+'/'+branch+'/'+best.path.split('/').map(encodeURIComponent).join('/');
+          store.set('logo_url',raw);
+          setLogoUrl(raw);
+          return;
         }
-      ];
-
-      // 3. Tự động nạp ảnh từ GitHub (nếu repo public) hoặc dùng bộ ảnh mô phỏng nếu repo đang private
-      const REPO_OWNER = 'sangdzai2012-bot';
-      const REPO_NAME = 'Nyshix';
-      const BRANCH = 'main';
-      const DIR = 'screenshots';
-      const RAW_BASE = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${DIR}/`;
-      const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DIR}?ref=${BRANCH}`;
-
-      const stage = document.getElementById('cf-stage');
-      const dotsWrap = document.getElementById('cf-dots');
-      const captionEl = document.getElementById('shot-caption');
-      const prevBtn = document.getElementById('cf-prev');
-      const nextBtn = document.getElementById('cf-next');
-
-      function formatLabel(filename) {
-        const clean = filename.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
-        return clean.charAt(0).toUpperCase() + clean.slice(1);
       }
-
-      function updateCaption() {
-        if (!slides || !slides.length) return;
-        const item = slides[activeIndex];
-        const prefix = root.lang === 'vi' ? 'Ảnh' : 'Screen';
-        captionEl.textContent = `${prefix} ${activeIndex + 1}/${slides.length} • ${item.label}`;
-      }
-
-      function renderCoverflow() {
-        const figures = stage.querySelectorAll('figure');
-        const dotBtns = dotsWrap.querySelectorAll('button');
-        const total = figures.length;
-        if (!total) return;
-
-        figures.forEach((fig, i) => {
-          let diff = i - activeIndex;
-          if (diff > total / 2) diff -= total;
-          if (diff < -total / 2) diff += total;
-
-          const abs = Math.abs(diff);
-          const isCurrent = diff === 0;
-          fig.classList.toggle('on', isCurrent);
-
-          if (abs > 3) {
-            fig.style.opacity = '0';
-            fig.style.pointerEvents = 'none';
-            fig.style.transform = `translateX(-50%) scale(0.6)`;
-            fig.style.zIndex = '0';
-            return;
-          }
-
-          const offsetX = diff * 56;
-          const scale = isCurrent ? 1 : Math.max(0.72, 1 - abs * 0.12);
-          const rotateY = diff * -14;
-          fig.style.opacity = isCurrent ? '1' : String(Math.max(0.32, 1 - abs * 0.28));
-          fig.style.pointerEvents = 'auto';
-          fig.style.zIndex = String(10 - abs);
-          fig.style.transform = `translateX(calc(-50% + ${offsetX}%)) scale(${scale}) perspective(900px) rotateY(${rotateY}deg)`;
-        });
-
-        dotBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === activeIndex)));
-        updateCaption();
-      }
-
-      function goTo(idx) {
-        if (!slides.length) return;
-        activeIndex = (idx + slides.length) % slides.length;
-        renderCoverflow();
-      }
-
-      function buildGallery(items) {
-        slides = items;
-        stage.innerHTML = '';
-        dotsWrap.innerHTML = '';
-
-        slides.forEach((item, idx) => {
-          const fig = document.createElement('figure');
-          const img = document.createElement('img');
-          const dot = document.createElement('button');
-          dot.type = 'button';
-          dot.setAttribute('aria-label', item.label);
-
-          img.src = item.url;
-          img.alt = `Nyshix — ${item.label}`;
-          img.loading = idx < 3 ? 'eager' : 'lazy';
-          img.onload = () => {
-            // Tự động loại bỏ ảnh ngang (width > height) khỏi carousel
-            if (img.naturalWidth > img.naturalHeight) {
-              const currentIdx = slides.indexOf(item);
-              if (currentIdx !== -1) {
-                slides.splice(currentIdx, 1);
-                fig.remove();
-                dot.remove();
-                if (activeIndex >= slides.length) {
-                  activeIndex = Math.max(0, slides.length - 1);
-                }
-                renderCoverflow();
-              }
-            }
-          };
-          img.onerror = () => {
-            // Nếu URL GitHub bị chặn hoặc không tồn tại, chuyển sang ảnh mô phỏng tương ứng
-            const fallback = MOCK_SLIDES[idx % MOCK_SLIDES.length];
-            img.onerror = null;
-            img.src = fallback.url;
-          };
-
-          fig.appendChild(img);
-          fig.addEventListener('click', () => {
-            const currentIdx = slides.indexOf(item);
-            if (currentIdx !== -1) goTo(currentIdx);
-          });
-          stage.appendChild(fig);
-
-          dot.addEventListener('click', () => {
-            const currentIdx = slides.indexOf(item);
-            if (currentIdx !== -1) goTo(currentIdx);
-          });
-          dotsWrap.appendChild(dot);
-        });
-
-        activeIndex = 0;
-        renderCoverflow();
-      }
-
-      async function loadScreenshotsFromGitHub() {
-        try {
-          const res = await fetch(API_URL, {
-            headers: { 'Accept': 'application/vnd.github.v3+json' }
-          });
-          if (!res.ok) throw new Error('Repo private or API unavailable');
-          const data = await res.json();
-
-          const iconEntry = data.find(f => f.type === 'file' && /^(icon|logo)\.(png|webp|jpg|jpeg)$/i.test(f.name));
-          if (iconEntry && iconEntry.download_url) {
-            document.getElementById('brand-logo').src = iconEntry.download_url;
-            document.getElementById('hero-logo').src = iconEntry.download_url;
-          }
-
-          const imageFiles = data
-            .filter(f => f.type === 'file' && /\.(png|jpe?g|webp|gif)$/i.test(f.name) && !/^(icon|logo)\./i.test(f.name))
-            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
-
-          if (imageFiles.length > 0) {
-            buildGallery(imageFiles.map(f => ({
-              name: f.name,
-              label: formatLabel(f.name),
-              url: f.download_url || (RAW_BASE + encodeURIComponent(f.name))
-            })));
-            return;
-          }
-        } catch (err) {
-          // Khi repo đang ở chế độ Private hoặc không gọi được API trong Preview,
-          // hiển thị bộ ảnh giao diện mẫu để người dùng xem trước đầy đủ hiệu ứng
-        }
-
-        buildGallery(MOCK_SLIDES);
-      }
-
-      prevBtn.addEventListener('click', () => goTo(activeIndex - 1));
-      nextBtn.addEventListener('click', () => goTo(activeIndex + 1));
-
-      stage.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft') goTo(activeIndex - 1);
-        if (e.key === 'ArrowRight') goTo(activeIndex + 1);
-      });
-
-      let startX = null;
-      stage.addEventListener('pointerdown', (e) => { startX = e.clientX; });
-      stage.addEventListener('pointerup', (e) => {
-        if (startX === null) return;
-        const dx = e.clientX - startX;
-        if (Math.abs(dx) > 36) goTo(activeIndex + (dx < 0 ? 1 : -1));
-        startX = null;
-      });
-
-      // 4. Hiệu ứng đóng/mở mượt mà cho FAQ Accordion
-      document.querySelectorAll('#faq details').forEach((det) => {
-        const sum = det.querySelector('summary');
-        let closeTimer = null;
-        if (det.open) det.classList.add('is-open');
-
-        sum.addEventListener('click', (e) => {
-          e.preventDefault();
-          clearTimeout(closeTimer);
-
-          if (det.classList.contains('is-open')) {
-            det.classList.remove('is-open');
-            closeTimer = setTimeout(() => { det.open = false; }, 380);
-          } else {
-            det.open = true;
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => det.classList.add('is-open'));
-            });
-          }
-        });
-      });
-
-      // 5. Tự động đồng bộ phiên bản & link tải APK từ GitHub Releases thực tế
-      async function loadLatestReleaseFromGitHub() {
-        const versionEl = document.getElementById('app-version');
-        const downloadBtn = document.getElementById('download-apk-btn');
-        try {
-          const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`, {
-            headers: { 'Accept': 'application/vnd.github.v3+json' }
-          });
-          if (!res.ok) return;
-          const release = await res.json();
-
-          if (release.tag_name && versionEl) {
-            versionEl.textContent = release.tag_name.replace(/^v/i, '');
-          }
-          if (Array.isArray(release.assets) && downloadBtn) {
-            const apkAsset = release.assets.find(a => /\.apk$/i.test(a.name));
-            if (apkAsset && apkAsset.browser_download_url) {
-              downloadBtn.href = apkAsset.browser_download_url;
-            } else if (release.html_url) {
-              downloadBtn.href = release.html_url;
-            }
-          }
-        } catch (err) {
-          // Giữ phiên bản mặc định nếu chưa có release hoặc repo private
-        }
-      }
-
-      loadScreenshotsFromGitHub();
-      loadLatestReleaseFromGitHub();
-    })();
-  </script>
+    }catch(e){}
+  }
+  try{
+    const shotsDir=await getJSON('https://api.github.com/repos/'+REPO+'/contents/screenshots');
+    const iconFile=shotsDir.find(f=>f.type==='file'&&/(icon|logo)/i.test(f.name)&&/\.(png|webp|jpe?g|svg)$/i.test(f.name));
+    if(iconFile&&iconFile.download_url){
+      store.set('logo_url',iconFile.download_url);
+      setLogoUrl(iconFile.download_url);
+    }
+  }catch(e){}
+}
+async function loadShots(){
+  setShotsStatus('loading');
+  let items=store.get('shots2');
+  if(items)items=items.filter(it=>!isBrandAsset(it.name));
+  if(!items||!items.length){
+    try{
+      const j=await getJSON('https://api.github.com/repos/'+REPO+'/contents/screenshots');
+      items=j.filter(f=>f.type==='file'&&/\.(png|jpe?g|webp)$/i.test(f.name)&&!isBrandAsset(f.name))
+        .map(f=>({name:f.name,url:f.download_url||('https://raw.githubusercontent.com/'+REPO+'/main/screenshots/'+encodeURIComponent(f.name))}))
+        .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+    }catch(e){items=null}
+  }
+  if(!items||!items.length){setShotsStatus('err');return}
+  const loaded=await Promise.all(items.map(it=>new Promise(res=>{
+    const im=new Image();const to=setTimeout(()=>res(null),9000);
+    im.onload=()=>{clearTimeout(to);res({name:it.name,url:it.url,w:im.naturalWidth,h:im.naturalHeight})};
+    im.onerror=()=>{clearTimeout(to);res(null)};im.src=it.url;
+  })));
+  let ok=loaded.filter(Boolean);
+  const portrait=ok.filter(o=>o.h>o.w*1.15); /* square brand art is not a phone screen */
+  if(portrait.length>=3)ok=portrait;
+  if(ok.length<3){setShotsStatus('err');return}
+  store.set('shots2',ok.map(o=>({name:o.name,url:o.url})));
+  const pretty=n=>n.replace(/\.[a-z]+$/i,'').replace(/[-_]+/g,' ').replace(/([a-zA-Z])(\d)/g,'$1 $2').trim().replace(/\b\w/g,c=>c.toUpperCase())||'Screen';
+  shots=ok.map(it=>({src:it.url,label:pretty(it.name),real:true}));
+  active=Math.min(active,shots.length-1);
+  if(lbOpen)closeLightbox();
+  buildSlides();buildDots();layout();setShotsStatus('ok');
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-retry-shots]'))loadShots()});
+/* ---------- lightbox ---------- */
+const lb=$('#lightbox');
+function lbShow(i){lbIdx=((i%shots.length)+shots.length)%shots.length;
+  $('#lbImg').src=shots[lbIdx].src;$('#lbImg').alt=t().shotAlt+' — '+labelFor(shots[lbIdx]);
+  $('#lbCap').textContent=labelFor(shots[lbIdx]);$('#lbCount').textContent=(lbIdx+1)+' / '+shots.length}
+function openLightbox(i){lbOpen=true;lbShow(i);lb.classList.add('open');lockScroll(true);$('#lbClose').focus()}
+function closeLightbox(){if(!lbOpen)return;lbOpen=false;lb.classList.remove('open');lockScroll(false);stage.focus({preventScroll:true})}
+$('#lbClose').addEventListener('click',closeLightbox);
+$('#lbPrev').addEventListener('click',()=>lbShow(lbIdx-1));
+$('#lbNext').addEventListener('click',()=>lbShow(lbIdx+1));
+lb.addEventListener('click',e=>{if(e.target===lb)closeLightbox()});
+let lbSx=null;
+lb.addEventListener('pointerdown',e=>{lbSx=e.clientX});
+lb.addEventListener('pointerup',e=>{if(lbSx===null)return;const dx=e.clientX-lbSx;lbSx=null;
+  if(Math.abs(dx)>50&&!e.target.closest('button'))lbShow(lbIdx+(dx<0?1:-1))});
+document.addEventListener('keydown',e=>{
+  if(lbOpen){if(e.key==='Escape')closeLightbox();else if(e.key==='ArrowLeft')lbShow(lbIdx-1);else if(e.key==='ArrowRight')lbShow(lbIdx+1)}
+});
+/* ---------- version slider ---------- */
+const verRange=$('#verRange'),ticksEl=$('#verTicks');
+for(let v=7;v<=17;v++){const b=document.createElement('button');b.className='tick';b.dataset.v=v;b.textContent=v;
+  b.addEventListener('click',()=>{verRange.value=v;renderVer()});ticksEl.appendChild(b)}
+function renderVer(){
+  const v=+verRange.value;$('#verOut').textContent=v;
+  verRange.style.setProperty('--fill',((v-7)/10*100)+'%');
+  $$('.tick',ticksEl).forEach(tk=>tk.classList.toggle('on',+tk.dataset.v===v));
+  let ok=0;
+  $$('#capList .cap').forEach(c=>{
+    const good=v>=+c.dataset.min;if(good)ok++;
+    const was=c.classList.contains('ok');
+    c.classList.toggle('ok',good);c.classList.toggle('no',!good);
+    $('.cap-status',c).innerHTML=svgIcon(good?'check':'close')+'<span>'+(good?t().avail:t().needs11)+'</span>';
+    if(was!==good){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
+  });
+  $('#verSummary').innerHTML=t().verSum.replace('{v}','<b>'+v+'</b>').replace('{x}','<b>'+ok+'</b>');
+}
+verRange.addEventListener('input',renderVer);
+/* ---------- copy ---------- */
+$('#copyIcon').innerHTML=svgIcon('copy');
+$('#copyBtn').addEventListener('click',async()=>{
+  const txt=$('#adbCmd').textContent.trim();let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}
+  catch(e){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
+  toast(ok?t().copied:t().copyFail,ok?'check':'warn');
+  if(ok){const b=$('#copyBtn');b.classList.add('done');$('#copyIcon').innerHTML=svgIcon('check');
+    setTimeout(()=>{b.classList.remove('done');$('#copyIcon').innerHTML=svgIcon('copy')},1600)}
+});
+/* ---------- FAQ ---------- */
+$$('.faq-item').forEach(item=>{
+  const q=$('.faq-q',item);
+  q.addEventListener('click',()=>{
+    const open=item.classList.contains('open');
+    $$('.faq-item.open').forEach(o=>{o.classList.remove('open');$('.faq-q',o).setAttribute('aria-expanded','false')});
+    if(!open){item.classList.add('open');q.setAttribute('aria-expanded','true')}
+  });
+});
+/* ---------- release ---------- */
+let relState={status:'loading',data:null};
+function md(src){
+  if(!src)return '';src=String(src).slice(0,8000);
+  const blocks=[];src=src.replace(/```([\s\S]*?)```/g,(m,c)=>{blocks.push(c.replace(/^\w*\n/,''));return '\u0000'+(blocks.length-1)+'\u0000'});
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const inline=s=>{s=esc(s);s=s.replace(/`([^`]+)`/g,'<code>$1</code>');s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    s=s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');return s};
+  let out='',list=false;const close=()=>{if(list){out+='</ul>';list=false}};
+  for(const raw of src.split(/\r?\n/)){
+    const l=raw.trim();let m;
+    if(m=l.match(/^\u0000(\d+)\u0000$/)){close();out+='<pre>'+esc(blocks[+m[1]])+'</pre>';continue}
+    if(!l){close();continue}
+    if(m=l.match(/^#{1,6}\s+(.*)/)){close();out+='<h5>'+inline(m[1])+'</h5>'}
+    else if(m=l.match(/^[-*+]\s+(.*)/)){if(!list){out+='<ul>';list=true}out+='<li>'+inline(m[1])+'</li>'}
+    else if(m=l.match(/^\d+[.)]\s+(.*)/)){if(!list){out+='<ul>';list=true}out+='<li>'+inline(m[1])+'</li>'}
+    else if(/^(-{3,}|\*{3,})$/.test(l)){close();out+='<hr>'}
+    else if(m=l.match(/^>\s?(.*)/)){close();out+='<blockquote>'+inline(m[1])+'</blockquote>'}
+    else{close();out+='<p>'+inline(l)+'</p>'}
+  }
+  close();return out;
+}
+const fmtSize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function renderRelease(){
+  const d=relState.data,st=relState.status;
+  if(st==='loading'){
+    $('#relDate').innerHTML='<span class="skl"></span>';
+    $('#relAssets').innerHTML='<span class="skl" style="width:100%;height:44px"></span>';
+    $('#relNotes').innerHTML='<span class="skl" style="width:90%"></span><br><br><span class="skl" style="width:70%"></span>';
+    return;
+  }
+  if(st==='err'){
+    const err='<p class="rel-err">'+t().relErr+' <button class="linklike" data-retry-release>'+t().retry+'</button></p>';
+    $('#relDate').textContent='—';$('#relAssets').innerHTML=err;
+    $('#relNotes').innerHTML='<p class="rel-err">'+t().notesErr+'</p><a class="rel-more" href="https://github.com/'+REPO+'/releases/latest" target="_blank" rel="noopener">'+t().viewOnGh+' '+svgIcon('external')+'</a>';
+    return;
+  }
+  $('#heroVer').textContent=d.tag_name||'v1.1.1';$('#relVer').textContent=d.tag_name||'v1.1.1';
+  try{$('#relDate').textContent=new Intl.DateTimeFormat(lang==='vi'?'vi-VN':'en-US',{dateStyle:'long'}).format(new Date(d.published_at))}catch(e){$('#relDate').textContent=(d.published_at||'').slice(0,10)}
+  const assets=d.assets||[];
+  if(!assets.length)$('#relAssets').innerHTML='<p class="rel-err">'+t().noAssets+'</p>';
+  else $('#relAssets').innerHTML=assets.map(a=>
+    '<a class="asset" href="'+a.browser_download_url+'" target="_blank" rel="noopener">'+svgIcon('file')+
+    '<span class="a-name">'+a.name.replace(/</g,'&lt;')+'</span><span class="a-size">'+fmtSize(a.size||0)+'</span>'+
+    '<span class="a-dl">'+svgIcon('download')+(a.download_count||0)+'</span></a>').join('');
+  $('#relNotes').innerHTML=md(d.body)||'<p class="rel-err">'+t().notesErr+'</p>';
+}
+async function loadRelease(){
+  relState={status:'loading',data:null};renderRelease();
+  const cached=store.get('rel');
+  if(cached&&Date.now()-cached.t<600000){relState={status:'ok',data:cached.d};renderRelease();return}
+  try{const d=await getJSON('https://api.github.com/repos/'+REPO+'/releases/latest');
+    relState={status:'ok',data:d};store.set('rel',{t:Date.now(),d});renderRelease();
+  }catch(e){relState={status:'err',data:null};renderRelease()}
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-retry-release]'))loadRelease()});
+/* ---------- language ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  $$('.lang-btn').forEach(b=>{const on=b.dataset.lang===lang;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('#langCurTxt').textContent=lang.toUpperCase();
+  $$('[data-vi]').forEach(el=>{el.textContent=el.dataset[lang]});
+  $$('[data-vi-aria]').forEach(el=>{el.setAttribute('aria-label',lang==='vi'?el.dataset.viAria:el.dataset.enAria)});
+  $$('.flow-slide img',track).forEach((im,i)=>{im.alt=t().shotAlt+' — '+labelFor(shots[i])});
+  $$('.dot',dotsEl).forEach((d,i)=>d.setAttribute('aria-label',t().dotAlt+' '+(i+1)));
+  const fa=$('#flowAuto');if(fa)fa.setAttribute('aria-label',autoOn?t().pause:t().play);
+  render(curPos);setShotsStatus(shotsStatus);renderVer();renderRelease();startGreet();
+  if(lbOpen)lbShow(lbIdx);
+}
+$$('.lang-btn').forEach(b=>b.addEventListener('click',()=>{if(lang!==b.dataset.lang){lang=b.dataset.lang;store.setPref('lang',lang);applyLang()}}));
+$('#langCur').addEventListener('click',()=>{lang=lang==='vi'?'en':'vi';store.setPref('lang',lang);applyLang()});
+/* ---------- nav active state (top + bottom) ---------- */
+const nav=$('#siteNav');
+const secIO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  $$('.nav-link').forEach(l=>l.classList.toggle('on',l.dataset.sec===en.target.id));
+  $$('.bnav-item').forEach(l=>l.classList.toggle('on',l.dataset.sec===en.target.id));
+}})},{rootMargin:'-40% 0px -55% 0px'});
+['features','screenshots','compatibility','start','release'].forEach(id=>{const s=document.getElementById(id);if(s)secIO.observe(s)});
+/* ---------- reveal ---------- */
+if(reduced.matches)$$('.rv').forEach(el=>el.classList.add('in'));
+else{const rio=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');rio.unobserve(en.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  $$('.rv').forEach(el=>rio.observe(el))}
+/* ---------- wavy progress + scroll ---------- */
+function waveD(w,h,step){let d='M0 '+(h/2);for(let x=0;x<w;x+=step){d+=' Q '+(x+step/4)+' 0 '+(x+step/2)+' '+(h/2)+' Q '+(x+3*step/4)+' '+h+' '+(x+step)+' '+(h/2)}return d}
+const wd=waveD(1200,10,40);
+$$('#waveProg path').forEach(p=>p.setAttribute('d',wd));
+const wpFill=$('#waveProg .wp-fill'),toTop=$('#toTop'),blobs=$$('.blob');let ticking=false;
+function onScroll(){
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(()=>{ticking=false;
+    const y=window.scrollY,max=document.documentElement.scrollHeight-window.innerHeight;
+    const p=max>0?clamp(y/max,0,1):0;
+    wpFill.style.strokeDashoffset=(100-p*100).toFixed(2);
+    nav.classList.toggle('scrolled',y>8);
+    toTop.classList.toggle('show',y>600);
+    if(!reduced.matches)blobs.forEach(b=>{b.style.marginTop=(-y*+b.dataset.sp)+'px'});
+  });
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'}));
+/* ---------- ripple (M3 state layer) ---------- */
+document.addEventListener('pointerdown',e=>{
+  const host=e.target.closest('.ripple');if(!host)return;
+  const r=host.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.1;
+  const sp=document.createElement('span');sp.className='rip';
+  sp.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+  host.appendChild(sp);sp.addEventListener('animationend',()=>sp.remove());
+},{passive:true});
+/* ---------- magnetic + tilt ---------- */
+$$('.magnetic').forEach(el=>{
+  el.addEventListener('pointermove',e=>{if(!fine.matches||reduced.matches)return;
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx',clamp((e.clientX-r.left-r.width/2)*.2,-8,8)+'px');
+    el.style.setProperty('--my',clamp((e.clientY-r.top-r.height/2)*.2,-8,8)+'px')});
+  el.addEventListener('pointerleave',()=>{el.style.setProperty('--mx','0px');el.style.setProperty('--my','0px')});
+});
+$$('.tilt').forEach(el=>{
+  el.addEventListener('pointermove',e=>{if(!fine.matches||reduced.matches)return;
+    const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    el.style.setProperty('--ry',((px-.5)*5).toFixed(2)+'deg');
+    el.style.setProperty('--rx',((.5-py)*5).toFixed(2)+'deg')});
+  el.addEventListener('pointerleave',()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')});
+});
+/* ---------- custom cursor ---------- */
+const cursor=$('#cursor'),ring=$('#curRing'),dot=$('#curDot');
+let cx=innerWidth/2,cy=innerHeight/2,rx=cx,ry=cy,dx2=cx,dy2=cy,cursorOn=false;
+function cursorState(target){
+  if(!(target instanceof Element))return '';
+  if(target.closest('textarea,input:not([type=range]),[contenteditable]'))return 'text';
+  if(target.closest('.flow-stage'))return 'drag';
+  if(target.closest('a,button,summary,[data-hover],.faq-q,label,.tick,.dot'))return 'hover';
+  return '';
+}
+function enableCursor(){cursorOn=fine.matches;
+  document.documentElement.classList.toggle('has-cursor',cursorOn);
+  if(!cursorOn)cursor.style.opacity=0}
+enableCursor();
+fine.addEventListener('change',enableCursor);
+document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!cursorOn)return;
+  cx=e.clientX;cy=e.clientY;cursor.style.opacity=1;
+},{passive:true});
+document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&cursorOn)cursor.dataset.state=cursorState(e.target)});
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&cursorOn)cursor.classList.add('down')});
+document.addEventListener('pointerup',()=>cursor.classList.remove('down'));
+document.addEventListener('click',e=>{
+  if(!cursorOn||reduced.matches||e.pointerType==='touch')return;
+  const p=document.createElement('div');p.className='pulse';p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';
+  document.body.appendChild(p);p.addEventListener('animationend',()=>p.remove());
+});
+document.documentElement.addEventListener('mouseleave',()=>{cursor.style.opacity=0});
+document.documentElement.addEventListener('mouseenter',()=>{if(cursorOn)cursor.style.opacity=1});
+(function loop(){
+  requestAnimationFrame(loop);
+  if(!cursorOn)return;
+  const k=reduced.matches?1:.18,kd=reduced.matches?1:.55;
+  rx+=(cx-rx)*k;ry+=(cy-ry)*k;dx2+=(cx-dx2)*kd;dy2+=(cy-dy2)*kd;
+  ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';
+  dot.style.transform='translate3d('+dx2+'px,'+dy2+'px,0)';
+})();
+/* ---------- app logo fallback (keep <img> so async GitHub logo can swap in) ---------- */
+const NYX_SVG_URI='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs><path d="M10 28L15 9l10 10 7-6 7 6 10-10 5 19v12c0 12-10 19-22 19S10 52 10 40V28z" stroke="url(#g)" stroke-width="4.5" stroke-linejoin="round"/><path d="M20 38c4-2 8 0 10 4-4 3-8 2-10-1v-3zM44 38c-4-2-8 0-10 4 4 3 8 2 10-1v-3z" fill="url(#g)"/></svg>');
+function logoFallback(im){
+  if(im.dataset.fb)return;
+  im.dataset.fb='1';
+  im.src=NYX_SVG_URI;
+}
+$$('.brand-img').forEach(im=>{
+  im.addEventListener('error',()=>logoFallback(im));
+  if(im.complete&&im.naturalWidth===0)logoFallback(im);
+});
+/* ---------- init ---------- */
+$('#yearNow').textContent=new Date().getFullYear();
+mountIcons();applyTheme();
+buildSlides();buildDots();layout();
+applyLang();
+loadProjectLogo();loadShots();loadRelease();
+})();
+</script>
 </body>
 </html>
