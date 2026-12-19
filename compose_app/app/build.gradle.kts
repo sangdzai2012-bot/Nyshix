@@ -39,11 +39,11 @@ android {
                 storeFile = keystore
                 storePassword = System.getenv("NYSHIX_KEYSTORE_PASSWORD")
                     ?: System.getenv("AETHER_KEYSTORE_PASSWORD")
-                    ?: "aether123456"
-                keyAlias = System.getenv("NYSHIX_KEY_ALIAS") ?: "aether"
+                    ?: "nyshix123456"
+                keyAlias = System.getenv("NYSHIX_KEY_ALIAS") ?: "nyshix"
                 keyPassword = System.getenv("NYSHIX_KEY_PASSWORD")
                     ?: System.getenv("AETHER_KEY_PASSWORD")
-                    ?: "aether123456"
+                    ?: "nyshix123456"
             }
         }
     }
