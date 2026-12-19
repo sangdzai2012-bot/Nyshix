@@ -125,6 +125,11 @@ fun ExpressiveNavigationBar(
 
             HorizontalFloatingToolbar(
                 expanded = true,
+                // Fixed width: the bar keeps the same size on every tab, only the
+                // unselected tabs share the space that the selected label does not use.
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
                 colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(
                     toolbarContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     toolbarContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -132,7 +137,9 @@ fun ExpressiveNavigationBar(
             ) {
                 CompositionLocalProvider(LocalRippleConfiguration provides null) {
                     Box(
-                        modifier = Modifier.drawBehind {
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .drawBehind {
                             if (pillWidth > 0f && pillHeight > 0f) {
                                 drawRoundRect(
                                     color = pillColor,
@@ -143,7 +150,10 @@ fun ExpressiveNavigationBar(
                             }
                         },
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             items.forEachIndexed { index, item ->
                                 val selected = index == selectedIndex
 
@@ -151,6 +161,7 @@ fun ExpressiveNavigationBar(
                                     checked = selected,
                                     onCheckedChange = { if (!selected) onItemSelected(index) },
                                     modifier = Modifier
+                                        .then(if (selected) Modifier else Modifier.weight(1f))
                                         .height(56.dp)
                                         .semantics {
                                             this.selected = selected
