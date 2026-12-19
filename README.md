@@ -13,7 +13,7 @@
       <a href="https://github.com/sangdzai2012-bot/Nyshix/releases"><img src="https://img.shields.io/github/downloads/sangdzai2012-bot/Nyshix/total?style=flat-square&label=DOWNLOADS&labelColor=4a4a4a&color=6aa800" alt="Downloads"></a>
       <br>
       <img src="https://img.shields.io/badge/BUILD-PASSING-3fb950?style=flat-square&labelColor=4a4a4a" alt="Build">
-      <a href="https://github.com/sangdzai2012-bot/Nyshix/releases"><img src="https://img.shields.io/badge/VERSION-1.1.2-1f6feb?style=flat-square&labelColor=4a4a4a" alt="Version"></a>
+      <a href="https://github.com/sangdzai2012-bot/Nyshix/releases"><img src="https://img.shields.io/badge/VERSION-1.1.3-1f6feb?style=flat-square&labelColor=4a4a4a" alt="Version"></a>
       <img src="https://img.shields.io/badge/ANDROID-7.0%2B-3ddc84?style=flat-square&labelColor=4a4a4a" alt="Android">
     </td>
   </tr>

@@ -37,6 +37,7 @@ object NyshixPairingManager {
 
     private var connectDiscoveryListener: NsdManager.DiscoveryListener? = null
     @Volatile private var connectSearching = false
+    @Volatile private var connectStarting = false
     @Volatile private var resolvingPairing = false
     @Volatile private var resolvingConnect = false
 
@@ -263,53 +264,59 @@ object NyshixPairingManager {
      * is useless without the second one, so it is discovered separately.
      */
     fun startConnectDiscovery(context: Context) {
-        if (connectSearching) return
+        if (connectSearching || connectStarting) return
+        connectStarting = true
         try {
             val manager = context.getSystemService(Context.NSD_SERVICE) as NsdManager
-            nsdManager = manager
             val listener = object : NsdManager.DiscoveryListener {
                 override fun onStartDiscoveryFailed(serviceType: String?, errorCode: Int) {
                     Log.e(TAG, "connect discovery start failed: $errorCode")
                     connectSearching = false
+                    connectStarting = false
                 }
 
                 override fun onStopDiscoveryFailed(serviceType: String?, errorCode: Int) {
                     connectSearching = false
+                    connectStarting = false
                 }
 
                 override fun onDiscoveryStarted(serviceType: String?) {
                     Log.i(TAG, "connect discovery started: $serviceType")
                     connectSearching = true
+                    connectStarting = false
                 }
 
                 override fun onDiscoveryStopped(serviceType: String?) {
                     connectSearching = false
+                    connectStarting = false
                 }
 
                 override fun onServiceFound(serviceInfo: NsdServiceInfo?) {
                     if (serviceInfo == null) return
                     if (serviceInfo.serviceType?.contains("adb-tls-connect") != true) return
                     Log.i(TAG, "connect service found: ${serviceInfo.serviceName}")
-                    resolveConnectService(serviceInfo)
+                    resolveConnectService(manager, serviceInfo)
                 }
 
                 override fun onServiceLost(serviceInfo: NsdServiceInfo?) {
                     Log.i(TAG, "connect service lost")
                 }
             }
-            manager.discoverServices("_adb-tls-connect._tcp", NsdManager.PROTOCOL_DNS_SD, listener)
             connectDiscoveryListener = listener
+            manager.discoverServices("_adb-tls-connect._tcp", NsdManager.PROTOCOL_DNS_SD, listener)
         } catch (t: Throwable) {
+            connectSearching = false
+            connectStarting = false
             Log.e(TAG, "Failed to start connect discovery", t)
         }
     }
 
     @Suppress("DEPRECATION")
-    private fun resolveConnectService(serviceInfo: NsdServiceInfo) {
+    private fun resolveConnectService(manager: NsdManager, serviceInfo: NsdServiceInfo) {
         if (resolvingConnect) return
         resolvingConnect = true
         try {
-            nsdManager?.resolveService(serviceInfo, object : NsdManager.ResolveListener {
+            manager.resolveService(serviceInfo, object : NsdManager.ResolveListener {
                 override fun onResolveFailed(serviceInfo: NsdServiceInfo?, errorCode: Int) {
                     resolvingConnect = false
                     Log.e(TAG, "connect resolve failed: $errorCode")
@@ -330,15 +337,22 @@ object NyshixPairingManager {
     }
 
     fun stopConnectDiscovery(context: Context) {
-        if (!connectSearching) return
+        if (!connectSearching && !connectStarting) return
         try {
-            connectDiscoveryListener?.let { nsdManager?.stopServiceDiscovery(it) }
+            val manager = context.getSystemService(Context.NSD_SERVICE) as NsdManager
+            connectDiscoveryListener?.let { manager.stopServiceDiscovery(it) }
         } catch (t: Throwable) {
             Log.e(TAG, "Error stopping connect discovery", t)
         } finally {
             connectSearching = false
+            connectStarting = false
             connectDiscoveryListener = null
         }
+    }
+
+    /** Forget a port that no longer answers, so discovery looks for the current one. */
+    fun invalidateConnectPort() {
+        adbConnectPort = 0
     }
 
     /** Wait briefly for mDNS to publish the ADB connect port after pairing. */
@@ -424,6 +438,10 @@ class PairingNotificationReceiver : BroadcastReceiver() {
                             context.applicationContext, host, port, code
                         )
                         NyshixPairingManager.isPaired = paired
+                        if (paired) {
+                            // The connect port is published separately from the pairing port.
+                            NyshixPairingManager.startConnectDiscovery(context.applicationContext)
+                        }
                         if (!paired) {
                             val failNotif = NotificationCompat.Builder(context, NyshixPairingManager.CHANNEL_ID)
                                 .setSmallIcon(android.R.drawable.ic_dialog_alert)

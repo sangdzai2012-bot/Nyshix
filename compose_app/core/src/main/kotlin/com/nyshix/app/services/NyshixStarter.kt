@@ -379,7 +379,7 @@ object NyshixStarter {
 
     /** Wait for the starter to authenticate on its loopback port. */
     private fun awaitSession(port: Int, token: ByteArray, version: String): Handle? {
-        val deadline = System.currentTimeMillis() + 8000
+        val deadline = System.currentTimeMillis() + 15_000
         while (System.currentTimeMillis() < deadline) {
             val connected = Session.connect(port, token, version)
             if (connected != null) {

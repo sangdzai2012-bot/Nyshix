@@ -17,6 +17,12 @@
         android:label="Shizuku"
         android:protectionLevel="dangerous" />
 
+    <!-- Marks this app as the Shizuku manager so the server sends its Binder here. -->
+    <permission
+        android:name="moe.shizuku.manager.permission.MANAGER"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="moe.shizuku.manager.permission.MANAGER" />
+
     <application>
         <service
             android:name=".services.NyshixForegroundService"

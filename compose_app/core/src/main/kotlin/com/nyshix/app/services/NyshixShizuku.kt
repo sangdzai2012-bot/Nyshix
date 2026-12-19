@@ -118,10 +118,27 @@ object NyshixShizuku {
             Log.w(TAG, "no APK path: ${t.message}")
             return false
         }
-        val running = try {
+        var running = try {
             NyshixStarter.exec("pidof $SERVER_NAME")?.stdout?.trim().orEmpty()
         } catch (_: Throwable) {
             ""
+        }
+        if (running.isNotEmpty() && !isAvailable) {
+            // Give a fresh server a moment to deliver its binder, then replace a stale
+            // one left from a previous app version.
+            val waitUntil = System.currentTimeMillis() + 1500
+            while (System.currentTimeMillis() < waitUntil && !isAvailable) {
+                try {
+                    Thread.sleep(150)
+                } catch (_: InterruptedException) {
+                    break
+                }
+            }
+            if (!isAvailable) {
+                Log.w(TAG, "Replacing stale $SERVER_NAME pid=$running")
+                NyshixStarter.exec("kill $running 2>/dev/null; true")
+                running = ""
+            }
         }
         if (running.isEmpty()) {
             // CLASSPATH must be this APK: ShizukuService reads the manager package out of it.
@@ -134,7 +151,7 @@ object NyshixShizuku {
                     "stderr=${result?.stderr?.take(200)}",
             )
         }
-        val deadline = System.currentTimeMillis() + 8000
+        val deadline = System.currentTimeMillis() + 12_000
         while (System.currentTimeMillis() < deadline) {
             if (isAvailable) {
                 Log.i(TAG, "server binder received")

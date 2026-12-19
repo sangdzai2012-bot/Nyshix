@@ -298,7 +298,7 @@ object ServerController {
         // Starting from Home may be the first wireless action, so make sure mDNS
         // discovery is running before waiting for the ADB connect port.
         NyshixPairingManager.startConnectDiscovery(context)
-        val connectPort = NyshixPairingManager.awaitConnectPort(4000)
+        var connectPort = NyshixPairingManager.awaitConnectPort(12_000)
         if (connectPort <= 0) {
             NyshixNative.stopServer()
             errorMessage = "Chưa biết cổng kết nối ADB. Bật Wireless Debugging, ghép nối rồi thử lại."
@@ -311,7 +311,23 @@ object ServerController {
             return false
         }
 
-        val handle = NyshixStarter.ensureStarted(context, connectPort, APP_VERSION)
+        NyshixStarter.lastError = null
+        var handle = NyshixStarter.ensureStarted(context, connectPort, APP_VERSION)
+        if (handle == null) {
+            // The mDNS port can be stale after the screen turns off or Wi-Fi reconnects.
+            // Drop it, wait for a fresh advertisement and try once more.
+            Log.w(TAG, "Wireless attach failed on port $connectPort, rediscovering")
+            NyshixNative.stopServer()
+            NyshixBinderProvider.unregisterDaemon()
+            NyshixStarter.stop()
+            NyshixPairingManager.invalidateConnectPort()
+            NyshixPairingManager.stopConnectDiscovery(context)
+            NyshixPairingManager.startConnectDiscovery(context)
+            connectPort = NyshixPairingManager.awaitConnectPort(12_000)
+            if (connectPort > 0 && NyshixNative.startServer(0, connectPort)) {
+                handle = NyshixStarter.ensureStarted(context, connectPort, APP_VERSION)
+            }
+        }
         if (handle == null) {
             errorMessage = "Đã pairing nhưng chưa mở được kênh shell UID 2000. " +
                 "Kiểm tra Wireless Debugging còn bật rồi thử lại."

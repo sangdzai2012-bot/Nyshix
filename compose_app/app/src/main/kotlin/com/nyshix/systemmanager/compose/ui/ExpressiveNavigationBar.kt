@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -173,6 +175,9 @@ fun ExpressiveNavigationBar(
                                         pressedShape = CircleShape,
                                         checkedShape = CircleShape,
                                     ),
+                                    // Small horizontal padding keeps all five tabs inside a phone screen,
+                                    // so the row never squeezes the icons.
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -181,7 +186,7 @@ fun ExpressiveNavigationBar(
                                         Icon(
                                             if (selected) item.selectedIcon else item.icon,
                                             contentDescription = item.title,
-                                            modifier = Modifier.size(24.dp),
+                                            modifier = Modifier.requiredSize(24.dp),
                                         )
                                         AnimatedVisibility(
                                             visible = selected,
