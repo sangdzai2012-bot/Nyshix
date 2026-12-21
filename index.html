@@ -322,9 +322,20 @@ img{display:block;max-width:100%}
 
 /* Interactive Device Stage (Right Hero) */
 .device-stage{
-  display:flex;justify-content:center;align-items:center;position:relative;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;position:relative;
   perspective:1400px;
 }
+.demo-note{
+  display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;
+  padding:7px 14px;border-radius:99px;
+  background:var(--bg-elev);border:1px solid var(--line);
+  font-size:12.5px;color:var(--ink-2);text-align:center;
+  transition:background-color var(--t-theme),border-color var(--t-theme),color var(--t-theme);
+}
+.demo-note a{
+  color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:3px;
+}
+.demo-note a:hover{opacity:.85}
 .device-frame{
   width:min(330px,88vw);
   aspect-ratio:9/18.6;
@@ -1047,6 +1058,10 @@ footer{padding:36px 0 108px;border-top:1px solid var(--line);margin-top:40px}
           </nav>
         </div>
       </div>
+      <p class="demo-note">
+        <span data-vi="* Giao diện demo chỉ mang tính minh hoạ." data-en="* Interactive preview is illustrative only.">* Giao diện demo chỉ mang tính minh hoạ.</span>
+        <a href="#screens" data-vi="Xem screenshot thực tế bên dưới ↓" data-en="See real screenshots below ↓">Xem screenshot thực tế bên dưới ↓</a>
+      </p>
     </div>
   </div>
 </section>
