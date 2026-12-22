@@ -8,6 +8,7 @@ import com.nyshix.app.native_bridge.PairingContext
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -35,6 +36,8 @@ private const val PEER_INFO_TYPE_ADB_RSA_PUB_KEY: Byte = 0
 
 private const val EXPORTED_KEY_LABEL = "adb-label\u0000"
 private const val EXPORTED_KEY_SIZE = 64
+private const val CONNECT_TIMEOUT_MS = 8_000
+private const val SO_TIMEOUT_MS = 12_000
 
 class AdbInvalidPairingCodeException : Exception("Invalid pairing code")
 
@@ -46,10 +49,11 @@ class AdbPairingClient(
     private val key: AdbKey
 ) : Closeable {
 
-    private lateinit var socket: Socket
-    private lateinit var input: DataInputStream
-    private lateinit var output: DataOutputStream
-    private lateinit var pairingContext: PairingContext
+    private var socket: Socket? = null
+    private var sslSocket: SSLSocket? = null
+    private var input: DataInputStream? = null
+    private var output: DataOutputStream? = null
+    private var pairingContext: PairingContext? = null
     private var peerInfo: ByteArray = buildPeerInfo(key.adbPublicKey)
 
     fun start(): Boolean {
@@ -62,20 +66,26 @@ class AdbPairingClient(
     // ── TLS setup ──────────────────────────────────────────────────────────
 
     private fun setupTls() {
-        socket = Socket(host, port)
-        socket.tcpNoDelay = true
+        val raw = Socket().apply {
+            tcpNoDelay = true
+            connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
+            soTimeout = SO_TIMEOUT_MS
+        }
+        socket = raw
 
-        val sslSocket = key.sslContext
+        val tls = key.sslContext
             .socketFactory
-            .createSocket(socket, host, port, true) as SSLSocket
-        sslSocket.startHandshake()
+            .createSocket(raw, host, port, true) as SSLSocket
+        tls.soTimeout = SO_TIMEOUT_MS
+        sslSocket = tls
+        tls.startHandshake()
         Log.d(TAG, "TLS handshake OK")
 
-        input  = DataInputStream(sslSocket.inputStream)
-        output = DataOutputStream(sslSocket.outputStream)
+        input = DataInputStream(tls.inputStream)
+        output = DataOutputStream(tls.outputStream)
 
         // Export keying material — dùng Conscrypt reflection (hoạt động Android 11+)
-        val keyingMaterial: ByteArray = exportKeyingMaterial(sslSocket)
+        val keyingMaterial: ByteArray = exportKeyingMaterial(tls)
 
         // password = code_bytes ++ keyingMaterial  (Shizuku order)
         val codeBytes = pairCode.toByteArray(Charsets.UTF_8)
@@ -98,19 +108,21 @@ class AdbPairingClient(
     // ── Packet I/O ─────────────────────────────────────────────────────────
 
     private fun writePacket(type: Byte, payload: ByteArray) {
+        val out = output ?: error("Pairing output stream closed")
         val header = ByteBuffer.allocate(HEADER_SIZE).order(ByteOrder.BIG_ENDIAN)
         header.put(KEY_HEADER_VERSION)
         header.put(type)
         header.putInt(payload.size)
-        output.write(header.array())
-        output.write(payload)
-        output.flush()
+        out.write(header.array())
+        out.write(payload)
+        out.flush()
         Log.d(TAG, "wrote type=${type} payload_size=${payload.size}")
     }
 
     private fun readPacketHeader(): Triple<Byte, Byte, Int>? {
+        val stream = input ?: return null
         val buf = ByteArray(HEADER_SIZE)
-        try { input.readFully(buf) } catch (e: Exception) {
+        try { stream.readFully(buf) } catch (e: Exception) {
             Log.e(TAG, "readPacketHeader: ${e.message}")
             return null
         }
@@ -136,7 +148,9 @@ class AdbPairingClient(
     // ── SPAKE2 exchange ────────────────────────────────────────────────────
 
     private fun exchangeSpake2Msgs(): Boolean {
-        writePacket(TYPE_SPAKE2_MSG, pairingContext.msg)
+        val ctx = pairingContext ?: return false
+        val stream = input ?: return false
+        writePacket(TYPE_SPAKE2_MSG, ctx.msg)
 
         val header = readPacketHeader() ?: return false
         if (header.second != TYPE_SPAKE2_MSG) {
@@ -144,18 +158,20 @@ class AdbPairingClient(
             return false
         }
         val theirMsg = ByteArray(header.third)
-        input.readFully(theirMsg)
+        stream.readFully(theirMsg)
         Log.d(TAG, "received SPAKE2 msg size=${theirMsg.size}")
 
-        val ok = pairingContext.initCipher(theirMsg)
-        Log.d(TAG, "spake2 ours=${hex(pairingContext.msg)} peer=${hex(theirMsg)} initCipher=$ok")
+        val ok = ctx.initCipher(theirMsg)
+        Log.d(TAG, "spake2 ours=${hex(ctx.msg)} peer=${hex(theirMsg)} initCipher=$ok")
         return ok
     }
 
     // ── PeerInfo exchange ──────────────────────────────────────────────────
 
     private fun exchangePeerInfo(): Boolean {
-        val encrypted = pairingContext.encrypt(peerInfo) ?: run {
+        val ctx = pairingContext ?: return false
+        val stream = input ?: return false
+        val encrypted = ctx.encrypt(peerInfo) ?: run {
             Log.e(TAG, "encrypt PeerInfo failed")
             return false
         }
@@ -167,9 +183,9 @@ class AdbPairingClient(
             return false
         }
         val theirEncrypted = ByteArray(header.third)
-        input.readFully(theirEncrypted)
+        stream.readFully(theirEncrypted)
 
-        val decrypted = pairingContext.decrypt(theirEncrypted)
+        val decrypted = ctx.decrypt(theirEncrypted)
             ?: throw AdbInvalidPairingCodeException()
 
         Log.d(TAG, "decrypted PeerInfo size=${decrypted.size} ✓ PAIRED")
@@ -177,10 +193,12 @@ class AdbPairingClient(
     }
 
     override fun close() {
-        try { input.close() } catch (_: Exception) {}
-        try { output.close() } catch (_: Exception) {}
-        try { socket.close() } catch (_: Exception) {}
-        if (::pairingContext.isInitialized) pairingContext.destroy()
+        try { input?.close() } catch (_: Exception) {}
+        try { output?.close() } catch (_: Exception) {}
+        try { sslSocket?.close() } catch (_: Exception) {}
+        try { socket?.close() } catch (_: Exception) {}
+        pairingContext?.destroy()
+        pairingContext = null
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────

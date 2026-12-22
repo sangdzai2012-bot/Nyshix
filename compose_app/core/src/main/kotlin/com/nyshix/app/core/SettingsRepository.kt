@@ -57,8 +57,12 @@ class SettingsRepository(context: Context) {
      * came straight from the Flutter build instead of resetting the user's choices.
      */
     private fun migrateLegacyPrefs() {
-        if (prefs.getBoolean(KEY_MIGRATED, false)) return
-        val editor = prefs.edit()
+        if (migrationChecked) return
+        synchronized(SettingsRepository::class.java) {
+            if (migrationChecked) return
+            migrationChecked = true
+            if (prefs.getBoolean(KEY_MIGRATED, false)) return
+            val editor = prefs.edit()
 
         // Reading legacy preference files is only useful when they exist. Touching
         // them through getSharedPreferences() would create empty XML files and, for
@@ -101,14 +105,16 @@ class SettingsRepository(context: Context) {
         }
 
         // Set even when nothing was copied: the legacy check is a one-time migration.
-        editor.putBoolean(KEY_MIGRATED, true)
-        editor.apply()
+            editor.putBoolean(KEY_MIGRATED, true)
+            editor.apply()
+        }
     }
 
     private fun prefsFile(name: String): File =
         File(File(appContext.applicationInfo.dataDir, "shared_prefs"), "$name.xml")
 
     private companion object {
+        @Volatile private var migrationChecked = false
         const val PREFS_NAME = "nyshix_settings"
         const val LEGACY_PREFS_NAME = "aether_settings"
         const val FLUTTER_PREFS_NAME = "FlutterSharedPreferences"

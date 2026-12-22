@@ -7,13 +7,16 @@
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <!-- Transparent window: the Material 3 dialog is the only visible surface. -->
+    <!-- Transparent window: the Material 3 Expressive prompt card is rendered directly inside this activity. -->
     <style name="Theme.Nyshix.PermissionPrompt" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

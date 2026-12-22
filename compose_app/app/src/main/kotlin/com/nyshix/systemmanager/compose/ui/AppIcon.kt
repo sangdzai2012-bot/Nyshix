@@ -4,6 +4,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.Base64
 import android.util.LruCache
@@ -17,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,18 +33,35 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Decoded launcher icons, shared by every list. Decoding or rasterising an icon
- * costs a few milliseconds, which is too slow for the main thread, so each icon
- * is loaded once off the main thread and kept here.
+ * Byte-bounded cache of decoded launcher icons shared across lists (max 4 MB).
+ * Avoids storing duplicate Base64 PNG strings and lets Android reclaim bitmaps under pressure.
  */
-private val decodedIcons = object : LruCache<String, ImageBitmap>(96) {}
+private const val ICON_CACHE_MAX_BYTES = 4 * 1024 * 1024
+private const val ICON_RASTER_PX = 96
 
-private fun drawableBitmap(drawable: Drawable, size: Int = 128): Bitmap =
-    Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
+private val decodedIcons = object : LruCache<String, ImageBitmap>(ICON_CACHE_MAX_BYTES) {
+    override fun sizeOf(key: String, value: ImageBitmap): Int =
+        value.width * value.height * 4
+}
+
+/** Evict cached icons when Android signals memory pressure. */
+fun trimIconCache() {
+    decodedIcons.evictAll()
+}
+
+private fun drawableBitmap(drawable: Drawable, size: Int = ICON_RASTER_PX): Bitmap {
+    if (drawable is BitmapDrawable) {
+        val raw = drawable.bitmap
+        if (raw != null && raw.width <= size && raw.height <= size) {
+            return raw
+        }
+    }
+    return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
         val canvas = Canvas(bitmap)
         drawable.setBounds(0, 0, canvas.width, canvas.height)
         drawable.draw(canvas)
     }
+}
 
 private suspend fun loadIcon(
     key: String,
@@ -67,9 +86,8 @@ private suspend fun loadIcon(
 }
 
 /**
- * Launcher icon of an app, with a letter fallback. Pass [base64Icon] when the
- * platform already sent the picture, or [packageName] to load it from the
- * package manager in the background.
+ * Launcher icon of an app, with a letter fallback. Pass [packageName] to load it from the
+ * package manager in the background, or [base64Icon] if already encoded.
  */
 @Composable
 fun AppIcon(
@@ -79,10 +97,13 @@ fun AppIcon(
     packageName: String? = null,
 ) {
     val packageManager = LocalContext.current.packageManager
-    val cacheKey = base64Icon
-        ?.takeIf { it.isNotEmpty() }
-        ?.let { "base64:$it" }
-        ?: packageName?.takeIf { it.isNotEmpty() }?.let { "package:$it" }
+    val cacheKey = remember(packageName, base64Icon) {
+        when {
+            !packageName.isNullOrEmpty() -> "package:$packageName"
+            !base64Icon.isNullOrEmpty() -> "base64:${base64Icon.hashCode()}:${base64Icon.length}"
+            else -> null
+        }
+    }
 
     val image by produceState(
         initialValue = cacheKey?.let { decodedIcons.get(it) },

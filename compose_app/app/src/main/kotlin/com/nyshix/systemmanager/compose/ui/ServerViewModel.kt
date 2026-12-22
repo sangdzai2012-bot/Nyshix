@@ -58,13 +58,14 @@ class ServerViewModel(application: Application) : AndroidViewModel(application) 
             refreshNow()
         }
         viewModelScope.launch {
-            // Only poll while a screen collects the status: the platform calls behind
-            // it (binder, package scan, file read) cost CPU and battery when hidden.
+            // Adaptive polling: 5s while running (for uptime/health), 10s while idle.
+            // Stops completely while no visible screen collects the status.
             while (isActive) {
+                val intervalMs = if (_status.value.isRunning) 5_000L else 10_000L
+                delay(intervalMs)
                 if (pollingEnabled && _status.subscriptionCount.value > 0) {
                     refreshNow()
                 }
-                delay(3_000)
             }
         }
     }

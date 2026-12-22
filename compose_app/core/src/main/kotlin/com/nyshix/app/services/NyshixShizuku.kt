@@ -45,22 +45,28 @@ object NyshixShizuku {
         val version: String,
         val isSystem: Boolean,
         val granted: Boolean,
+        val denied: Boolean = false,
     )
 
     @Volatile private var initialized = false
     @Volatile private var requested = false
+    @Volatile var lastError: String? = null
+        private set
 
     fun init(context: Context) {
         if (initialized) return
-        initialized = true
-        try {
-            Shizuku.addBinderReceivedListenerSticky { onBinderReceived() }
-            Shizuku.addBinderDeadListener { requested = false }
-            Shizuku.addRequestPermissionResultListener { requestCode, grantResult ->
-                Log.i(TAG, "permission result code=$requestCode result=$grantResult")
+        synchronized(this) {
+            if (initialized) return
+            initialized = true
+            try {
+                Shizuku.addBinderReceivedListenerSticky { onBinderReceived() }
+                Shizuku.addBinderDeadListener { requested = false }
+                Shizuku.addRequestPermissionResultListener { requestCode, grantResult ->
+                    Log.i(TAG, "permission result code=$requestCode result=$grantResult")
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "Shizuku API unavailable: ${t.message}")
             }
-        } catch (t: Throwable) {
-            Log.w(TAG, "Shizuku API unavailable: ${t.message}")
         }
     }
 
@@ -110,23 +116,28 @@ object NyshixShizuku {
     // ── server process ──────────────────────────────────────────────────────
 
     /** Start the embedded Shizuku server as the shell user, once. */
-    fun startServer(context: Context): Boolean {
-        if (isAvailable) return true
+    fun startServer(context: Context): Boolean = synchronized(this) {
+        if (isAvailable) {
+            lastError = null
+            return true
+        }
         val apk = try {
             context.applicationInfo.sourceDir
         } catch (t: Throwable) {
+            lastError = "Không lấy được đường dẫn APK: ${t.message}"
             Log.w(TAG, "no APK path: ${t.message}")
             return false
         }
-        var running = try {
-            NyshixStarter.exec("pidof $SERVER_NAME")?.stdout?.trim().orEmpty()
-        } catch (_: Throwable) {
-            ""
+        if (!NyshixStarter.isReady) {
+            lastError = "Starter chưa sẵn sàng để khởi động server Shizuku."
+            Log.w(TAG, lastError!!)
+            return false
         }
+        var running = readServerPids()
         if (running.isNotEmpty() && !isAvailable) {
             // Give a fresh server a moment to deliver its binder, then replace a stale
             // one left from a previous app version.
-            val waitUntil = System.currentTimeMillis() + 1500
+            val waitUntil = System.currentTimeMillis() + 1_500
             while (System.currentTimeMillis() < waitUntil && !isAvailable) {
                 try {
                     Thread.sleep(150)
@@ -135,27 +146,42 @@ object NyshixShizuku {
                 }
             }
             if (!isAvailable) {
-                Log.w(TAG, "Replacing stale $SERVER_NAME pid=$running")
-                NyshixStarter.exec("kill $running 2>/dev/null; true")
-                running = ""
+                Log.w(TAG, "Replacing stale $SERVER_NAME pids=$running")
+                NyshixStarter.exec("kill -9 ${running.joinToString(" ")} 2>/dev/null; true")
+                running = emptyList()
             }
         }
         if (running.isEmpty()) {
-            // CLASSPATH must be this APK: ShizukuService reads the manager package out of it.
-            val command = "CLASSPATH='$apk' app_process /system/bin --nice-name=$SERVER_NAME " +
-                "$SERVER_CLASS >>$SERVER_LOG 2>&1 &"
+            // Clear the previous log so diagnostics reflect this launch attempt, and fully
+            // detach stdin/stdout/stderr with nohup so exiting the subshell never sends SIGHUP.
+            val command = "rm -f $SERVER_LOG 2>/dev/null; " +
+                "nohup env CLASSPATH='$apk' app_process /system/bin --nice-name=$SERVER_NAME " +
+                "$SERVER_CLASS </dev/null >>$SERVER_LOG 2>&1 &"
             val result = NyshixStarter.exec(command)
             Log.i(
                 TAG,
                 "server launch exit=${result?.exitCode} stdout=${result?.stdout?.take(120)} " +
                     "stderr=${result?.stderr?.take(200)}",
             )
+            if (result == null) {
+                lastError = "Không thể gửi lệnh khởi động shizuku_server."
+                return false
+            }
         }
-        val deadline = System.currentTimeMillis() + 12_000
+        val startedAt = System.currentTimeMillis()
+        val deadline = startedAt + 12_000
         while (System.currentTimeMillis() < deadline) {
             if (isAvailable) {
-                Log.i(TAG, "server binder received")
+                lastError = null
+                Log.i(TAG, "server binder received in ${System.currentTimeMillis() - startedAt}ms")
                 return true
+            }
+            // Fail fast if the launched process already exited instead of waiting 12 seconds.
+            if (System.currentTimeMillis() - startedAt > 2_000 && readServerPids().isEmpty()) {
+                val tail = readServerLogTail()
+                lastError = if (tail.isNotBlank()) tail else "shizuku_server đã thoát ngay sau khi chạy."
+                Log.w(TAG, "server exited early: $lastError")
+                return false
             }
             try {
                 Thread.sleep(200)
@@ -163,15 +189,40 @@ object NyshixShizuku {
                 return false
             }
         }
-        Log.w(TAG, "server did not publish a binder")
+        val tail = readServerLogTail()
+        lastError = if (tail.isNotBlank()) tail else "shizuku_server không gửi Binder về ứng dụng."
+        Log.w(TAG, "server did not publish a binder: $lastError")
         return false
     }
 
-    fun serverPid(): Int = try {
-        NyshixStarter.exec("pidof $SERVER_NAME")?.stdout?.trim()?.toIntOrNull() ?: -1
-    } catch (_: Throwable) {
-        -1
+    /** Safely ensure the embedded Shizuku server is running when the shell starter is attached. */
+    fun ensureServer(context: Context): Boolean {
+        if (isAvailable) return true
+        if (!NyshixStarter.isReady) return false
+        return startServer(context.applicationContext)
     }
+
+    private fun readServerPids(): List<Int> = try {
+        NyshixStarter.exec("pidof $SERVER_NAME")
+            ?.stdout
+            ?.trim()
+            ?.split(Regex("\\s+"))
+            ?.mapNotNull { it.toIntOrNull() }
+            .orEmpty()
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
+    private fun readServerLogTail(): String = try {
+        NyshixStarter.exec("tail -n 8 $SERVER_LOG 2>/dev/null")
+            ?.stdout
+            ?.trim()
+            .orEmpty()
+    } catch (_: Throwable) {
+        ""
+    }
+
+    fun serverPid(): Int = readServerPids().firstOrNull() ?: -1
 
     // ── manager side ────────────────────────────────────────────────────────
 
@@ -242,7 +293,11 @@ object NyshixShizuku {
         val sorted = clients.sortedBy { it.appName.lowercase() }
         if (isAvailable) {
             return sorted.map {
-                it.copy(granted = (flagsFor(it.uid) and ConfigManager.FLAG_ALLOWED) != 0)
+                val flags = flagsFor(it.uid)
+                it.copy(
+                    granted = (flags and ConfigManager.FLAG_ALLOWED) != 0,
+                    denied = (flags and ConfigManager.FLAG_DENIED) != 0,
+                )
             }
         }
         return applyGrantState(context, sorted)
@@ -251,8 +306,9 @@ object NyshixShizuku {
     /** Binder-less fallback: read the mirrored runtime permission through the shell. */
     private fun applyGrantState(context: Context, apps: List<ClientApp>): List<ClientApp> {
         if (apps.isEmpty()) return apps
+        if (!NyshixStarter.isReady && !isGranted()) return apps
         val command = apps.joinToString("; ") {
-            "echo @@${it.packageName}; dumpsys package ${it.packageName} | grep -F '$CLIENT_PERMISSION'"
+            "echo @@${it.packageName}; dumpsys package '${it.packageName}' | grep -F '$CLIENT_PERMISSION'"
         }
         val output = shell(context, command) ?: return apps
 

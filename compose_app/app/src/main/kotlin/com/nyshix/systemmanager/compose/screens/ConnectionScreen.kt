@@ -53,7 +53,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,14 +105,18 @@ fun ConnectionScreen(
         ActivityResultContracts.RequestPermission(),
     ) { }
 
-    // mDNS is only needed for wireless setup. The screen is composed ahead of time
-    // behind the startup surface, so wait until this tab is actually visible before
-    // starting network discovery.
-    LaunchedEffect(startDiscovery) {
+    // Start mDNS discovery only while the Connection tab is visible and stop it on leave
+    // so multicast listening does not keep the Wi-Fi radio awake in the background.
+    DisposableEffect(startDiscovery, context) {
         if (startDiscovery) {
-            withContext(Dispatchers.IO) {
+            scope.launch(Dispatchers.IO) {
                 NyshixPairingManager.startConnectDiscovery(context)
             }
+        } else {
+            NyshixPairingManager.stopConnectDiscovery(context)
+        }
+        onDispose {
+            NyshixPairingManager.stopConnectDiscovery(context)
         }
     }
 

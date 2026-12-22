@@ -2,22 +2,14 @@ package com.nyshix.app.core
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.drawable.BitmapDrawable
-import android.util.Base64
 import com.nyshix.app.native_bridge.NyshixNative
 import com.nyshix.app.services.NyshixShizuku
+import com.nyshix.app.services.NyshixStarter
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
-import java.util.concurrent.ConcurrentHashMap
 
-/** Package scan, launcher icons and the Shizuku client/grant view. */
+/** Package scan and the Shizuku client/grant view. */
 object AppRepository {
-    /** Launcher icons are expensive to rasterise; render each package once. */
-    private val iconCache = ConcurrentHashMap<String, String>()
 
     fun permissionRecords(): JSONArray = try {
         JSONArray(NyshixNative.permissionsJson())
@@ -82,27 +74,36 @@ object AppRepository {
     /** Only apps that use the Shizuku API, synced with Shizuku + Rust permission store. Blocking. */
     fun permissionApps(context: Context): List<AppEntry> {
         val app = context.applicationContext
-        val pm = app.packageManager
         val records = permissionRecords()
         val byUid = HashMap<Int, JSONObject>()
         for (i in 0 until records.length()) {
             val record = records.optJSONObject(i) ?: continue
             byUid[record.optInt("uid")] = record
         }
+        val shizukuUp = NyshixShizuku.isAvailable
 
         return NyshixShizuku.clientApps(app).map { client ->
-            val info = runCatching {
-                pm.getApplicationInfo(client.packageName, 0)
-            }.getOrNull()
             val record = byUid[client.uid]
             val rustStatus = record?.optString("status")
-            val status = if (client.granted) {
-                if (rustStatus != "Granted") {
-                    NyshixNative.grantPermission(client.uid, client.packageName, client.appName, false)
+            val status = when {
+                client.granted -> {
+                    if (rustStatus != "Granted") {
+                        NyshixNative.grantPermission(client.uid, client.packageName, client.appName, false)
+                    }
+                    "authorized"
                 }
-                "authorized"
-            } else {
-                when (rustStatus) {
+                client.denied -> {
+                    if (rustStatus != "Denied") {
+                        NyshixNative.denyPermission(client.uid, client.packageName, client.appName)
+                    }
+                    "denied"
+                }
+                shizukuUp && rustStatus == "Granted" -> {
+                    // Server revoked this UID (e.g. from another surface); keep Rust counts in sync.
+                    NyshixNative.revokePermission(client.uid)
+                    "revoked"
+                }
+                else -> when (rustStatus) {
                     "Denied" -> "denied"
                     "Pending" -> "pending"
                     "Revoked" -> "revoked"
@@ -117,12 +118,16 @@ object AppRepository {
                 isSystem = client.isSystem,
                 status = status,
                 isOnetime = record?.optBoolean("is_onetime") ?: false,
-                icon = info?.let { iconFor(pm, client.packageName, it) },
+                // Icons are loaded lazily by AppIcon directly from PackageManager into one bounded LRU cache.
+                icon = null,
             )
         }
     }
 
     fun grant(context: Context, uid: Int, packageName: String, appName: String, onetime: Boolean = false): Boolean {
+        if (!NyshixShizuku.isAvailable && NyshixStarter.isReady) {
+            NyshixShizuku.ensureServer(context)
+        }
         val shizukuOk = NyshixShizuku.setAllowed(uid, true)
         val nativeOk = NyshixNative.grantPermission(uid, packageName, appName, onetime)
         return shizukuOk || nativeOk
@@ -135,35 +140,5 @@ object AppRepository {
             NyshixNative.denyPermission(uid, packageName, appName.ifBlank { packageName })
         }
         return shizukuOk || nativeOk
-    }
-
-    // ── icons ───────────────────────────────────────────────────────────────
-
-    private fun appIconBase64(pm: PackageManager, info: ApplicationInfo): String? = try {
-        val drawable = pm.getApplicationIcon(info)
-        val raw = (drawable as? BitmapDrawable)?.bitmap
-        val bitmap = when {
-            raw == null -> Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).also { bmp ->
-                val canvas = Canvas(bmp)
-                drawable.setBounds(0, 0, canvas.width, canvas.height)
-                drawable.draw(canvas)
-            }
-            raw.width > 64 || raw.height > 64 ->
-                Bitmap.createScaledBitmap(raw, 64, 64, true)
-            else -> raw
-        }
-        val out = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 90, out)
-        Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-    } catch (_: Throwable) {
-        null
-    }
-
-    private fun iconFor(pm: PackageManager, packageName: String, info: ApplicationInfo): String? {
-        val cached = iconCache[packageName]
-        if (cached != null) return cached.ifEmpty { null }
-        val encoded = appIconBase64(pm, info) ?: ""
-        iconCache[packageName] = encoded
-        return encoded.ifEmpty { null }
     }
 }

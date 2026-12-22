@@ -57,14 +57,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 private enum class PreloadTask(val label: String, val bit: Int) {
     CORE("Khởi tạo lõi hệ thống", 1),
     PERMISSIONS("Đọc danh sách quyền Shizuku", 2),
-    APPS("Lập chỉ mục ứng dụng đã cài", 4),
 }
 
 // The server status is the only preload the shell waits for. The cap keeps a slow
 // binder call from holding the loading screen.
 private val CORE_TIMEOUT_MS = 1_500L
 // Short floor so a warm start does not flash the loading screen for one frame.
-private val MIN_LOADING_MS = 350L
+private val MIN_LOADING_MS = 180L
 
 /**
  * Shows a Material 3 loading screen while the app data and the first composition of
@@ -90,16 +89,11 @@ fun NyshixStartup(settingsViewModel: SettingsViewModel) {
     LaunchedEffect(Unit) {
         val startedAt = SystemClock.elapsedRealtime()
 
-        // The permission list and the installed-app index are the slow part: the app
-        // index walks every installed package. Both screens show their own progress,
-        // so fill them behind the shell instead of holding this screen for them.
+        // The full installed-app index is loaded lazily when the Apps tab is opened,
+        // avoiding a heavy PackageManager scan on every cold start.
         preloadScope.launch {
             permissionsViewModel.loadRequestedNow()
             completedMask = completedMask or PreloadTask.PERMISSIONS.bit
-        }
-        preloadScope.launch {
-            permissionsViewModel.loadInstalledNow()
-            completedMask = completedMask or PreloadTask.APPS.bit
         }
 
         // Home only needs the server status, so the shell waits for that alone.

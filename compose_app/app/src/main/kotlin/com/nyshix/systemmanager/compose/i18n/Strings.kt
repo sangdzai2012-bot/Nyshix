@@ -405,5 +405,23 @@ private val ENGLISH: Map<String, String> = mapOf(
     "Ứng dụng" to "Apps",
     "Ứng dụng hệ thống" to "System apps",
     "Ứng dụng người dùng" to "User apps",
+    "Bảng màu Material 3 Expressive đang hoạt động" to
+        "Material 3 Expressive palette active",
+    "Cài lại" to "Reinstall",
+    "Chưa bật" to "Off",
+    "Chưa kết nối được tới server Shizuku. Hãy mở Nyshix và kiểm tra Server." to
+        "Not connected to the Shizuku server yet. Open Nyshix and check the Server.",
+    "Giữ dịch vụ nền hoạt động ổn định" to "Keep background services running reliably",
+    "Hiện tiến trình ghép nối và trạng thái server" to "Show pairing progress and server status",
+    "Không gửi được phản hồi quyền tới server. Vui lòng thử lại." to
+        "Could not send the permission decision to the server. Please try again.",
+    "Không hạn chế" to "Unrestricted",
+    "Miễn tối ưu hoá để hệ thống không dừng Nyshix" to
+        "Exempt Nyshix so Android does not kill it in the background",
+    "Mới" to "New",
+    "Tùy biến ngôn ngữ, màu sắc và chế độ sáng tối" to
+        "Customize language, colors and theme mode",
+    "Đang chờ kết nối với server Shizuku…" to "Waiting for connection to the Shizuku server…",
+    "Đang tối ưu" to "Optimized",
     "Đọc danh sách quyền Shizuku" to "Reading the Shizuku permission list",
 )

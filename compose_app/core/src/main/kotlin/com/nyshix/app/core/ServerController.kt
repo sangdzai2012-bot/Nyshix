@@ -26,6 +26,7 @@ object ServerController {
     const val APP_VERSION = "3.0.0"
 
     @Volatile private var initialized = false
+    private val lifecycleLock = Any()
 
     @Volatile var isServerRunning = false
         private set
@@ -64,6 +65,7 @@ object ServerController {
             if (initialized) return
             val app = context.applicationContext
             NyshixNative.init(app.filesDir.absolutePath)
+            NyshixPairingManager.restoreState(app)
             NyshixShizuku.init(app)
             initialized = true
         }
@@ -96,16 +98,18 @@ object ServerController {
     }
 
     /** Blocking start. Call from a background dispatcher. */
-    fun start(context: Context, method: String): Boolean = try {
-        init(context)
-        performStartServer(context.applicationContext, method)
-    } catch (t: Throwable) {
-        Log.e(TAG, "start failed", t)
-        errorMessage = t.message ?: "Không thể khởi động Server."
-        false
+    fun start(context: Context, method: String): Boolean = synchronized(lifecycleLock) {
+        try {
+            init(context)
+            performStartServer(context.applicationContext, method)
+        } catch (t: Throwable) {
+            Log.e(TAG, "start failed", t)
+            errorMessage = t.message ?: "Không thể khởi động Server."
+            false
+        }
     }
 
-    fun stop(context: Context): Boolean {
+    fun stop(context: Context): Boolean = synchronized(lifecycleLock) {
         NyshixNative.stopServer()
         NyshixBinderProvider.unregisterDaemon()
         NyshixStarter.stop()
@@ -116,13 +120,13 @@ object ServerController {
         serverUid = null
         serverPid = null
         coreUptimeSecs = 0L
-        return true
+        true
     }
 
-    fun restart(context: Context): Boolean {
+    fun restart(context: Context): Boolean = synchronized(lifecycleLock) {
         val method = startMethod
         stop(context)
-        return start(context, method)
+        start(context, method)
     }
 
     fun prepareUsbAdb(context: Context): NyshixStarter.UsbCommand? =
@@ -145,7 +149,7 @@ object ServerController {
             Log.e(TAG, "pair failed", t)
             false
         }
-        NyshixPairingManager.isPaired = paired
+        NyshixPairingManager.markPaired(context.applicationContext, paired)
         if (paired) {
             // The ADB connect port is published separately from the one-shot pairing
             // port; discover it now that the handshake has completed.
@@ -174,8 +178,8 @@ object ServerController {
                 it.probe(host, port)
             }
             if (reachable) {
-                NyshixPairingManager.discoveredHost = host
-                NyshixPairingManager.adbConnectPort = port
+                NyshixPairingManager.saveConnectEndpoint(context.applicationContext, host, port)
+                NyshixPairingManager.markPaired(context.applicationContext, true)
                 errorMessage = null
             } else {
                 errorMessage = "Không kết nối được tới $host:$port."
@@ -321,16 +325,16 @@ object ServerController {
             NyshixBinderProvider.unregisterDaemon()
             NyshixStarter.stop()
             NyshixPairingManager.invalidateConnectPort()
-            NyshixPairingManager.stopConnectDiscovery(context)
-            NyshixPairingManager.startConnectDiscovery(context)
+            NyshixPairingManager.restartConnectDiscovery(context)
             connectPort = NyshixPairingManager.awaitConnectPort(12_000)
             if (connectPort > 0 && NyshixNative.startServer(0, connectPort)) {
                 handle = NyshixStarter.ensureStarted(context, connectPort, APP_VERSION)
             }
         }
         if (handle == null) {
-            errorMessage = "Đã pairing nhưng chưa mở được kênh shell UID 2000. " +
-                "Kiểm tra Wireless Debugging còn bật rồi thử lại."
+            errorMessage = NyshixStarter.lastError?.takeIf { it.isNotBlank() }
+                ?: ("Đã pairing nhưng chưa mở được kênh shell UID 2000. " +
+                    "Kiểm tra Wireless Debugging còn bật rồi thử lại.")
             NyshixNative.stopServer()
             NyshixBinderProvider.unregisterDaemon()
             syncFromCore()
@@ -356,8 +360,11 @@ object ServerController {
 
         if (attached && isServerRunning) {
             NyshixForegroundService.start(context, handle.uid, method)
-            NyshixShizuku.startServer(context)
-            Log.i(TAG, "Server running as uid=${handle.uid} pid=${handle.pid} se=${handle.seContext}")
+            val shizukuOk = NyshixShizuku.startServer(context)
+            if (!shizukuOk) {
+                Log.w(TAG, "Embedded Shizuku server did not start: ${NyshixShizuku.lastError}")
+            }
+            Log.i(TAG, "Server running as uid=${handle.uid} pid=${handle.pid} se=${handle.seContext} shizuku=$shizukuOk")
             return true
         }
 

@@ -56,6 +56,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.nyshix.systemmanager.compose.i18n.tr
+import com.nyshix.systemmanager.compose.ui.ExpressiveIconBadge
+import com.nyshix.systemmanager.compose.ui.expressiveGroupShape
 
 private val VALID_PACKAGE_NAME = Regex("^[a-zA-Z0-9._]+$")
 
@@ -152,46 +154,57 @@ fun LabsScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
+        val cs = MaterialTheme.colorScheme
         ToolTile(
+            index = 0,
+            count = 5,
             title = "ADB Shell Terminal",
             description = tr("Chạy lệnh shell tương tác kèm lịch sử và kiểm tra an toàn"),
             icon = Icons.Outlined.Terminal,
-            iconBackground = MaterialTheme.colorScheme.primaryContainer,
-            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+            iconBackground = cs.primaryContainer,
+            iconTint = cs.onPrimaryContainer,
             onClick = onOpenShell,
         )
         ToolTile(
+            index = 1,
+            count = 5,
             title = tr("Thông tin & Chẩn đoán hệ thống"),
             description = tr("Xem CPU, RAM, pin, kernel, SELinux và xuất báo cáo"),
             icon = Icons.Outlined.MonitorHeart,
-            iconBackground = MaterialTheme.colorScheme.secondaryContainer,
-            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+            iconBackground = cs.secondaryContainer,
+            iconTint = cs.onSecondaryContainer,
             onClick = onOpenDiagnostics,
         )
         ToolTile(
+            index = 2,
+            count = 5,
             title = tr("Mật độ hiển thị (DPI)"),
             description = tr("Tùy chỉnh DPI màn hình hoặc khôi phục thông số gốc"),
             icon = Icons.Outlined.AspectRatio,
-            iconBackground = MaterialTheme.colorScheme.tertiaryContainer,
-            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+            iconBackground = cs.tertiaryContainer,
+            iconTint = cs.onTertiaryContainer,
             onClick = { showDpi = true },
         )
         ToolTile(
+            index = 3,
+            count = 5,
             title = tr("Điều khiển nguồn nâng cao"),
             description = tr("Khởi động lại máy, vào chế độ Recovery hoặc Bootloader"),
             icon = Icons.Outlined.PowerSettingsNew,
-            iconBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
-            iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+            iconBackground = cs.surfaceContainerHighest,
+            iconTint = cs.onSurfaceVariant,
             onClick = { showPower = true },
         )
         ToolTile(
+            index = 4,
+            count = 5,
             title = "App Operations (AppOps)",
             description = tr("Kiểm tra và đặt lại quyền vận hành chi tiết theo gói"),
             icon = Icons.Outlined.Security,
-            iconBackground = MaterialTheme.colorScheme.primaryContainer,
-            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+            iconBackground = cs.primaryContainer,
+            iconTint = cs.onPrimaryContainer,
             onClick = { showAppOps = true },
         )
     }
@@ -282,6 +295,8 @@ fun LabsScreen(
 
 @Composable
 private fun ToolTile(
+    index: Int,
+    count: Int,
     title: String,
     description: String,
     icon: ImageVector,
@@ -292,9 +307,9 @@ private fun ToolTile(
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
-        shape = MaterialTheme.shapes.large,
+        shape = expressiveGroupShape(index, count),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(
@@ -303,15 +318,13 @@ private fun ToolTile(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = iconBackground),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.size(48.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(24.dp))
-                }
-            }
+            ExpressiveIconBadge(
+                icon = icon,
+                container = iconBackground,
+                tint = iconTint,
+                size = 46.dp,
+                cornerRadius = 16.dp,
+            )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(

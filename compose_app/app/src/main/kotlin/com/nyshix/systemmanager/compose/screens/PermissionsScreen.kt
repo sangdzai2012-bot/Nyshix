@@ -75,11 +75,10 @@ fun PermissionsScreen(
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
-    // The startup preload already fills the list. Refresh it when the tab becomes
-    // visible, but keep showing the cached rows while the scan runs in the background
-    // so the screen never drops back to an empty state.
+    // The startup preload already fills the list. Only refresh when stale so rapid
+    // tab switches never trigger repeated PackageManager scans.
     LaunchedEffect(isVisible) {
-        if (isVisible) viewModel.loadRequested(force = true)
+        if (isVisible) viewModel.loadRequestedIfStale()
     }
 
     var selected by remember { mutableStateOf<AppEntry?>(null) }
@@ -238,7 +237,7 @@ private fun PermissionRow(app: AppEntry, onClick: () -> Unit) {
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppIcon(base64Icon = app.icon, name = app.appName, size = 40.dp)
+            AppIcon(name = app.appName, size = 40.dp, packageName = app.packageName)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -328,7 +327,7 @@ private fun PermissionSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIcon(base64Icon = app.icon, name = app.appName, size = 48.dp)
+                AppIcon(name = app.appName, size = 48.dp, packageName = app.packageName)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(

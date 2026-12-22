@@ -27,7 +27,11 @@
         <activity
             android:name=".permission.ShizukuPermissionActivity"
             android:exported="true"
+            android:taskAffinity=""
             android:excludeFromRecents="true"
+            android:autoRemoveFromRecents="true"
+            android:directBootAware="true"
+            android:finishOnCloseSystemDialogs="true"
             android:theme="@style/Theme.Nyshix.PermissionPrompt"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|density|uiMode|locale|layoutDirection|fontScale">
             <intent-filter>

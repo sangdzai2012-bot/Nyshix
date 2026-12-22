@@ -19,12 +19,13 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,7 +50,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.nyshix.systemmanager.compose.i18n.tr
+import com.nyshix.systemmanager.compose.ui.ExpressiveIconBadge
+import com.nyshix.systemmanager.compose.ui.expressiveGroupShape
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DiagnosticsScreen(snackbarHostState: SnackbarHostState) {
     val context = LocalContext.current
@@ -69,7 +73,7 @@ fun DiagnosticsScreen(snackbarHostState: SnackbarHostState) {
 
     if (loading && info == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+            LoadingIndicator(modifier = Modifier.size(44.dp))
         }
         return
     }
@@ -151,7 +155,7 @@ private fun InfoSection(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
         shape = MaterialTheme.shapes.large,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -160,34 +164,33 @@ private fun InfoSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    ),
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.size(36.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 8.dp),
+            ) {
+                ExpressiveIconBadge(
+                    icon = icon,
+                    container = MaterialTheme.colorScheme.primaryContainer,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    size = 40.dp,
+                )
                 Spacer(Modifier.width(12.dp))
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             }
-            HorizontalDivider(Modifier.padding(vertical = 10.dp))
-            rows.forEach { (label, value) ->
-                InfoRow(label, value)
+            rows.forEachIndexed { index, (label, value) ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = expressiveGroupShape(index, rows.size),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+                ) {
+                    InfoRow(label, value)
+                }
             }
         }
     }
@@ -198,7 +201,7 @@ private fun InfoRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 5.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Text(

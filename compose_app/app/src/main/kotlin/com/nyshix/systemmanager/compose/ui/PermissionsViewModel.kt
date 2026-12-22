@@ -14,6 +14,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** The package scan must not keep the list spinner running forever. */
 private const val SCAN_TIMEOUT_MS = 20_000L
+/** Avoid rescanning all packages on rapid tab switches. */
+private const val REQUESTED_CACHE_TTL_MS = 30_000L
 
 enum class PermissionFilter { AUTHORIZED, PENDING, DENIED }
 
@@ -34,6 +36,7 @@ class PermissionsViewModel(application: Application) : AndroidViewModel(applicat
     val loading = _loading.asStateFlow()
 
     private val _hasLoadedRequested = MutableStateFlow(false)
+    @Volatile private var lastRequestedLoadMs = 0L
 
     private val _loadingApps = MutableStateFlow(false)
     val loadingApps = _loadingApps.asStateFlow()
@@ -65,6 +68,14 @@ class PermissionsViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch { loadRequestedNow(force) }
     }
 
+    /** Refresh only when never loaded or older than [REQUESTED_CACHE_TTL_MS]. */
+    fun loadRequestedIfStale() {
+        val stale = android.os.SystemClock.elapsedRealtime() - lastRequestedLoadMs > REQUESTED_CACHE_TTL_MS
+        if (!_hasLoadedRequested.value || stale) {
+            loadRequested(force = true)
+        }
+    }
+
     /**
      * Blocking-friendly variant used by the startup preload; idempotent so composing
      * the Permissions tab afterwards does not repeat the package scan.
@@ -86,6 +97,7 @@ class PermissionsViewModel(application: Application) : AndroidViewModel(applicat
             runCatching { AppRepository.permissionApps(getApplication()) }
                 .getOrDefault(_requested.value)
         }
+        lastRequestedLoadMs = android.os.SystemClock.elapsedRealtime()
     }
 
     fun loadInstalled(force: Boolean = false) {

@@ -14,6 +14,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
@@ -89,10 +90,12 @@ object NyshixStarter {
         if (isReady) return handle
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            lastError = "Wireless ADB cần Android 11 (API 30) trở lên."
             Log.w(TAG, "Wireless ADB requires Android 11 (API 30) or newer")
             return null
         }
         if (connectPort <= 0) {
+            lastError = "Chưa tìm được cổng kết nối ADB."
             Log.w(TAG, "No ADB connect port discovered yet")
             return null
         }
@@ -104,8 +107,10 @@ object NyshixStarter {
         var lastConnectErr: Throwable? = null
         for (targetHost in hosts) {
             try {
-                adb.connect(targetHost, connectPort, 12_000)
+                adb.connect(targetHost, connectPort, 10_000)
                 connected = true
+                NyshixPairingManager.saveConnectEndpoint(context.applicationContext, targetHost, connectPort)
+                NyshixPairingManager.markPaired(context.applicationContext, true)
                 break
             } catch (t: Throwable) {
                 lastConnectErr = t
@@ -113,7 +118,9 @@ object NyshixStarter {
             }
         }
         if (!connected) {
-            Log.e(TAG, "ADB channel failed: ${lastConnectErr?.message}", lastConnectErr)
+            lastError = lastConnectErr?.message?.takeIf { it.isNotBlank() }
+                ?: "Không kết nối được tới cổng ADB $connectPort."
+            Log.e(TAG, "ADB channel failed: $lastError", lastConnectErr)
             adb.close()
             return null
         }
@@ -274,49 +281,58 @@ object NyshixStarter {
 
         try {
             // Drop any starter left over from a previous app process.
-            val probe = adb.exec("echo nyshix-probe")
+            val probe = adb.exec("echo nyshix-probe", timeoutMs = 15_000)
             Log.i(TAG, "probe exit=${probe.exitCode} out=${probe.stdout.trim().take(40)} err=${probe.stderr.take(80)}")
 
-            val kill = adb.exec("pkill -f $MAIN_CLASS 2>/dev/null; true")
+            val kill = adb.exec("pkill -f $MAIN_CLASS 2>/dev/null; true", timeoutMs = 15_000)
             Log.i(TAG, "cleanup exit=${kill.exitCode}")
 
-            // The dex goes inside the command instead of shell stdin: adbd does not
-            // deliver shell-v2 stdin frames reliably for a `cat > file` pipeline. The
-            // dex is now ~53 KB (base64 ~71 KB) and adbd rejects very long shell
-            // commands, so it is written in 4 KB base64 chunks (a multiple of 4 keeps
-            // every chunk independently decodable).
-            val encoded = Base64.encodeToString(dex, Base64.NO_WRAP)
-            var offset = 0
-            var chunks = 0
-            var pushExit = 0
-            var pushErr = ""
-            while (offset < encoded.length) {
-                val end = minOf(offset + 4096, encoded.length)
-                val redirect = if (offset == 0) ">" else ">>"
-                val chunk = encoded.substring(offset, end)
-                val res = adb.exec("echo '$chunk' | base64 -d $redirect $DEX_PATH")
-                if (res.exitCode != 0) {
-                    pushExit = res.exitCode
-                    pushErr = res.stderr.take(200)
-                    break
+            // Skip the 18-chunk base64 upload when the exact same starter dex is already staged.
+            val localSha = sha256Hex(dex)
+            val remoteSha = adb.exec("sha256sum $DEX_PATH 2>/dev/null | cut -d' ' -f1", timeoutMs = 15_000)
+                .stdout.trim().lowercase()
+            if (remoteSha == localSha) {
+                Log.i(TAG, "dex already up to date (sha256=${localSha.take(12)})")
+            } else {
+                // Stage into a temp file and atomically replace so an interrupted upload
+                // never leaves a corrupt dex behind.
+                val tmpPath = "$DEX_PATH.tmp"
+                val encoded = Base64.encodeToString(dex, Base64.NO_WRAP)
+                var offset = 0
+                var chunks = 0
+                var pushExit = 0
+                var pushErr = ""
+                while (offset < encoded.length) {
+                    val end = minOf(offset + 4096, encoded.length)
+                    val redirect = if (offset == 0) ">" else ">>"
+                    val chunk = encoded.substring(offset, end)
+                    val res = adb.exec("echo '$chunk' | base64 -d $redirect $tmpPath", timeoutMs = 15_000)
+                    if (res.exitCode != 0) {
+                        pushExit = res.exitCode
+                        pushErr = res.stderr.take(200)
+                        break
+                    }
+                    offset = end
+                    chunks++
                 }
-                offset = end
-                chunks++
-            }
-            val pushedSize = adb.exec("wc -c < $DEX_PATH").stdout.trim().toIntOrNull()
-            Log.i(
-                TAG,
-                "dex push exit=$pushExit chunks=$chunks size=$pushedSize/${dex.size} err=$pushErr",
-            )
-            if (pushExit != 0 || pushedSize != dex.size) {
-                return null
+                val pushedSize = adb.exec("wc -c < $tmpPath", timeoutMs = 15_000).stdout.trim().toIntOrNull()
+                Log.i(
+                    TAG,
+                    "dex push exit=$pushExit chunks=$chunks size=$pushedSize/${dex.size} err=$pushErr",
+                )
+                if (pushExit != 0 || pushedSize != dex.size) {
+                    lastError = "Không đẩy được starter dex ($pushedSize/${dex.size})."
+                    return null
+                }
+                adb.exec("chmod 644 $tmpPath && mv -f $tmpPath $DEX_PATH", timeoutMs = 15_000)
             }
 
             val launch = adb.exec(
-                "CLASSPATH=$DEX_PATH app_process /system/bin --nice-name=nyshix_server " +
-                    "$MAIN_CLASS $port $tokenHex $version $managerPackage >>$LOG_PATH 2>&1 &"
+                "nohup env CLASSPATH=$DEX_PATH app_process /system/bin --nice-name=nyshix_server " +
+                    "$MAIN_CLASS $port $tokenHex $version $managerPackage </dev/null >>$LOG_PATH 2>&1 &",
+                timeoutMs = 15_000,
             )
-            val starterPid = adb.exec("pidof nyshix_server").stdout.trim()
+            val starterPid = adb.exec("pidof nyshix_server", timeoutMs = 15_000).stdout.trim()
             Log.i(
                 TAG,
                 "starter launch exit=${launch.exitCode} pid=$starterPid " +
@@ -369,8 +385,8 @@ object NyshixStarter {
         }
 
         val launch = suShell(
-            "CLASSPATH=$DEX_PATH app_process /system/bin --nice-name=nyshix_server " +
-                "$MAIN_CLASS $port $tokenHex $version $managerPackage >>$LOG_PATH 2>&1 &"
+            "nohup env CLASSPATH=$DEX_PATH app_process /system/bin --nice-name=nyshix_server " +
+                "$MAIN_CLASS $port $tokenHex $version $managerPackage </dev/null >>$LOG_PATH 2>&1 &"
         )
         Log.i(TAG, "root starter launch ok=$launch")
 
@@ -396,9 +412,15 @@ object NyshixStarter {
             }
         }
 
+        lastError = "Starter không phản hồi trên cổng 127.0.0.1:$port."
         Log.e(TAG, "Starter did not answer on 127.0.0.1:$port")
         return null
     }
+
+    private fun sha256Hex(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest(bytes)
+            .joinToString("") { "%02x".format(it) }
 
     /** Run one shell command through `su`; [stdin] is piped into it. */
     private fun suShell(command: String, stdin: ByteArray? = null): Boolean = try {
@@ -470,7 +492,7 @@ object NyshixStarter {
 
         private val pending = ConcurrentHashMap<Int, CompletableFuture<String>>()
         private val nextId = AtomicInteger(1)
-        private val events = Executors.newCachedThreadPool { r -> Thread(r, "nyshix-starter-event").apply { isDaemon = true } }
+        private val events = Executors.newFixedThreadPool(2) { r -> Thread(r, "nyshix-starter-event").apply { isDaemon = true } }
 
         @Volatile private var closed = false
 

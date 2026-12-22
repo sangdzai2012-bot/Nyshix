@@ -12,7 +12,6 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.nyshix.app.core.ServerController
-import com.nyshix.app.core.SettingsRepository
 import com.nyshix.app.native_bridge.NyshixNative
 import com.nyshix.app.provider.NyshixBinderProvider
 import java.util.concurrent.atomic.AtomicBoolean
@@ -30,7 +29,7 @@ class NyshixForegroundService : Service() {
         const val EXTRA_METHOD = "extra_method"
 
         /** How often the watchdog looks at the daemon. */
-        private const val WATCHDOG_INTERVAL_MS = 15_000L
+        private const val WATCHDOG_INTERVAL_MS = 30_000L
         /** Restarts allowed before the watchdog gives up and stops. */
         private const val WATCHDOG_MAX_RESTARTS = 3
         private const val WATCHDOG_FIRST_BACKOFF_MS = 20_000L
@@ -155,6 +154,7 @@ class NyshixForegroundService : Service() {
     private fun ensureWatchdogLoop() {
         if (!watchdogRunning.compareAndSet(false, true)) return
         Thread({
+            val prefs = applicationContext.getSharedPreferences("nyshix_settings", Context.MODE_PRIVATE)
             var unhealthy = 0
             var restarts = 0
             var backoffMs = WATCHDOG_FIRST_BACKOFF_MS
@@ -165,8 +165,7 @@ class NyshixForegroundService : Service() {
                     break
                 }
                 if (!watchdogRunning.get() || userStopped) break
-                val enabled = runCatching { SettingsRepository(applicationContext).load().watchdogEnabled }
-                    .getOrDefault(true)
+                val enabled = prefs.getBoolean("watchdog_enabled", true)
                 if (!enabled) {
                     unhealthy = 0
                     continue

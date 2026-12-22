@@ -85,7 +85,8 @@ class AdbDeviceClient(private val key: AdbKey) : Closeable {
         send(A_CNXN, ADB_VERSION, MAX_DATA, "host::\u0000".toByteArray(Charsets.UTF_8))
 
         var tokenCount = 0
-        while (true) {
+        var handshakeSteps = 0
+        while (handshakeSteps++ < 20) {
             val message = readMessage()
             when (message.cmd) {
                 A_STLS -> {
@@ -118,6 +119,7 @@ class AdbDeviceClient(private val key: AdbKey) : Closeable {
                 else -> Log.d(TAG, "ignoring ${cmdName(message.cmd)} during handshake")
             }
         }
+        throw AdbDeviceException("ADB handshake timed out")
     }
 
     private fun upgradeToTls(host: String, port: Int, timeoutMs: Int) {

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,11 +42,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -133,20 +132,13 @@ fun NyshixApp(
 
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var overlay by rememberSaveable { mutableStateOf<String?>(null) }
-    // Compose the visible tab first. The other tabs are warmed one at a time after the
-    // first frame: composing all five before the shell showed made the app take
-    // longer to open, while a tab that is warmed before a tap costs nothing on the tap.
+    // Compose each tab lazily on its first visit instead of warming all five eagerly
+    // on startup. Visited tabs stay composed afterwards so switching back is instant.
     val visited = remember {
         mutableStateListOf<Int>().apply { add(tab) }
     }
-    LaunchedEffect(Unit) {
-        withFrameNanos { }
-        destinations.indices.forEach { index ->
-            if (index !in visited) {
-                delay(70)
-                visited.add(index)
-            }
-        }
+    LaunchedEffect(tab) {
+        if (tab !in visited) visited.add(tab)
     }
     val saveableState = rememberSaveableStateHolder()
 
@@ -327,7 +319,9 @@ private fun UpdateLine(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
             .clickable(enabled = !busy, onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
     ) {
         Column {
