@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="dark" data-seed="emerald">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="gnIRDAvwL9fPuZaavZeEgzBTV3n1TQDb6gdHayA99S8" />
 <title>Nyshix — Android System Manager</title>
 <meta name="description" content="Nyshix: lõi Rust, giao tiếp Binder tương thích Shizuku và bộ công cụ quản lý hệ thống Android 7–17 trong giao diện Material 3 Expressive.">
-<meta name="theme-color" content="#0D110E">
+<meta name="theme-color" content="#0A0E0C">
 <meta property="og:title" content="Nyshix — Android System Manager">
 <meta property="og:description" content="Rust core · Shizuku-compatible Binder · Material 3 Expressive · Android 7–17">
 <meta property="og:type" content="website">
@@ -18,8 +18,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Nyshix","operatingSystem":"Android 7.0 - 17","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0"},"author":{"@type":"Person","name":"sangdzai2012-bot","url":"https://github.com/sangdzai2012-bot"},"downloadUrl":"https://github.com/sangdzai2012-bot/Nyshix/releases/latest"}</script>
 <style>
 /* =====================================================================
-   NYSHIX v2 — GROUND-UP MATERIAL 3 EXPRESSIVE SHOWCASE
-   Flat high-chroma tonal system • Interactive device stage • Spring OS physics
+   NYSHIX v3 — MATERIAL 3 EXPRESSIVE × THREEUI × FRAGMAUI
+   Custom M3 Design Tokens • Interactive Shader-Style Canvas
+   Bento Micro-Demos • Live Studio Shell • Dynamic Seed Color Engine
    ===================================================================== */
 :root{
   color-scheme:light;
@@ -27,89 +28,144 @@
   --font-body:'Be Vietnam Pro',system-ui,sans-serif;
   --font-mono:'JetBrains Mono',ui-monospace,monospace;
 
-  --ease-std:cubic-bezier(.2,0,0,1);
-  --ease-spring:cubic-bezier(.34,1.56,.64,1);
-  --ease-soft:cubic-bezier(.22,1,.36,1);
-  --t-theme:.34s var(--ease-std);
+  /* M3 Motion Tokens */
+  --md-ease-std:cubic-bezier(.2,0,0,1);
+  --md-ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --md-ease-emph:cubic-bezier(.22,1,.36,1);
+  --t-theme:.32s var(--md-ease-std);
 
-  /* Light Palette — Clean Swiss-M3E Solid Steps */
-  --bg:#F5F7F4;
-  --bg-elev:#FFFFFF;
-  --bg-tonal:#E9EEE6;
-  --bg-tonal-2:#DCE5D8;
-  --ink:#111711;
-  --ink-2:#475447;
-  --ink-3:#6B796B;
-  --line:#CFD8CC;
-  --line-strong:#A7B5A3;
+  /* M3 Shape Tokens */
+  --r-xs:10px;--r-sm:14px;--r-md:20px;--r-lg:28px;--r-xl:36px;--r-pill:999px;
 
-  --brand:#007C3A;
-  --brand-ink:#FFFFFF;
-  --brand-soft:#C2F5D2;
-  --brand-soft-ink:#022E14;
+  /* Light Neutral Surfaces (M3 Surface Container Hierarchy) */
+  --md-surface:#F4F6F4;
+  --md-surface-dim:#E9EDE9;
+  --md-container-low:#FFFFFF;
+  --md-container:#EDF1ED;
+  --md-container-high:#E3E9E3;
+  --md-container-highest:#D6DFD6;
+  --md-on-surface:#0F1510;
+  --md-on-surface-var:#465348;
+  --md-on-surface-muted:#6C7A6E;
+  --md-outline:#B6C2B7;
+  --md-outline-var:#D5DDD6;
 
-  --c-mint:#B8F5CB;   --c-mint-ink:#032D14;
-  --c-iris:#E2D9FF;   --c-iris-ink:#221258;
-  --c-sun:#FDE3A7;    --c-sun-ink:#2F1B00;
-  --c-sky:#CFE2FF;    --c-sky-ink:#062350;
-  --c-rose:#FFD6E4;   --c-rose-ink:#420520;
-  --c-teal:#BCEFE6;   --c-teal-ink:#002620;
+  /* Seed Defaults (Emerald) */
+  --md-primary:#00753B;
+  --md-on-primary:#FFFFFF;
+  --md-primary-container:#B9F6CE;
+  --md-on-primary-container:#002A12;
+  --md-primary-rgb:0,117,59;
+  --md-accent-2:#6248B8;
+  --md-accent-2-rgb:98,72,184;
 
-  --term-bg:#111612;
-  --term-ink:#E3ECE4;
+  /* Glass & Terminal */
+  --glass-bg:rgba(255,255,255,.72);
+  --glass-bg-strong:rgba(255,255,255,.86);
+  --glass-border:rgba(15,21,16,.1);
+  --glass-hi:rgba(255,255,255,.85);
+
+  --term-bg:#0D120F;
+  --term-elev:#141C17;
+  --term-ink:#E3ECE5;
+  --term-muted:#7F9283;
   --term-accent:#63E690;
-  --term-muted:#8C9D8E;
+  --term-cyan:#7BDFF2;
+  --term-amber:#FFD166;
+  --term-rose:#FF8FA3;
 
-  --shadow-card:0 10px 30px rgba(17,23,17,.08);
-  --shadow-dock:0 18px 46px rgba(17,23,17,.14);
+  --c-ok-bg:#CCF7DA;--c-ok-ink:#023316;
+  --c-no-bg:#FFE0E8;--c-no-ink:#4F0A22;
+  --c-iris-bg:#E9E2FF;--c-iris-ink:#24115A;
+  --c-sky-bg:#D9EAFF;--c-sky-ink:#0A2857;
+  --c-sun-bg:#FFE8B8;--c-sun-ink:#3B2200;
+
+  --shadow-sm:0 2px 10px rgba(15,21,16,.05);
+  --shadow-md:0 12px 34px rgba(15,21,16,.08);
+  --shadow-lg:0 24px 60px rgba(15,21,16,.14);
 }
 
 [data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0D110E;
-  --bg-elev:#141A15;
-  --bg-tonal:#1B231D;
-  --bg-tonal-2:#253027;
-  --ink:#EAF2EB;
-  --ink-2:#AEBCAE;
-  --ink-3:#7E8E7F;
-  --line:#283329;
-  --line-strong:#3C4B3E;
+  --md-surface:#090D0B;
+  --md-surface-dim:#060907;
+  --md-container-low:#101613;
+  --md-container:#141C17;
+  --md-container-high:#1B251F;
+  --md-container-highest:#25322A;
+  --md-on-surface:#EDF4EE;
+  --md-on-surface-var:#A4B4A7;
+  --md-on-surface-muted:#6E7F72;
+  --md-outline:#364639;
+  --md-outline-var:#222E25;
 
-  --brand:#6CE894;
-  --brand-ink:#032F15;
-  --brand-soft:#104626;
-  --brand-soft-ink:#BDF7CD;
+  --md-primary:#65EA94;
+  --md-on-primary:#032D14;
+  --md-primary-container:#0F4526;
+  --md-on-primary-container:#BDF8CE;
+  --md-primary-rgb:101,234,148;
+  --md-accent-2:#B8A4FF;
+  --md-accent-2-rgb:184,164,255;
 
-  --c-mint:#114426;   --c-mint-ink:#C0F7CF;
-  --c-iris:#32265E;   --c-iris-ink:#E7E0FF;
-  --c-sun:#4A3408;    --c-sun-ink:#FFE4A8;
-  --c-sky:#163164;    --c-sky-ink:#D6E5FF;
-  --c-rose:#521D36;   --c-rose-ink:#FFDAE6;
-  --c-teal:#0D403B;   --c-teal-ink:#C0F4EA;
+  --glass-bg:rgba(16,22,19,.68);
+  --glass-bg-strong:rgba(16,22,19,.86);
+  --glass-border:rgba(237,244,238,.1);
+  --glass-hi:rgba(255,255,255,.07);
 
-  --term-bg:#0A0D0B;
-  --term-ink:#E6EFE7;
-  --term-accent:#6CE894;
-  --term-muted:#7F9281;
+  --term-bg:#070A08;
+  --term-elev:#0F1512;
+  --term-ink:#E8F1EA;
+  --term-muted:#738678;
+  --term-accent:#65EA94;
 
-  --shadow-card:0 14px 36px rgba(0,0,0,.38);
-  --shadow-dock:0 20px 54px rgba(0,0,0,.56);
+  --c-ok-bg:#104124;--c-ok-ink:#B8F7CC;
+  --c-no-bg:#4D182C;--c-no-ink:#FFD4E1;
+  --c-iris-bg:#291E52;--c-iris-ink:#E4DCFF;
+  --c-sky-bg:#11294E;--c-sky-ink:#CFE3FF;
+  --c-sun-bg:#463008;--c-sun-ink:#FFE2A3;
+
+  --shadow-sm:0 2px 10px rgba(0,0,0,.3);
+  --shadow-md:0 16px 40px rgba(0,0,0,.44);
+  --shadow-lg:0 28px 72px rgba(0,0,0,.62);
 }
 
-/* View Transition Wipe */
+/* M3 Dynamic Seed Color Presets */
+[data-seed="iris"]{
+  --md-primary:#5E42CC;--md-on-primary:#FFFFFF;--md-primary-container:#E6DFFF;--md-on-primary-container:#1E0D57;--md-primary-rgb:94,66,204;--md-accent-2:#0085A1;--md-accent-2-rgb:0,133,161;
+}
+[data-theme="dark"][data-seed="iris"]{
+  --md-primary:#B9A4FF;--md-on-primary:#200B61;--md-primary-container:#362473;--md-on-primary-container:#EAE3FF;--md-primary-rgb:185,164,255;--md-accent-2:#6CE0FA;--md-accent-2-rgb:108,224,250;
+  --term-accent:#B9A4FF;
+}
+[data-seed="cyan"]{
+  --md-primary:#006E82;--md-on-primary:#FFFFFF;--md-primary-container:#B8F0FC;--md-on-primary-container:#002630;--md-primary-rgb:0,110,130;--md-accent-2:#00753B;--md-accent-2-rgb:0,117,59;
+}
+[data-theme="dark"][data-seed="cyan"]{
+  --md-primary:#5CE1FA;--md-on-primary:#002A33;--md-primary-container:#0A4452;--md-on-primary-container:#C4F4FF;--md-primary-rgb:92,225,250;--md-accent-2:#65EA94;--md-accent-2-rgb:101,234,148;
+  --term-accent:#5CE1FA;
+}
+[data-seed="amber"]{
+  --md-primary:#9A5200;--md-on-primary:#FFFFFF;--md-primary-container:#FFE2B5;--md-on-primary-container:#361A00;--md-primary-rgb:154,82,0;--md-accent-2:#5E42CC;--md-accent-2-rgb:94,66,204;
+}
+[data-theme="dark"][data-seed="amber"]{
+  --md-primary:#FFBB5C;--md-on-primary:#381A00;--md-primary-container:#593108;--md-on-primary-container:#FFE4BC;--md-primary-rgb:255,187,92;--md-accent-2:#B9A4FF;--md-accent-2-rgb:185,164,255;
+  --term-accent:#FFBB5C;
+}
+
+/* View Transition Circular Wipe */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){z-index:1}
 ::view-transition-new(root){z-index:999}
 html.vt-lock,html.vt-lock *{transition:none!important}
 
+/* Base Reset */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:var(--bg);overflow-x:clip}
+html{scroll-behavior:smooth;background:var(--md-surface);overflow-x:clip}
 body{
-  background:var(--bg);
-  color:var(--ink);
+  background:var(--md-surface);
+  color:var(--md-on-surface);
   font-family:var(--font-body);
-  font-size:16px;
+  font-size:15.5px;
   line-height:1.6;
   overflow-x:clip;
   -webkit-font-smoothing:antialiased;
@@ -118,1056 +174,1283 @@ body{
 }
 body.no-scroll{overflow:hidden}
 a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
 img{display:block;max-width:100%}
-:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:10px}
-::selection{background:var(--brand-soft);color:var(--brand-soft-ink)}
+:focus-visible{outline:2.5px solid var(--md-primary);outline-offset:3px;border-radius:10px}
+::selection{background:rgba(var(--md-primary-rgb),.24);color:var(--md-on-surface)}
 
 ::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--md-outline);border-radius:99px}
 
-.svg-ic{width:1.2em;height:1.2em;display:block;flex:none}
-.shell{max-width:1240px;margin:0 auto;padding:0 clamp(18px,3.5vw,32px)}
+.svg-ic{width:1.18em;height:1.18em;display:block;flex:none}
+.shell{max-width:1260px;margin:0 auto;padding:0 clamp(18px,3.6vw,34px);position:relative;z-index:2}
 
 /* =====================================================================
-   MINIMAL TOP BAR
+   AMBIENT INTERACTIVE CANVAS & GRID (ThreeUI Constellation / Reed Glass)
+   ===================================================================== */
+.bg-stage{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+#ambientCanvas{width:100%;height:100%;display:block;opacity:.92}
+.bg-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(to right,rgba(var(--md-primary-rgb),.045) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(var(--md-primary-rgb),.045) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 62% at 50% 18%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 62% at 50% 18%,#000 0%,transparent 78%);
+}
+.bg-glow-a,.bg-glow-b{
+  position:absolute;border-radius:50%;filter:blur(90px);opacity:.26;
+  transition:background-color .5s var(--md-ease-std);
+}
+[data-theme="light"] .bg-glow-a,[data-theme="light"] .bg-glow-b{opacity:.18}
+.bg-glow-a{width:540px;height:540px;top:-160px;left:-80px;background:var(--md-primary)}
+.bg-glow-b{width:460px;height:460px;top:60px;right:-120px;background:var(--md-accent-2)}
+
+/* Scroll Progress Bar */
+.scroll-rail{
+  position:fixed;top:0;left:0;right:0;height:3px;z-index:110;pointer-events:none;
+}
+.scroll-fill{
+  height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--md-primary),var(--md-accent-2));
+}
+
+/* =====================================================================
+   RIPPLE / STATE LAYER (Material 3 Web Tactile Feedback)
+   ===================================================================== */
+.md-ripple{position:relative;overflow:hidden}
+.md-ripple .rip{
+  position:absolute;border-radius:50%;pointer-events:none;
+  background:currentColor;opacity:.16;
+  transform:scale(0);animation:ripAnim .58s var(--md-ease-emph) forwards;
+}
+@keyframes ripAnim{to{transform:scale(2.8);opacity:0}}
+
+/* =====================================================================
+   FLOATING GLASS TOPBAR (ThreeUI Animated Top Dock × Fragma Lucent)
    ===================================================================== */
 .topbar{
-  position:fixed;top:0;left:0;right:0;z-index:80;
-  height:68px;
-  display:flex;align-items:center;
-  background:var(--bg);
-  border-bottom:1px solid transparent;
-  transition:background-color var(--t-theme),border-color var(--t-theme),height .3s var(--ease-std);
+  position:fixed;top:14px;left:0;right:0;z-index:90;
+  display:flex;justify-content:center;padding:0 clamp(12px,3vw,24px);
+  pointer-events:none;
+  transition:top .3s var(--md-ease-emph);
 }
-.topbar.scrolled{
-  height:60px;
-  background:var(--bg-elev);
-  border-bottom-color:var(--line);
+.topbar.scrolled{top:10px}
+.topbar-capsule{
+  pointer-events:auto;
+  width:100%;max-width:1220px;height:58px;
+  padding:0 10px 0 12px;
+  border-radius:var(--r-pill);
+  display:flex;align-items:center;gap:10px;
+  background:var(--glass-bg);
+  backdrop-filter:blur(22px) saturate(1.4);
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);
+  border:1px solid var(--glass-border);
+  box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-sm);
+  transition:height .3s var(--md-ease-emph),background-color var(--t-theme),box-shadow .3s,border-color var(--t-theme);
 }
-.topbar-in{
-  width:100%;max-width:1240px;margin:0 auto;
-  padding:0 clamp(16px,3.5vw,32px);
-  display:flex;align-items:center;gap:12px;
+.topbar.scrolled .topbar-capsule{
+  height:52px;
+  background:var(--glass-bg-strong);
+  box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-md);
 }
 .brand-link{
-  display:flex;align-items:center;gap:10px;
-  font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:-.03em;
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--font-display);font-weight:800;font-size:18.5px;letter-spacing:-.03em;
+  padding-right:6px;
 }
-.brand-link img{
-  width:34px;height:34px;border-radius:11px;object-fit:contain;
-  background:var(--bg-tonal);border:1px solid var(--line);
+.brand-logo-wrap{
+  width:34px;height:34px;border-radius:11px;padding:2px;
+  background:var(--md-container-high);border:1px solid var(--glass-border);
+  display:grid;place-items:center;overflow:hidden;
 }
-.brand-badge{
+.brand-logo-wrap img{width:100%;height:100%;object-fit:contain;border-radius:9px}
+.ver-pill{
   font-family:var(--font-mono);font-size:11px;font-weight:600;
-  padding:3px 9px;border-radius:99px;
-  background:var(--brand-soft);color:var(--brand-soft-ink);
+  padding:3px 9px;border-radius:var(--r-pill);
+  background:var(--md-primary-container);color:var(--md-on-primary-container);
+  border:1px solid rgba(var(--md-primary-rgb),.22);
   transition:background-color var(--t-theme),color var(--t-theme);
 }
+.top-nav{
+  display:flex;align-items:center;gap:2px;margin-left:14px;
+}
+.top-nav a{
+  height:34px;padding:0 13px;border-radius:var(--r-pill);
+  display:inline-flex;align-items:center;
+  font-family:var(--font-display);font-size:13px;font-weight:600;
+  color:var(--md-on-surface-var);
+  transition:color .2s,background-color .2s;
+}
+.top-nav a:hover{color:var(--md-on-surface);background:rgba(var(--md-primary-rgb),.09)}
+.top-nav a.on{color:var(--md-on-primary-container);background:var(--md-primary-container)}
 .top-spacer{flex:1}
-.top-btn{
-  height:40px;min-width:40px;padding:0 13px;border-radius:99px;
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  background:var(--bg-tonal);border:1px solid var(--line);
-  font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--ink-2);
-  transition:transform .38s var(--ease-spring),background-color var(--t-theme),color var(--t-theme),border-color var(--t-theme);
-}
-.top-btn:hover{transform:translateY(-2px);background:var(--bg-tonal-2);color:var(--ink)}
-.top-btn:active{transform:scale(.92)}
-.top-btn.icon-only{padding:0;width:40px}
 
-/* Top scroll progress hairline */
-.scroll-line{
-  position:fixed;top:0;left:0;height:3px;width:100%;
-  background:var(--brand);transform-origin:0 50%;transform:scaleX(0);
-  z-index:95;pointer-events:none;
+.top-actions{display:flex;align-items:center;gap:6px;position:relative}
+.icon-pill{
+  height:38px;min-width:38px;padding:0 12px;border-radius:var(--r-pill);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  font-family:var(--font-display);font-size:12.5px;font-weight:700;
+  color:var(--md-on-surface-var);
+  transition:transform .32s var(--md-ease-spring),background-color .2s,color .2s,border-color .2s;
+}
+.icon-pill:hover{color:var(--md-on-surface);border-color:var(--md-outline);transform:translateY(-1px)}
+.icon-pill:active{transform:scale(.93)}
+.icon-pill.sq{padding:0;width:38px}
+.seed-dot-cur{
+  width:14px;height:14px;border-radius:50%;
+  background:var(--md-primary);
+  box-shadow:0 0 0 3px rgba(var(--md-primary-rgb),.22);
 }
 
-/* =====================================================================
-   FLOATING BOTTOM M3E DOCK
-   ===================================================================== */
-.dock-wrap{
-  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);z-index:85;
-  max-width:calc(100vw - 24px);
+/* Dynamic Seed Color Popover */
+.seed-pop{
+  position:absolute;top:48px;right:0;
+  padding:10px 12px;border-radius:20px;
+  background:var(--glass-bg-strong);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:8px;
+  opacity:0;transform:translateY(-8px) scale(.94);pointer-events:none;
+  transition:opacity .22s,transform .3s var(--md-ease-spring);
 }
-.dock{
-  position:relative;display:flex;align-items:center;gap:4px;
-  padding:6px;border-radius:999px;
-  background:var(--bg-elev);
-  border:1px solid var(--line-strong);
-  box-shadow:var(--shadow-dock);
-  transition:background-color var(--t-theme),border-color var(--t-theme);
+.seed-pop.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.seed-swatch{
+  width:28px;height:28px;border-radius:50%;position:relative;
+  border:2px solid transparent;transition:transform .28s var(--md-ease-spring);
 }
-.dock-ind{
-  position:absolute;top:6px;bottom:6px;left:6px;width:0;
-  border-radius:999px;background:var(--brand-soft);
-  pointer-events:none;z-index:0;opacity:0;
-  transition:transform .46s var(--ease-soft),width .4s var(--ease-soft),background-color var(--t-theme),opacity .2s;
-}
-.dock-ind.show{opacity:1}
-.dock-item{
-  position:relative;z-index:1;
-  display:inline-flex;align-items:center;gap:8px;
-  height:42px;padding:0 16px;border-radius:999px;
-  font-family:var(--font-display);font-size:13.5px;font-weight:700;
-  color:var(--ink-2);white-space:nowrap;
-  transition:color .25s var(--ease-std),transform .34s var(--ease-spring);
-}
-.dock-item:hover{color:var(--ink)}
-.dock-item.on{color:var(--brand-soft-ink)}
-.dock-item:active{transform:scale(.94)}
-.dock-cta{
-  margin-left:4px;height:42px;padding:0 18px;border-radius:999px;
-  display:inline-flex;align-items:center;gap:7px;
-  background:var(--brand);color:var(--brand-ink);
-  font-family:var(--font-display);font-size:13.5px;font-weight:700;
-  transition:transform .38s var(--ease-spring),border-radius .38s var(--ease-spring);
-}
-.dock-cta:hover{transform:scale(1.04)}
-.dock-cta:active{transform:scale(.94);border-radius:14px}
+.seed-swatch:hover{transform:scale(1.14)}
+.seed-swatch.on{border-color:var(--md-on-surface);transform:scale(1.08)}
+.seed-swatch[data-s="emerald"]{background:#19C964}
+.seed-swatch[data-s="iris"]{background:#8B6EFF}
+.seed-swatch[data-s="cyan"]{background:#1ACBF0}
+.seed-swatch[data-s="amber"]{background:#F59E0B}
 
 /* =====================================================================
-   HERO — SPLIT ASYMMETRICAL + INTERACTIVE DEVICE STAGE
+   HERO — CENTERED SINGLE COLUMN (NO 3D PHONE DEMO)
    ===================================================================== */
 .hero{
-  min-height:100svh;
-  padding:96px 0 96px;
+  min-height:auto;
+  padding:clamp(124px,15vh,160px) 0 clamp(68px,9vh,96px);
   display:flex;align-items:center;
   position:relative;
 }
 .hero-grid{
-  display:grid;
-  grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);
-  gap:clamp(32px,5vw,72px);
-  align-items:center;
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;
+  max-width:860px;margin:0 auto;
 }
-.hero-kicker{
+.hero-grid>div{width:100%}
+.status-badge{
   display:inline-flex;align-items:center;gap:10px;
-  padding:7px 14px 7px 8px;border-radius:999px;
-  background:var(--bg-elev);border:1px solid var(--line);
-  font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--ink-2);
+  padding:6px 14px 6px 8px;border-radius:var(--r-pill);
+  background:var(--glass-bg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--glass-border);
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+  font-family:var(--font-mono);font-size:11.5px;font-weight:600;
+  letter-spacing:.04em;color:var(--md-on-surface-var);
   margin-bottom:22px;
-  transition:background-color var(--t-theme),border-color var(--t-theme);
 }
-.live-dot{
+.pulse-orb{
   width:22px;height:22px;border-radius:50%;
-  background:var(--brand-soft);color:var(--brand);
-  display:grid;place-items:center;
+  background:rgba(var(--md-primary-rgb),.18);
+  display:grid;place-items:center;color:var(--md-primary);
 }
-.live-dot::after{
+.pulse-orb::after{
   content:"";width:8px;height:8px;border-radius:50%;background:currentColor;
-  animation:ping 2s infinite;
+  animation:orbPing 2.2s infinite;
 }
-@keyframes ping{0%{transform:scale(1);opacity:1}70%{transform:scale(1.45);opacity:.45}100%{transform:scale(1);opacity:1}}
+@keyframes orbPing{0%{box-shadow:0 0 0 0 rgba(var(--md-primary-rgb),.7)}70%{box-shadow:0 0 0 9px rgba(var(--md-primary-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--md-primary-rgb),0)}}
 
 .hero-title{
   font-family:var(--font-display);
-  font-size:clamp(46px,7.2vw,88px);
-  font-weight:800;
-  line-height:0.98;
-  letter-spacing:-.045em;
+  font-size:clamp(46px,6.9vw,86px);
+  font-weight:800;line-height:.99;letter-spacing:-.045em;
   margin-bottom:20px;
 }
-.hero-title .accent{
+.hero-grad{
   display:inline-flex;align-items:center;gap:.14em;
-  color:var(--brand);
+  background:linear-gradient(125deg,var(--md-primary) 0%,var(--md-accent-2) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.morph-mark{
-  display:inline-block;width:.48em;height:.48em;flex:none;
-  background:var(--brand);
+.morph-shape{
+  display:inline-block;width:.42em;height:.42em;flex:none;
+  background:linear-gradient(135deg,var(--md-primary),var(--md-accent-2));
   border-radius:36% 64% 62% 38% / 44% 38% 62% 56%;
-  animation:morphMark 9s ease-in-out infinite alternate;
+  animation:morphM 8.5s ease-in-out infinite alternate;
+  box-shadow:0 0 28px rgba(var(--md-primary-rgb),.36);
 }
-@keyframes morphMark{
-  0%{border-radius:36% 64% 62% 38% / 44% 38% 62% 56%;transform:rotate(0)}
-  50%{border-radius:58% 42% 34% 66% / 58% 60% 40% 42%;transform:rotate(90deg)}
+@keyframes morphM{
+  0%{border-radius:36% 64% 62% 38% / 44% 38% 62% 56%;transform:rotate(0deg)}
+  50%{border-radius:58% 42% 34% 66% / 58% 60% 40% 42%;transform:rotate(90deg) scale(1.06)}
   100%{border-radius:30% 70% 56% 44% / 38% 44% 56% 62%;transform:rotate(180deg)}
 }
 .hero-lead{
-  font-size:clamp(16px,1.45vw,19px);
-  color:var(--ink-2);
-  max-width:48ch;
-  margin-bottom:30px;
+  font-size:clamp(16px,1.38vw,18.5px);
+  color:var(--md-on-surface-var);
+  max-width:58ch;line-height:1.68;
+  margin:0 auto 30px;
 }
-.hero-actions{
-  display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:32px;
-}
-.btn-m3{
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  height:56px;padding:0 26px;border-radius:999px;
-  font-family:var(--font-display);font-weight:700;font-size:15.5px;
-  border:1.5px solid transparent;
-  transition:transform .42s var(--ease-spring),border-radius .42s var(--ease-spring),background-color var(--t-theme),color var(--t-theme),border-color var(--t-theme),box-shadow .28s;
-}
-.btn-m3:hover{transform:translateY(-3px);box-shadow:var(--shadow-card)}
-.btn-m3:active{transform:scale(.95);border-radius:16px}
-.btn-m3.primary{background:var(--brand);color:var(--brand-ink)}
-.btn-m3.tonal{background:var(--bg-elev);color:var(--ink);border-color:var(--line-strong)}
-.btn-m3.soft{background:var(--brand-soft);color:var(--brand-soft-ink)}
 
-.hero-specs{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
-  max-width:520px;
+/* Shader-style Buttons (ThreeUI CTA inspiration) */
+.hero-cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin-bottom:38px}
+.btn-md{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  height:54px;padding:0 26px;border-radius:var(--r-pill);
+  font-family:var(--font-display);font-weight:700;font-size:15px;
+  border:1px solid transparent;overflow:hidden;
+  transition:transform .36s var(--md-ease-spring),border-radius .36s var(--md-ease-spring),box-shadow .28s,border-color .25s,background-color var(--t-theme),color var(--t-theme);
 }
-.spec-pill{
-  background:var(--bg-elev);border:1px solid var(--line);
-  border-radius:20px;padding:12px 14px;
-  transition:background-color var(--t-theme),border-color var(--t-theme),transform .38s var(--ease-spring);
+.btn-md:hover{transform:translateY(-2.5px)}
+.btn-md:active{transform:scale(.95);border-radius:16px}
+.btn-md.primary{
+  background:var(--md-primary);color:var(--md-on-primary);
+  box-shadow:0 10px 30px rgba(var(--md-primary-rgb),.34),inset 0 1px 0 rgba(255,255,255,.28);
 }
-.spec-pill:hover{transform:translateY(-3px);border-color:var(--brand)}
-.spec-k{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em}
-.spec-v{font-family:var(--font-display);font-weight:800;font-size:15px;margin-top:2px;color:var(--ink)}
+.btn-md.primary::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.28) 50%,transparent 80%);
+  transform:translateX(-120%);transition:transform .72s var(--md-ease-emph);
+}
+.btn-md.primary:hover::before{transform:translateX(120%)}
+.btn-md.glass{
+  background:var(--glass-bg);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-color:var(--md-outline);color:var(--md-on-surface);
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+}
+.btn-md.glass:hover{border-color:var(--md-primary);box-shadow:var(--shadow-md)}
+.btn-md.tonal{
+  background:var(--md-primary-container);color:var(--md-on-primary-container);
+}
 
-/* Interactive Device Stage (Right Hero) */
-.device-stage{
-  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;position:relative;
-  perspective:1400px;
+/* Telemetry Numeral Plates (ThreeUI) */
+.hero-metrics{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  width:100%;max-width:720px;margin:0 auto;
 }
-.demo-note{
-  display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;
-  padding:7px 14px;border-radius:99px;
-  background:var(--bg-elev);border:1px solid var(--line);
-  font-size:12.5px;color:var(--ink-2);text-align:center;
-  transition:background-color var(--t-theme),border-color var(--t-theme),color var(--t-theme);
+.metric-plate{
+  padding:13px 14px;border-radius:var(--r-md);
+  background:var(--glass-bg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--glass-border);
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+  transition:transform .35s var(--md-ease-spring),border-color .25s;
 }
-.demo-note a{
-  color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:3px;
-}
-.demo-note a:hover{opacity:.85}
-.device-frame{
-  width:min(330px,88vw);
-  aspect-ratio:9/18.6;
-  border-radius:42px;
-  padding:10px;
-  background:var(--bg-tonal-2);
-  border:2px solid var(--line-strong);
-  box-shadow:var(--shadow-dock);
-  position:relative;
-  will-change:transform;
-  transition:background-color var(--t-theme),border-color var(--t-theme);
-}
-.device-screen{
-  width:100%;height:100%;
-  border-radius:33px;
-  background:var(--bg-elev);
-  border:1px solid var(--line);
-  display:flex;flex-direction:column;
-  overflow:hidden;
-  padding:14px 14px 10px;
-  transition:background-color var(--t-theme),border-color var(--t-theme);
-}
-.dev-status{
-  display:flex;align-items:center;justify-content:space-between;
-  font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--ink-2);
-  padding:0 6px 10px;
-}
-.dev-island{width:64px;height:14px;border-radius:99px;background:var(--bg-tonal-2)}
-.dev-body{
-  flex:1;position:relative;overflow:hidden;
-}
-.dev-view{
-  position:absolute;inset:0;
-  display:flex;flex-direction:column;gap:10px;
-  opacity:0;transform:translate3d(24px,0,0) scale(.97);pointer-events:none;
-  transition:opacity .32s var(--ease-std),transform .44s var(--ease-soft);
-}
-.dev-view.on{opacity:1;transform:translate3d(0,0,0) scale(1);pointer-events:auto}
-.dev-hdr{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 4px}
-.dev-hdr h3{font-family:var(--font-display);font-size:19px;font-weight:800;letter-spacing:-.02em}
-.dev-chip{
-  font-family:var(--font-mono);font-size:10px;font-weight:700;
-  padding:4px 9px;border-radius:99px;
-  background:var(--c-mint);color:var(--c-mint-ink);
-}
-.dev-card{
-  background:var(--bg-tonal);border:1px solid var(--line);
-  border-radius:20px;padding:13px;
-}
-.dev-card.accent{background:var(--c-mint);color:var(--c-mint-ink);border-color:transparent}
-.dev-card.iris{background:var(--c-iris);color:var(--c-iris-ink);border-color:transparent}
-.dev-card.sky{background:var(--c-sky);color:var(--c-sky-ink);border-color:transparent}
-.dev-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dev-label{font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;opacity:.72;letter-spacing:.05em}
-.dev-val{font-family:var(--font-display);font-weight:800;font-size:16px;margin-top:2px}
-.dev-row{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:10px 12px;border-radius:16px;
-  background:var(--bg-tonal);border:1px solid var(--line);
-  font-size:12px;font-weight:600;
-}
-.dev-row small{font-family:var(--font-mono);font-size:10px;color:var(--ink-3);display:block;font-weight:400}
-.dev-pill-ok{font-family:var(--font-mono);font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--c-mint);color:var(--c-mint-ink)}
-.dev-term{
-  flex:1;border-radius:18px;background:var(--term-bg);color:var(--term-ink);
-  padding:12px;font-family:var(--font-mono);font-size:10.5px;line-height:1.65;
-  overflow:hidden;border:1px solid var(--line);
-}
-.dev-term .p{color:var(--term-accent)}
-.dev-bar{height:8px;border-radius:99px;background:var(--bg-tonal-2);overflow:hidden;margin-top:6px}
-.dev-bar span{display:block;height:100%;border-radius:99px;background:var(--brand)}
-.dev-nav{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
-  padding:6px;border-radius:99px;background:var(--bg-tonal);border:1px solid var(--line);
-  margin-top:10px;
-}
-.dev-tab{
-  height:36px;border-radius:99px;display:grid;place-items:center;
-  color:var(--ink-3);transition:background-color .28s var(--ease-spring),color .2s,transform .3s var(--ease-spring);
-}
-.dev-tab.on{background:var(--brand-soft);color:var(--brand-soft-ink)}
-.dev-tab:active{transform:scale(.88)}
+.metric-plate:hover{transform:translateY(-3px);border-color:rgba(var(--md-primary-rgb),.5)}
+.m-k{font-family:var(--font-mono);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--md-on-surface-muted)}
+.m-v{font-family:var(--font-display);font-weight:800;font-size:14.5px;margin-top:3px;color:var(--md-on-surface);white-space:nowrap}
 
-/* Floating companion badges around phone */
-.float-badge{
-  position:absolute;z-index:3;
-  display:flex;align-items:center;gap:9px;
-  padding:10px 14px;border-radius:18px;
-  background:var(--bg-elev);border:1px solid var(--line-strong);
-  box-shadow:var(--shadow-card);
-  font-family:var(--font-display);font-weight:700;font-size:12.5px;
-  will-change:transform;
+/* Mini M3 Switch (Bento 02) */
+.m3-sw{
+  width:36px;height:21px;border-radius:99px;flex:none;padding:2px;
+  background:var(--md-container-highest);border:1px solid var(--md-outline);
+  display:flex;align-items:center;transition:background-color .22s,border-color .22s;
 }
-.fb-1{left:-28px;top:16%;background:var(--c-iris);color:var(--c-iris-ink);border-color:transparent}
-.fb-2{right:-22px;bottom:20%;background:var(--c-sun);color:var(--c-sun-ink);border-color:transparent}
+.m3-sw span{
+  width:15px;height:15px;border-radius:50%;background:var(--md-on-surface-muted);
+  transition:transform .28s var(--md-ease-spring),background-color .22s;
+}
+.m3-sw.on{background:var(--md-primary);border-color:var(--md-primary)}
+.m3-sw.on span{transform:translateX(15px);background:var(--md-on-primary)}
+
+.p-bar{height:7px;border-radius:99px;background:var(--md-container-highest);overflow:hidden;margin-top:6px}
+.p-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--md-primary),var(--md-accent-2));transition:width .6s var(--md-ease-emph)}
 
 /* =====================================================================
-   SECTION HEADER SYSTEM
+   KINETIC MARQUEE RIBBON
    ===================================================================== */
-section.band{padding:clamp(72px,8vw,116px) 0;scroll-margin-top:76px;position:relative}
-.sec-top{
-  display:flex;align-items:flex-end;justify-content:space-between;
-  gap:24px;flex-wrap:wrap;margin-bottom:36px;
+.marquee-wrap{
+  position:relative;z-index:2;
+  border-top:1px solid var(--md-outline-var);
+  border-bottom:1px solid var(--md-outline-var);
+  background:var(--glass-bg);
+  backdrop-filter:blur(10px);
+  overflow:hidden;padding:13px 0;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%);
 }
-.sec-tag{
+.marquee-track{
+  display:flex;gap:34px;width:max-content;
+  animation:marq 30s linear infinite;
+}
+.marquee-wrap:hover .marquee-track{animation-play-state:paused}
+.mq-item{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--font-mono);font-size:12px;font-weight:600;
+  letter-spacing:.08em;color:var(--md-on-surface-var);white-space:nowrap;
+}
+.mq-item i{width:6px;height:6px;border-radius:2px;background:var(--md-primary);transform:rotate(45deg);opacity:.85}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* =====================================================================
+   SECTIONS & HEADERS
+   ===================================================================== */
+section.band{padding:clamp(74px,8.5vw,118px) 0;scroll-margin-top:78px;position:relative;z-index:2}
+.sec-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  margin-bottom:36px;
+}
+.sec-kicker{
   display:inline-flex;align-items:center;gap:8px;
-  font-family:var(--font-mono);font-size:12px;font-weight:700;
+  padding:4px 12px;border-radius:var(--r-pill);
+  background:rgba(var(--md-primary-rgb),.1);border:1px solid rgba(var(--md-primary-rgb),.22);
+  font-family:var(--font-mono);font-size:11px;font-weight:700;
   text-transform:uppercase;letter-spacing:.08em;
-  color:var(--brand);margin-bottom:10px;
+  color:var(--md-primary);margin-bottom:12px;
 }
-.sec-h2{
+.sec-title{
   font-family:var(--font-display);
-  font-size:clamp(30px,4.6vw,54px);
+  font-size:clamp(30px,4.5vw,52px);
   font-weight:800;line-height:1.06;letter-spacing:-.035em;
 }
-.sec-sub{color:var(--ink-2);font-size:16px;max-width:56ch;margin-top:10px}
+.sec-sub{color:var(--md-on-surface-var);font-size:15.5px;max-width:56ch;margin-top:10px}
 
-/* Scroll reveal */
-.s-in{
-  opacity:0;transform:translate3d(0,36px,0) scale(.96);
-  transition:opacity .6s var(--ease-std),transform .78s var(--ease-soft);
-  will-change:transform,opacity;
+/* Reveal Animation */
+.rev{
+  opacity:0;transform:translate3d(0,28px,0);
+  transition:opacity .58s var(--md-ease-std),transform .72s var(--md-ease-emph);
 }
-.s-in.show{opacity:1;transform:translate3d(0,0,0) scale(1)}
+.rev.show{opacity:1;transform:translate3d(0,0,0)}
 
-/* =====================================================================
-   SECTION 2: HORIZONTAL SWIPE DECK — TOOLBOX
-   ===================================================================== */
-.deck-controls{
-  display:flex;align-items:center;gap:10px;
-}
-.round-btn{
-  width:46px;height:46px;border-radius:50%;
-  background:var(--bg-elev);border:1px solid var(--line-strong);
-  display:grid;place-items:center;color:var(--ink);
-  transition:transform .38s var(--ease-spring),background-color var(--t-theme),border-color var(--t-theme);
-}
-.round-btn:hover{transform:scale(1.08);background:var(--brand-soft);color:var(--brand-soft-ink);border-color:transparent}
-.round-btn:active{transform:scale(.9)}
-.deck-counter{
-  font-family:var(--font-mono);font-size:13px;font-weight:600;
-  padding:0 14px;height:46px;border-radius:99px;
-  display:inline-flex;align-items:center;
-  background:var(--bg-tonal);border:1px solid var(--line);
-}
-
-.deck-viewport{
-  overflow:hidden;
-  padding:12px 0 26px;
-  touch-action:pan-y;
-  cursor:grab;
-  user-select:none;-webkit-user-select:none;
-}
-.deck-viewport.grabbing{cursor:grabbing}
-.deck-track{
-  display:flex;gap:18px;
-  will-change:transform;
-}
-.f-card{
-  flex:0 0 min(380px,84vw);
-  border-radius:36px;padding:30px;
-  background:var(--fc,var(--c-mint));color:var(--fci,var(--c-mint-ink));
-  display:flex;flex-direction:column;justify-content:space-between;
-  min-height:360px;
+/* Spotlight Glass Card System */
+.spot-card{
   position:relative;overflow:hidden;
-  transition:border-radius .45s var(--ease-spring),box-shadow .3s;
+  background:var(--md-container-low);
+  border:1px solid var(--md-outline-var);
+  border-radius:var(--r-lg);
+  transition:border-color .28s,transform .36s var(--md-ease-emph),box-shadow .32s,background-color var(--t-theme);
 }
-.f-card:hover{border-radius:52px 22px 52px 22px;box-shadow:var(--shadow-card)}
-.f-card.c-mint{--fc:var(--c-mint);--fci:var(--c-mint-ink)}
-.f-card.c-iris{--fc:var(--c-iris);--fci:var(--c-iris-ink)}
-.f-card.c-sun{--fc:var(--c-sun);--fci:var(--c-sun-ink)}
-.f-card.c-sky{--fc:var(--c-sky);--fci:var(--c-sky-ink)}
-.f-card.c-rose{--fc:var(--c-rose);--fci:var(--c-rose-ink)}
-.f-card.c-teal{--fc:var(--c-teal);--fci:var(--c-teal-ink)}
+.spot-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(var(--md-primary-rgb),.12),transparent 46%);
+  transition:opacity .3s;
+}
+.spot-card:hover::before{opacity:1}
+.spot-card:hover{border-color:rgba(var(--md-primary-rgb),.42);box-shadow:var(--shadow-md)}
+.spot-card>*{position:relative;z-index:1}
 
-.f-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:26px}
-.f-ic{
-  width:56px;height:56px;border-radius:20px;
-  background:rgba(255,255,255,.52);
-  display:grid;place-items:center;
-  transition:transform .45s var(--ease-spring),border-radius .45s var(--ease-spring);
+/* Segmented Mode Toggle */
+.seg-ctrl{
+  position:relative;display:inline-flex;padding:4px;border-radius:var(--r-pill);
+  background:var(--md-container);border:1px solid var(--md-outline-var);gap:2px;
 }
-[data-theme="dark"] .f-ic{background:rgba(0,0,0,.28)}
-.f-card:hover .f-ic{transform:rotate(-8deg) scale(1.08);border-radius:50%}
-.f-num{
-  font-family:var(--font-display);font-weight:800;font-size:44px;line-height:1;
-  opacity:.24;letter-spacing:-.04em;
+.seg-btn{
+  position:relative;z-index:1;height:36px;padding:0 16px;border-radius:var(--r-pill);
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  color:var(--md-on-surface-var);transition:color .22s,background-color .25s;
 }
-.f-card h3{font-family:var(--font-display);font-size:25px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
-.f-card p{font-size:15px;opacity:.9;line-height:1.6;margin-bottom:22px}
-.f-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto}
-.f-tag{
-  font-family:var(--font-mono);font-size:11.5px;font-weight:600;
-  padding:5px 12px;border-radius:99px;
-  background:rgba(255,255,255,.55);
-}
-[data-theme="dark"] .f-tag{background:rgba(0,0,0,.26)}
-
-.deck-rail{
-  height:5px;border-radius:99px;background:var(--bg-tonal-2);
-  overflow:hidden;margin-top:6px;max-width:340px;
-}
-.deck-rail-fill{
-  height:100%;width:25%;border-radius:99px;background:var(--brand);
-  will-change:transform;
-}
+.seg-btn.on{background:var(--md-primary-container);color:var(--md-on-primary-container)}
 
 /* =====================================================================
-   SECTION 3: M3E EXPANDING CAROUSEL — REAL SCREENSHOTS
+   SECTION 2: BENTO MICRO-DEMOS + SWIPE DECK TOOLBOX
    ===================================================================== */
-.shots-box{
-  background:var(--bg-elev);
-  border:1px solid var(--line);
-  border-radius:42px;
-  padding:clamp(24px,3.8vw,44px);
-  transition:background-color var(--t-theme),border-color var(--t-theme);
+.bento-grid{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:16px;
 }
-.shots-toolbar{
+.b-card{padding:26px;display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:260px}
+.b-span-7{grid-column:span 7}
+.b-span-5{grid-column:span 5}
+.b-span-4{grid-column:span 4}
+.b-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.b-ic{
+  width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  background:var(--md-primary-container);color:var(--md-on-primary-container);
+  border:1px solid rgba(var(--md-primary-rgb),.2);
+}
+.b-ic.iris{background:var(--c-iris-bg);color:var(--c-iris-ink);border-color:transparent}
+.b-ic.sky{background:var(--c-sky-bg);color:var(--c-sky-ink);border-color:transparent}
+.b-ic.sun{background:var(--c-sun-bg);color:var(--c-sun-ink);border-color:transparent}
+.b-ic.rose{background:var(--c-no-bg);color:var(--c-no-ink);border-color:transparent}
+.b-num{
+  font-family:var(--font-mono);font-size:12px;font-weight:700;
+  padding:4px 10px;border-radius:var(--r-pill);
+  background:var(--md-container);color:var(--md-on-surface-muted);
+  border:1px solid var(--md-outline-var);
+}
+.b-card h3{font-family:var(--font-display);font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:14px;margin-bottom:6px}
+.b-card p{font-size:14.2px;color:var(--md-on-surface-var);line-height:1.58}
+.b-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.b-tag{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  padding:4px 10px;border-radius:var(--r-pill);
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  color:var(--md-on-surface-var);
+}
+
+/* Embedded Micro-Widgets inside Bento Cards */
+.micro-box{
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px;
+}
+.micro-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 11px;border-radius:13px;background:var(--md-container-low);
+  border:1px solid var(--md-outline-var);font-size:12.5px;font-weight:600;
+}
+.micro-row small{display:block;font-family:var(--font-mono);font-size:10px;color:var(--md-on-surface-muted);font-weight:400}
+.micro-actions{display:flex;gap:5px}
+.m-act{
+  font-family:var(--font-mono);font-size:10.5px;font-weight:700;
+  padding:4px 9px;border-radius:99px;
+  background:var(--md-container-high);color:var(--md-on-surface-var);
+  border:1px solid var(--md-outline-var);
+  transition:all .2s;
+}
+.m-act.on{background:var(--md-primary-container);color:var(--md-on-primary-container);border-color:rgba(var(--md-primary-rgb),.35)}
+.m-act.warn.on{background:var(--c-sun-bg);color:var(--c-sun-ink);border-color:transparent}
+.m-act.deny.on{background:var(--c-no-bg);color:var(--c-no-ink);border-color:transparent}
+
+.micro-term{
+  background:var(--term-bg);color:var(--term-ink);
+  border:1px solid var(--md-outline-var);border-radius:18px;
+  padding:13px 15px;font-family:var(--font-mono);font-size:12px;line-height:1.68;
+}
+.micro-term .p{color:var(--term-accent)}
+.micro-term .d{color:var(--term-muted)}
+
+/* Interactive DPI Preview */
+.dpi-slider{
+  width:100%;accent-color:var(--md-primary);cursor:pointer;height:6px;
+}
+.dpi-preview{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;border-radius:14px;background:var(--md-container-low);
+  border:1px dashed var(--md-outline);transition:all .2s;
+}
+.dpi-sample{
+  font-family:var(--font-display);font-weight:800;color:var(--md-on-surface);
+  transition:font-size .18s;
+}
+
+/* Diagnostics Mini Gauge */
+.diag-flex{display:flex;align-items:center;gap:14px}
+.gauge-svg{width:70px;height:70px;flex:none}
+.diag-bars{flex:1;display:flex;flex-direction:column;gap:8px}
+.d-bar-lbl{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10.5px;color:var(--md-on-surface-var)}
+
+/* Deck Mode Wrapper */
+.deck-mode{display:none}
+.deck-mode.on{display:block}
+.bento-grid.off{display:none}
+.deck-controls{display:flex;align-items:center;gap:8px;margin-bottom:14px;justify-content:flex-end}
+.round-btn{
+  width:42px;height:42px;border-radius:50%;
+  background:var(--md-container-low);border:1px solid var(--md-outline);
+  display:grid;place-items:center;color:var(--md-on-surface);
+  transition:transform .3s var(--md-ease-spring),background-color .2s,border-color .2s;
+}
+.round-btn:hover{background:var(--md-primary-container);color:var(--md-on-primary-container);border-color:transparent;transform:scale(1.06)}
+.round-btn:active{transform:scale(.9)}
+.deck-viewport{overflow:hidden;padding:8px 0 22px;touch-action:pan-y;cursor:grab;user-select:none}
+.deck-viewport.grabbing{cursor:grabbing}
+.deck-track{display:flex;gap:16px;will-change:transform}
+.deck-card{flex:0 0 min(360px,84vw);padding:26px;min-height:290px;display:flex;flex-direction:column;justify-content:space-between}
+.deck-rail{height:4px;border-radius:99px;background:var(--md-container-high);overflow:hidden;max-width:300px;margin-top:6px}
+.deck-rail-fill{height:100%;width:25%;border-radius:99px;background:var(--md-primary);will-change:transform}
+.deck-counter{font-family:var(--font-mono);font-size:12.5px;font-weight:700;padding:0 13px;height:42px;border-radius:99px;display:inline-flex;align-items:center;background:var(--md-container);border:1px solid var(--md-outline-var)}
+
+/* =====================================================================
+   SECTION 3: REAL SCREENSHOTS — EDITORIAL FOLIO CAROUSEL
+   ===================================================================== */
+.shots-shell{
+  border-radius:var(--r-xl);padding:clamp(22px,3.6vw,40px);
+  background:var(--md-container-low);border:1px solid var(--md-outline-var);
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+}
+.shots-bar{
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  margin-bottom:22px;
+  margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--md-outline-var);
 }
-.shots-active-pill{
-  display:inline-flex;align-items:center;gap:10px;
-  padding:8px 18px;border-radius:99px;
-  background:var(--bg-tonal);border:1px solid var(--line);
-  font-family:var(--font-display);font-weight:700;font-size:14px;color:var(--ink);
+.folio-plate{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:8px 16px;border-radius:var(--r-pill);
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  font-family:var(--font-display);font-weight:700;font-size:14px;
 }
-.shots-active-pill b{font-family:var(--font-mono);color:var(--brand);font-size:13px}
-.shots-nav-group{display:flex;align-items:center;gap:8px}
+.folio-plate b{font-family:var(--font-mono);font-size:12.5px;color:var(--md-primary)}
+.folio-actions{display:flex;align-items:center;gap:8px}
 
 .m3-carousel{
-  display:flex;
-  align-items:center;
-  gap:20px;
-  overflow-x:auto;
-  scroll-snap-type:x mandatory;
-  scroll-padding:0 24px;
-  padding:14px 8px 22px;
-  scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
+  display:flex;align-items:center;gap:22px;
+  overflow-x:auto;scroll-snap-type:x mandatory;
+  padding:18px 16px 24px;scrollbar-width:none;
 }
 .m3-carousel::-webkit-scrollbar{display:none}
 .m3-slide{
-  flex:0 0 auto;
-  width:clamp(210px,22vw,268px);
-  scroll-snap-align:center;
-  display:flex;flex-direction:column;align-items:center;gap:12px;
-  cursor:pointer;
-  transition:transform .48s var(--ease-soft),opacity .35s var(--ease-std);
-  opacity:.62;
-  transform:scale(.9);
+  flex:0 0 auto;width:clamp(210px,22vw,264px);
+  scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;
+  cursor:pointer;opacity:.55;transform:scale(.89);
+  transition:transform .46s var(--md-ease-emph),opacity .32s var(--md-ease-std);
 }
-.m3-slide:hover{opacity:.88;transform:scale(.95)}
-.m3-slide.active{
-  opacity:1;
-  transform:scale(1);
+.m3-slide:hover{opacity:.86;transform:scale(.94)}
+.m3-slide.active{opacity:1;transform:scale(1)}
+.m3-frame{
+  width:100%;aspect-ratio:9/19.5;padding:7px;border-radius:32px;
+  background:var(--md-container-highest);border:1.5px solid var(--md-outline);
+  box-shadow:var(--shadow-md);overflow:hidden;
+  transition:border-color .28s,box-shadow .35s;
 }
-.m3-phone-frame{
-  width:100%;
-  aspect-ratio:9/19.5;
-  padding:6px;
-  border-radius:30px;
-  background:var(--bg-tonal-2);
-  border:2px solid var(--line);
-  box-shadow:var(--shadow-card);
-  transition:border-color .3s,box-shadow .35s,background-color var(--t-theme);
-  overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
+.m3-slide.active .m3-frame{
+  border-color:var(--md-primary);
+  box-shadow:0 0 0 3px rgba(var(--md-primary-rgb),.22),var(--shadow-lg);
 }
-.m3-slide.active .m3-phone-frame{
-  border-color:var(--brand);
-  box-shadow:0 0 0 3px var(--brand-soft),var(--shadow-dock);
-}
-.m3-phone-frame img{
-  width:100%;height:100%;
-  object-fit:contain;
-  border-radius:24px;
-  background:#0D110E;
-  pointer-events:none;
-  -webkit-user-drag:none;
+.m3-frame img{
+  width:100%;height:100%;object-fit:contain;border-radius:25px;
+  background:#090D0B;pointer-events:none;-webkit-user-drag:none;
 }
 .m3-cap{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:6px 14px;border-radius:99px;
-  background:var(--bg-tonal);border:1px solid var(--line);
-  font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--ink-2);
-  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  transition:background-color .28s,color .28s,border-color .28s;
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  padding:6px 14px;border-radius:var(--r-pill);
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  color:var(--md-on-surface-var);transition:all .26s;
 }
 .m3-slide.active .m3-cap{
-  background:var(--brand-soft);color:var(--brand-soft-ink);border-color:transparent;
+  background:var(--md-primary-container);color:var(--md-on-primary-container);border-color:transparent;
 }
-.m3-cap .zoom-hint{display:none}
-.shots-dots{
-  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;
+.shots-dots{display:flex;justify-content:center;gap:7px;margin-top:4px}
+.s-dot{
+  width:8px;height:8px;border-radius:99px;background:var(--md-outline);
+  transition:width .34s var(--md-ease-spring),background-color .22s;
 }
-.shot-dot{
-  width:9px;height:9px;border-radius:99px;background:var(--line-strong);
-  transition:width .38s var(--ease-spring),background-color .25s;
+.s-dot.on{width:28px;background:var(--md-primary)}
+.shots-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:18px;font-size:13px;color:var(--md-on-surface-var);
 }
-.shot-dot.on{width:28px;background:var(--brand)}
-
-.shots-meta{
-  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
-  margin-top:20px;font-size:13.5px;color:var(--ink-2);
-}
-.shots-meta .ok{color:var(--brand);font-weight:700}
-.shots-meta a{color:var(--brand);font-weight:700;display:inline-flex;align-items:center;gap:6px}
-.shots-meta a:hover{text-decoration:underline}
+.shots-foot .ok{color:var(--md-primary);font-weight:700}
+.shots-foot a{color:var(--md-primary);font-weight:700;display:inline-flex;align-items:center;gap:5px}
 
 /* =====================================================================
-   SECTION 4: INTERACTIVE ARCHITECTURE + MINI SHELL PLAYGROUND
+   SECTION 4: ARCHITECTURE FLOW & LIVE STUDIO SHELL
    ===================================================================== */
-.arch-bento{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
-  gap:22px;align-items:stretch;
+.arch-grid{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:20px;align-items:stretch;
 }
-.arch-stack-card{
-  background:var(--bg-elev);border:1px solid var(--line);
-  border-radius:36px;padding:28px;
-  display:flex;flex-direction:column;gap:12px;
-  transition:background-color var(--t-theme),border-color var(--t-theme);
+.arch-panel{padding:28px;display:flex;flex-direction:column;gap:14px}
+.layer-stack{display:flex;flex-direction:column;gap:0}
+.arch-node{
+  display:flex;align-items:center;gap:16px;text-align:left;width:100%;
+  padding:18px 20px;border-radius:22px;
+  background:var(--md-container);border:1.5px solid var(--md-outline-var);
+  transition:transform .35s var(--md-ease-spring),border-color .25s,background-color .28s,color .28s;
 }
-.arch-layer{
-  display:flex;align-items:center;gap:16px;text-align:left;
-  width:100%;padding:20px 22px;border-radius:24px;
-  background:var(--bg-tonal);border:2px solid transparent;
-  transition:transform .42s var(--ease-spring),background-color .3s,border-color .3s,color .3s;
-}
-.arch-layer:hover{transform:translateX(6px)}
-.arch-layer.on{transform:translateX(10px);border-color:var(--brand)}
-.arch-layer[data-layer="l3"].on{background:var(--c-iris);color:var(--c-iris-ink);border-color:transparent}
-.arch-layer[data-layer="l2"].on{background:var(--c-sky);color:var(--c-sky-ink);border-color:transparent}
-.arch-layer[data-layer="l1"].on{background:var(--c-mint);color:var(--c-mint-ink);border-color:transparent}
-.al-badge{
+.arch-node:hover{transform:translateX(5px);border-color:var(--md-outline)}
+.arch-node.on{transform:translateX(8px)}
+.arch-node[data-layer="l3"].on{background:var(--c-iris-bg);color:var(--c-iris-ink);border-color:transparent}
+.arch-node[data-layer="l2"].on{background:var(--c-sky-bg);color:var(--c-sky-ink);border-color:transparent}
+.arch-node[data-layer="l1"].on{background:var(--c-ok-bg);color:var(--c-ok-ink);border-color:transparent}
+.node-code{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;
   font-family:var(--font-mono);font-size:12px;font-weight:700;
-  width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;
-  background:var(--bg-elev);color:var(--ink);
+  background:var(--md-container-low);color:var(--md-on-surface);
+  border:1px solid var(--md-outline-var);
 }
-.arch-layer.on .al-badge{background:rgba(255,255,255,.55);color:inherit}
-[data-theme="dark"] .arch-layer.on .al-badge{background:rgba(0,0,0,.28)}
-.al-txt h3{font-family:var(--font-display);font-size:18px;font-weight:800}
-.al-txt p{font-size:13px;opacity:.8}
-
-.arch-detail{
-  margin-top:8px;padding:18px 20px;border-radius:20px;
-  background:var(--bg-tonal);border:1px solid var(--line);
-  font-size:14px;color:var(--ink-2);min-height:84px;
-  transition:background-color var(--t-theme),border-color var(--t-theme);
+.arch-node.on .node-code{background:rgba(255,255,255,.5);color:inherit;border-color:transparent}
+[data-theme="dark"] .arch-node.on .node-code{background:rgba(0,0,0,.28)}
+.node-txt{flex:1}
+.node-txt h3{font-family:var(--font-display);font-size:17px;font-weight:800}
+.node-txt p{font-size:12.5px;opacity:.82;font-family:var(--font-mono)}
+.node-pill{
+  font-family:var(--font-mono);font-size:10px;font-weight:700;
+  padding:4px 9px;border-radius:99px;background:rgba(128,128,128,.16);
 }
-.arch-detail b{color:var(--ink);display:block;font-family:var(--font-display);margin-bottom:4px;font-size:15px}
+/* Animated Signal Connector */
+.flow-line{
+  height:20px;display:flex;align-items:center;justify-content:flex-start;padding-left:41px;
+  position:relative;
+}
+.flow-line::before{
+  content:"";width:2px;height:100%;background:var(--md-outline-var);display:block;
+}
+.flow-line::after{
+  content:"";position:absolute;left:38px;top:0;width:8px;height:8px;border-radius:50%;
+  background:var(--md-primary);opacity:.9;
+  animation:sigPulse 1.8s ease-in-out infinite;
+}
+@keyframes sigPulse{0%{top:0;opacity:0}30%{opacity:1}80%{opacity:1}100%{top:14px;opacity:0}}
 
-/* Interactive Mini Shell */
-.shell-card{
+.arch-info{
+  margin-top:auto;padding:18px 20px;border-radius:20px;
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  font-size:14px;color:var(--md-on-surface-var);min-height:94px;
+}
+.arch-info b{display:block;font-family:var(--font-display);font-size:15px;color:var(--md-on-surface);margin-bottom:4px}
+
+/* Studio Shell (Interactive Input Terminal) */
+.studio-shell{
   background:var(--term-bg);color:var(--term-ink);
-  border:1px solid var(--line);border-radius:36px;padding:24px;
-  display:flex;flex-direction:column;gap:14px;
-  box-shadow:var(--shadow-card);
+  border:1px solid var(--md-outline-var);border-radius:var(--r-lg);
+  padding:20px;display:flex;flex-direction:column;gap:12px;
+  box-shadow:var(--shadow-md);
 }
-.shell-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.shell-dots{display:flex;gap:7px}
-.shell-dots i{width:11px;height:11px;border-radius:50%;background:var(--line-strong)}
-.shell-dots i:first-child{background:#FF6B6B}
-.shell-dots i:nth-child(2){background:#FFD166}
-.shell-dots i:nth-child(3){background:#6CE894}
-.shell-title{font-family:var(--font-mono);font-size:12px;color:var(--term-muted)}
-.shell-out{
-  flex:1;min-height:220px;max-height:280px;overflow-y:auto;
-  font-family:var(--font-mono);font-size:13px;line-height:1.7;
-  padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.08);
+.sh-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sh-dots{display:flex;gap:7px}
+.sh-dots i{width:10.5px;height:10.5px;border-radius:50%}
+.sh-dots i:nth-child(1){background:#FF6B6B}
+.sh-dots i:nth-child(2){background:#FFD166}
+.sh-dots i:nth-child(3){background:#65EA94}
+.sh-title{font-family:var(--font-mono);font-size:11.5px;color:var(--term-muted)}
+.sh-btns{display:flex;gap:6px}
+.sh-mini-btn{
+  font-family:var(--font-mono);font-size:10.5px;font-weight:600;
+  padding:4px 10px;border-radius:99px;color:var(--term-muted);
+  border:1px solid rgba(255,255,255,.12);transition:all .2s;
+}
+.sh-mini-btn:hover{color:var(--term-accent);border-color:var(--term-accent)}
+
+.sh-log{
+  flex:1;min-height:220px;max-height:290px;overflow-y:auto;
+  font-family:var(--font-mono);font-size:12.5px;line-height:1.68;
+  padding:14px 16px;border-radius:18px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
   white-space:pre-wrap;word-break:break-word;
 }
-.shell-out .cmd{color:var(--term-accent)}
-.shell-out .dim{color:var(--term-muted)}
-.shell-presets{display:flex;flex-wrap:wrap;gap:8px}
-.preset-btn{
-  font-family:var(--font-mono);font-size:12px;font-weight:600;
-  padding:7px 13px;border-radius:99px;
-  background:rgba(108,232,148,.12);color:var(--term-accent);
-  border:1px solid rgba(108,232,148,.24);
-  transition:transform .32s var(--ease-spring),background .2s;
+.sh-log .cmd{color:var(--term-accent);font-weight:600}
+.sh-log .dim{color:var(--term-muted)}
+.sh-log .cy{color:var(--term-cyan)}
+.sh-log .am{color:var(--term-amber)}
+.sh-log .er{color:var(--term-rose)}
+
+.sh-input-row{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 14px;border-radius:16px;
+  background:var(--term-elev);border:1px solid rgba(255,255,255,.12);
 }
-.preset-btn:hover{transform:translateY(-2px);background:rgba(108,232,148,.22)}
-.preset-btn:active{transform:scale(.94)}
+.sh-input-row:focus-within{border-color:var(--term-accent)}
+.sh-prompt{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--term-accent);flex:none}
+.sh-input{
+  flex:1;font-family:var(--font-mono);font-size:12.5px;color:var(--term-ink);
+  outline:none;min-width:0;
+}
+.sh-input::placeholder{color:var(--term-muted)}
+.sh-presets{display:flex;flex-wrap:wrap;gap:6px}
+.preset-pill{
+  font-family:var(--font-mono);font-size:11.5px;font-weight:600;
+  padding:6px 12px;border-radius:99px;
+  background:rgba(var(--md-primary-rgb),.14);color:var(--term-accent);
+  border:1px solid rgba(var(--md-primary-rgb),.28);
+  transition:transform .26s var(--md-ease-spring),background-color .2s;
+}
+.preset-pill:hover{transform:translateY(-1.5px);background:rgba(var(--md-primary-rgb),.24)}
 
 /* =====================================================================
-   SECTION 5: COMPATIBILITY + LAUNCH METHODS
+   SECTION 5: COMPATIBILITY MATRIX & SETUP TABS
    ===================================================================== */
-.compat-bento{
-  display:grid;
-  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
-  gap:22px;align-items:start;
+.compat-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:20px;align-items:start}
+.panel-pad{padding:28px}
+.ver-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ver-top h3{font-family:var(--font-display);font-size:19px;font-weight:800}
+.ver-big{
+  font-family:var(--font-display);font-weight:800;font-size:32px;
+  color:var(--md-primary);letter-spacing:-.04em;
 }
-.panel{
-  background:var(--bg-elev);border:1px solid var(--line);
-  border-radius:36px;padding:30px;
-  transition:background-color var(--t-theme),border-color var(--t-theme);
+.ver-ruler{
+  display:flex;gap:6px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none;margin-bottom:10px;
 }
-.ver-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
-.ver-header h3{font-family:var(--font-display);font-size:20px;font-weight:800}
-.ver-badge{
-  font-family:var(--font-display);font-weight:800;font-size:28px;
-  color:var(--brand);letter-spacing:-.03em;
-}
-.ver-strip{
-  display:flex;gap:6px;overflow-x:auto;padding:4px 2px 12px;
-  scrollbar-width:none;margin-bottom:12px;
-}
-.ver-strip::-webkit-scrollbar{display:none}
+.ver-ruler::-webkit-scrollbar{display:none}
 .v-btn{
-  flex:0 0 44px;height:44px;border-radius:16px;
-  background:var(--bg-tonal);border:1px solid var(--line);
-  font-family:var(--font-mono);font-size:13.5px;font-weight:700;color:var(--ink-2);
-  transition:transform .35s var(--ease-spring),background-color .25s,color .25s,border-radius .35s var(--ease-spring);
+  flex:0 0 44px;height:44px;border-radius:14px;
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  font-family:var(--font-mono);font-size:13.5px;font-weight:700;color:var(--md-on-surface-var);
+  transition:transform .28s var(--md-ease-spring),border-radius .3s var(--md-ease-spring),background-color .22s,color .22s;
 }
-.v-btn:hover{transform:translateY(-2px);color:var(--ink)}
-.v-btn.on{background:var(--brand);color:var(--brand-ink);border-color:transparent;border-radius:99px}
+.v-btn:hover{transform:translateY(-2px);color:var(--md-on-surface)}
+.v-btn.on{background:var(--md-primary);color:var(--md-on-primary);border-color:transparent;border-radius:99px;box-shadow:0 6px 18px rgba(var(--md-primary-rgb),.35)}
 
-.cap-list{display:flex;flex-direction:column;gap:9px}
-.cap-item{
+.cap-list{display:flex;flex-direction:column;gap:8px}
+.cap-row{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:13px 16px;border-radius:18px;
-  background:var(--bg-tonal);border:1px solid transparent;
-  font-size:14px;font-weight:600;
-  transition:background-color .3s,color .3s,transform .35s var(--ease-spring);
+  padding:12px 15px;border-radius:16px;font-size:13.8px;font-weight:600;
+  transition:all .26s;
 }
-.cap-item.ok{background:var(--c-mint);color:var(--c-mint-ink)}
-.cap-item.no{background:var(--c-rose);color:var(--c-rose-ink)}
-.cap-item span.st{font-family:var(--font-mono);font-size:11.5px;font-weight:700}
+.cap-row.ok{background:var(--c-ok-bg);color:var(--c-ok-ink)}
+.cap-row.no{background:var(--c-no-bg);color:var(--c-no-ink)}
+.cap-row span.st{font-family:var(--font-mono);font-size:11px;font-weight:700;white-space:nowrap}
 
-.abi-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
-.abi-chip{
-  font-family:var(--font-mono);font-size:12px;font-weight:600;
-  padding:6px 14px;border-radius:99px;
-  background:var(--bg-tonal);border:1px solid var(--line);color:var(--ink);
+.abi-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:18px;border-top:1px solid var(--md-outline-var)}
+.abi-badge{
+  font-family:var(--font-mono);font-size:11.5px;font-weight:600;
+  padding:6px 13px;border-radius:var(--r-pill);
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  color:var(--md-on-surface);
 }
 
-/* Launch Method Tabs */
-.method-tabs{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
-  padding:6px;border-radius:99px;
-  background:var(--bg-tonal);border:1px solid var(--line);
+/* Segmented Setup Methods */
+.method-seg{
+  position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  padding:5px;border-radius:var(--r-pill);
+  background:var(--md-container);border:1px solid var(--md-outline-var);
   margin-bottom:20px;
 }
-.m-tab{
-  height:40px;border-radius:99px;
-  font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--ink-2);
-  transition:background-color .28s var(--ease-spring),color .25s;
+.m-seg-pill{
+  position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 18px)/3);
+  border-radius:var(--r-pill);background:var(--md-container-low);
+  box-shadow:var(--shadow-sm);border:1px solid var(--md-outline-var);
+  transition:transform .38s var(--md-ease-emph);
 }
-.m-tab.on{background:var(--bg-elev);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.m-steps{list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.m-tab{
+  position:relative;z-index:1;height:38px;border-radius:var(--r-pill);
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  color:var(--md-on-surface-var);transition:color .22s;
+}
+.m-tab.on{color:var(--md-on-surface)}
+.m-steps{list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:9px;margin-bottom:20px}
 .m-steps li{
   counter-increment:st;display:flex;align-items:flex-start;gap:12px;
-  padding:12px 14px;border-radius:18px;background:var(--bg-tonal);
-  font-size:14px;color:var(--ink-2);
+  padding:12px 14px;border-radius:16px;background:var(--md-container);
+  border:1px solid var(--md-outline-var);font-size:14px;color:var(--md-on-surface-var);
 }
 .m-steps li::before{
-  content:counter(st);flex:none;width:26px;height:26px;border-radius:99px;
-  display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-soft-ink);
-  font-family:var(--font-display);font-weight:800;font-size:13px;
+  content:counter(st);flex:none;width:25px;height:25px;border-radius:50%;
+  display:grid;place-items:center;background:var(--md-primary-container);color:var(--md-on-primary-container);
+  font-family:var(--font-mono);font-weight:700;font-size:12px;
 }
-.cmd-strip{
+.cmd-bar{
   background:var(--term-bg);color:var(--term-accent);
-  border-radius:20px;padding:14px 16px;
+  border-radius:18px;padding:13px 15px;border:1px solid var(--md-outline-var);
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
-.cmd-strip code{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;flex:1;min-width:180px}
-.copy-pill{
-  height:36px;padding:0 14px;border-radius:99px;
-  background:rgba(108,232,148,.16);color:var(--term-accent);
-  font-family:var(--font-display);font-weight:700;font-size:12.5px;
-  display:inline-flex;align-items:center;gap:6px;
-  transition:transform .32s var(--ease-spring),background .2s;
+.cmd-bar code{font-family:var(--font-mono);font-size:12px;word-break:break-all;flex:1;min-width:170px}
+.copy-btn{
+  height:34px;padding:0 13px;border-radius:var(--r-pill);
+  background:rgba(var(--md-primary-rgb),.18);color:var(--term-accent);
+  font-family:var(--font-display);font-size:12px;font-weight:700;
+  display:inline-flex;align-items:center;gap:6px;transition:transform .26s var(--md-ease-spring),background-color .2s;
 }
-.copy-pill:hover{transform:scale(1.05);background:rgba(108,232,148,.28)}
+.copy-btn:hover{transform:scale(1.04);background:rgba(var(--md-primary-rgb),.28)}
 
 /* =====================================================================
-   SECTION 6: RELEASE & FAQ
+   SECTION 6: RELEASE & CHANGE FEED
    ===================================================================== */
-.rel-bento{
-  display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;align-items:start;
+.rel-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:stretch}
+.rel-hero-card{
+  position:relative;overflow:hidden;border-radius:var(--r-xl);padding:34px;
+  background:linear-gradient(145deg,var(--md-primary-container) 0%,var(--md-container-low) 110%);
+  color:var(--md-on-primary-container);
+  border:1px solid rgba(var(--md-primary-rgb),.28);
+  display:flex;flex-direction:column;justify-content:space-between;gap:22px;
 }
-.rel-hero{
-  background:var(--c-mint);color:var(--c-mint-ink);
-  border-radius:36px;padding:34px;
+.rel-k{font-family:var(--font-mono);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.rel-ver{font-family:var(--font-display);font-weight:800;font-size:clamp(46px,6vw,70px);line-height:1.02;letter-spacing:-.045em;margin:8px 0 6px}
+.rel-meta{font-size:14px;opacity:.82;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rel-stat-pill{
+  font-family:var(--font-mono);font-size:11.5px;font-weight:700;
+  padding:4px 10px;border-radius:var(--r-pill);background:rgba(0,0,0,.1);
 }
-.rel-hero .r-lbl{font-family:var(--font-mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
-.rel-hero .r-ver{font-family:var(--font-display);font-weight:800;font-size:clamp(46px,6vw,68px);line-height:1.05;letter-spacing:-.04em;margin:10px 0 6px}
-.rel-hero .r-date{font-size:14.5px;opacity:.82;margin-bottom:24px}
-.rel-hero .btn-m3.primary{background:var(--c-mint-ink);color:var(--c-mint)}
-[data-theme="dark"] .rel-hero .btn-m3.primary{background:var(--brand);color:var(--brand-ink)}
-.rel-assets{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+[data-theme="dark"] .rel-stat-pill{background:rgba(255,255,255,.1)}
+.rel-hero-card .btn-md.primary{background:var(--md-on-primary-container);color:var(--md-primary-container);box-shadow:none}
+[data-theme="dark"] .rel-hero-card .btn-md.primary{background:var(--md-primary);color:var(--md-on-primary)}
+
+.feed-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.feed-head h3{font-family:var(--font-display);font-size:18px;font-weight:800}
+.asset-list{display:flex;flex-direction:column;gap:8px}
 .asset-row{
-  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;
-  background:var(--bg-tonal);border:1px solid var(--line);
-  transition:transform .34s var(--ease-spring),border-color .25s;
+  display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  transition:transform .28s var(--md-ease-spring),border-color .2s;
 }
-.asset-row:hover{transform:translateX(5px);border-color:var(--brand)}
-.asset-name{font-family:var(--font-mono);font-size:12.5px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.asset-meta{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.asset-row:hover{transform:translateX(4px);border-color:var(--md-primary)}
+.asset-ic{
+  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:var(--md-primary-container);color:var(--md-on-primary-container);
+}
+.asset-name{font-family:var(--font-mono);font-size:12px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asset-meta{font-family:var(--font-mono);font-size:11px;color:var(--md-on-surface-muted);white-space:nowrap}
 .changelog{
-  margin-top:14px;max-height:260px;overflow-y:auto;padding-right:6px;
-  font-size:13.8px;color:var(--ink-2);line-height:1.65;
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--md-outline-var);
+  max-height:240px;overflow-y:auto;padding-right:6px;
+  font-size:13.5px;color:var(--md-on-surface-var);line-height:1.68;
 }
-.changelog h5{font-family:var(--font-display);color:var(--ink);font-size:15px;margin:12px 0 6px}
-.changelog ul{padding-left:18px}
-.changelog code{font-family:var(--font-mono);font-size:12px;background:var(--bg-tonal);padding:2px 6px;border-radius:6px;color:var(--brand)}
-.changelog a{color:var(--brand);text-decoration:underline}
-
-/* FAQ */
-.faq-list{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-.faq-row{
-  background:var(--bg-elev);border:1px solid var(--line);
-  border-radius:24px;overflow:hidden;
-  transition:background-color var(--t-theme),border-color .25s,border-radius .4s var(--ease-spring);
-}
-.faq-row.open{background:var(--c-iris);color:var(--c-iris-ink);border-color:transparent;border-radius:30px}
-.faq-trigger{
-  width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:20px 24px;text-align:left;font-family:var(--font-display);font-weight:700;font-size:16px;
-}
-.faq-plus{
-  width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
-  background:var(--bg-tonal);transition:transform .42s var(--ease-spring),background-color .25s;
-}
-.faq-row.open .faq-plus{transform:rotate(180deg);background:rgba(255,255,255,.45)}
-[data-theme="dark"] .faq-row.open .faq-plus{background:rgba(0,0,0,.28)}
-.faq-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s var(--ease-soft)}
-.faq-row.open .faq-panel{grid-template-rows:1fr}
-.faq-panel>div{overflow:hidden;min-height:0}
-.faq-panel p{padding:0 24px 20px;font-size:14.5px;opacity:.9;line-height:1.7}
+.changelog h5{font-family:var(--font-display);color:var(--md-on-surface);font-size:14.5px;margin:10px 0 4px}
+.changelog code{font-family:var(--font-mono);font-size:11.5px;background:var(--md-container);padding:2px 6px;border-radius:6px;color:var(--md-primary)}
+.changelog a{color:var(--md-primary);text-decoration:underline}
 
 /* =====================================================================
-   CLOSING CTA & FOOTER
+   SECTION 7: FAQ ACCORDION
    ===================================================================== */
-.closing-card{
-  background:var(--bg-elev);border:1px solid var(--line-strong);
-  border-radius:42px;padding:clamp(36px,6vw,68px);
-  display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;
+.faq-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.faq-item{
+  background:var(--md-container-low);border:1px solid var(--md-outline-var);
+  border-radius:22px;overflow:hidden;
+  transition:border-color .24s,border-radius .34s var(--md-ease-spring),background-color var(--t-theme);
 }
-.closing-card h2{font-family:var(--font-display);font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.03em;max-width:16ch}
-footer{padding:36px 0 108px;border-top:1px solid var(--line);margin-top:40px}
-.foot-in{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2)}
-.foot-links{display:flex;gap:14px;flex-wrap:wrap}
-.foot-links a{font-weight:600;color:var(--ink-2)}
-.foot-links a:hover{color:var(--brand)}
+.faq-item.open{border-color:rgba(var(--md-primary-rgb),.45);border-radius:28px;background:var(--md-container)}
+.faq-btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:19px 22px;text-align:left;font-family:var(--font-display);font-weight:700;font-size:15.5px;
+}
+.faq-q{display:flex;align-items:center;gap:12px}
+.faq-idx{font-family:var(--font-mono);font-size:11.5px;color:var(--md-primary);opacity:.85}
+.faq-ic{
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:var(--md-container);border:1px solid var(--md-outline-var);
+  transition:transform .34s var(--md-ease-spring),background-color .22s,color .22s;
+}
+.faq-item.open .faq-ic{transform:rotate(180deg);background:var(--md-primary-container);color:var(--md-on-primary-container);border-color:transparent}
+.faq-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s var(--md-ease-emph)}
+.faq-item.open .faq-body{grid-template-rows:1fr}
+.faq-body>div{overflow:hidden;min-height:0}
+.faq-body p{padding:0 22px 20px 46px;font-size:14.2px;color:var(--md-on-surface-var);line-height:1.7}
+
+/* =====================================================================
+   CLOSING CTA & STRUCTURED FOOTER
+   ===================================================================== */
+.cta-banner{
+  position:relative;overflow:hidden;border-radius:var(--r-xl);
+  padding:clamp(38px,5.8vw,64px);
+  border:1px solid rgba(var(--md-primary-rgb),.32);
+  background:
+    radial-gradient(600px circle at 10% 0%,rgba(var(--md-primary-rgb),.22),transparent 58%),
+    radial-gradient(500px circle at 95% 100%,rgba(var(--md-accent-2-rgb),.2),transparent 58%),
+    var(--md-container-low);
+  display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap;
+  box-shadow:var(--shadow-md);
+}
+.cta-banner h2{font-family:var(--font-display);font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.035em;max-width:17ch;line-height:1.08}
+.cta-banner p{color:var(--md-on-surface-var);font-size:15px;margin-top:8px;max-width:46ch}
+
+footer{
+  position:relative;z-index:2;
+  border-top:1px solid var(--md-outline-var);
+  margin-top:52px;padding:44px 0 112px;
+  background:var(--glass-bg);backdrop-filter:blur(10px);
+}
+.foot-grid{
+  display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:28px;
+}
+.foot-col h4{font-family:var(--font-display);font-size:13.5px;font-weight:800;margin-bottom:12px}
+.foot-col a{display:block;font-size:13.5px;color:var(--md-on-surface-var);padding:4px 0;transition:color .2s}
+.foot-col a:hover{color:var(--md-primary)}
+.foot-bottom{
+  margin-top:32px;padding-top:20px;border-top:1px solid var(--md-outline-var);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-size:12.5px;color:var(--md-on-surface-muted);
+}
+
+/* =====================================================================
+   FLOATING BOTTOM M3E DOCK (Lagoon Dock)
+   ===================================================================== */
+.dock-wrap{
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);z-index:88;max-width:calc(100vw - 20px);
+}
+.dock{
+  position:relative;display:flex;align-items:center;gap:4px;padding:6px;
+  border-radius:var(--r-pill);
+  background:var(--glass-bg-strong);
+  backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);
+  border:1px solid var(--glass-border);
+  box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-lg);
+}
+.dock-ind{
+  position:absolute;top:6px;bottom:6px;left:6px;width:0;border-radius:var(--r-pill);
+  background:var(--md-primary-container);opacity:0;pointer-events:none;z-index:0;
+  transition:transform .42s var(--md-ease-emph),width .38s var(--md-ease-emph),opacity .2s,background-color var(--t-theme);
+}
+.dock-ind.show{opacity:1}
+.dock-item{
+  position:relative;z-index:1;height:40px;padding:0 15px;border-radius:var(--r-pill);
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  color:var(--md-on-surface-var);white-space:nowrap;
+  transition:color .22s,transform .28s var(--md-ease-spring);
+}
+.dock-item:hover{color:var(--md-on-surface)}
+.dock-item.on{color:var(--md-on-primary-container)}
+.dock-cta{
+  margin-left:3px;height:40px;padding:0 16px;border-radius:var(--r-pill);
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--md-primary);color:var(--md-on-primary);
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  box-shadow:0 4px 16px rgba(var(--md-primary-rgb),.32);
+  transition:transform .3s var(--md-ease-spring);
+}
+.dock-cta:hover{transform:scale(1.04)}
 
 /* Lightbox & Toast */
-.lb{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.84);display:none;place-items:center;padding:20px}
+.lb{position:fixed;inset:0;z-index:140;background:rgba(4,7,6,.88);backdrop-filter:blur(10px);display:none;place-items:center;padding:20px}
 .lb.open{display:grid}
-.lb-box{display:flex;flex-direction:column;align-items:center;gap:14px;animation:lbPop .36s var(--ease-spring)}
-@keyframes lbPop{from{transform:scale(.9);opacity:0}}
-.lb-box img{max-height:74svh;max-width:min(92vw,420px);border-radius:28px;border:2px solid var(--line-strong)}
-.lb-cap{color:#fff;font-family:var(--font-display);font-weight:700}
-.lb-bar{display:flex;align-items:center;gap:14px;color:#fff;font-family:var(--font-mono);font-size:13px}
+.lb-box{display:flex;flex-direction:column;align-items:center;gap:14px;animation:lbIn .3s var(--md-ease-spring)}
+@keyframes lbIn{from{opacity:0;transform:scale(.92)}}
+.lb-box img{max-height:74svh;max-width:min(92vw,420px);border-radius:28px;border:1.5px solid var(--md-outline)}
+.lb-cap{color:#fff;font-family:var(--font-display);font-weight:700;font-size:15px}
+.lb-bar{display:flex;align-items:center;gap:14px;color:#fff;font-family:var(--font-mono);font-size:12.5px}
 .lb-close{position:absolute;top:18px;right:18px}
 
 .toast{
-  position:fixed;left:50%;top:82px;transform:translateX(-50%) translateY(-24px);
-  opacity:0;pointer-events:none;z-index:130;
-  padding:12px 20px;border-radius:99px;
-  background:var(--ink);color:var(--bg);
-  font-family:var(--font-display);font-weight:700;font-size:13.5px;
-  box-shadow:var(--shadow-card);
-  transition:opacity .25s,transform .4s var(--ease-spring);
+  position:fixed;left:50%;top:80px;transform:translateX(-50%) translateY(-20px);
+  opacity:0;pointer-events:none;z-index:150;
+  padding:11px 20px;border-radius:var(--r-pill);
+  background:var(--md-on-surface);color:var(--md-surface);
+  font-family:var(--font-display);font-weight:700;font-size:13px;
+  box-shadow:var(--shadow-lg);transition:opacity .22s,transform .36s var(--md-ease-spring);
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* =====================================================================
    RESPONSIVE
    ===================================================================== */
-@media (max-width:980px){
-  .hero-grid,.arch-bento,.compat-bento,.rel-bento{grid-template-columns:1fr}
-  .hero{padding:92px 0 60px;min-height:auto}
-  .device-stage{margin-top:16px}
-  .fb-1,.fb-2{display:none}
-  .m3-slide{width:clamp(196px,28vw,240px)}
+@media (max-width:1060px){
+  .top-nav{display:none}
 }
-@media (max-width:720px){
-  .dock-item span.txt{display:none}
+@media (max-width:960px){
+  .arch-grid,.compat-grid,.rel-grid{grid-template-columns:1fr}
+  .hero{padding:112px 0 54px}
+  .b-span-7,.b-span-5,.b-span-4{grid-column:span 12}
+  .hero-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .dock-item span.txt,.dock-cta span.txt{display:none}
   .dock-item{padding:0 13px}
-  .dock-cta span.txt{display:none}
-  .dock-cta{padding:0 14px}
-  .hero-specs{grid-template-columns:1fr 1fr}
-  .hero-specs .spec-pill:last-child{grid-column:span 2}
-  .m3-carousel{gap:14px;padding:10px 4px 18px}
-  .m3-slide{width:68vw;max-width:250px}
-  .m3-phone-frame{border-radius:26px;padding:5px}
-  .m3-phone-frame img{border-radius:21px}
+  .dock-cta{padding:0 13px}
+  .m3-slide{width:70vw;max-width:248px}
+  .foot-grid{grid-template-columns:1fr}
+  .faq-body p{padding:0 20px 18px 20px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.12s!important}
-  .s-in{opacity:1;transform:none}
+  .rev{opacity:1;transform:none}
+  .marquee-track{animation:none}
 }
 </style>
 </head>
 <body>
-<div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
+<!-- Ambient Depth Layer -->
+<div class="bg-stage" aria-hidden="true">
+  <div class="bg-glow-a"></div>
+  <div class="bg-glow-b"></div>
+  <div class="bg-grid"></div>
+  <canvas id="ambientCanvas"></canvas>
+</div>
+<div class="scroll-rail" aria-hidden="true"><div class="scroll-fill" id="scrollFill"></div></div>
 
-<!-- MINIMAL TOP BAR -->
+<!-- Floating Glass Topbar -->
 <header class="topbar" id="topbar">
-  <div class="topbar-in">
+  <div class="topbar-capsule">
     <a class="brand-link" href="#top" aria-label="Nyshix">
-      <img class="nyx-logo" src="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png" alt="Nyshix logo">
+      <span class="brand-logo-wrap">
+        <img class="nyx-logo" src="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png" alt="Nyshix logo">
+      </span>
       <span>Nyshix</span>
-      <span class="brand-badge" id="topVer">v1.1.1</span>
+      <span class="ver-pill" id="topVer">v1.1.1</span>
     </a>
+
+    <nav class="top-nav" aria-label="Quick links">
+      <a href="#toolbox" data-nav="toolbox"><span data-vi="Công cụ" data-en="Tools">Công cụ</span></a>
+      <a href="#screens" data-nav="screens"><span data-vi="Ảnh chụp" data-en="Screens">Ảnh chụp</span></a>
+      <a href="#arch" data-nav="arch"><span data-vi="Kiến trúc" data-en="Architecture">Kiến trúc</span></a>
+      <a href="#compat" data-nav="compat"><span data-vi="Tương thích" data-en="Setup">Tương thích</span></a>
+      <a href="#release" data-nav="release"><span data-vi="Phát hành" data-en="Release">Phát hành</span></a>
+    </nav>
+
     <div class="top-spacer"></div>
-    <button class="top-btn" id="langBtn" aria-label="Đổi ngôn ngữ"><span data-ic="globe"></span><span id="langTxt">VI</span></button>
-    <button class="top-btn icon-only" id="themeBtn" aria-label="Đổi giao diện sáng/tối"><span id="themeIc"></span></button>
+
+    <div class="top-actions">
+      <button class="icon-pill sq md-ripple" id="seedBtn" aria-label="Đổi bảng màu M3 Dynamic Color" title="M3 Dynamic Color">
+        <span class="seed-dot-cur" aria-hidden="true"></span>
+      </button>
+      <div class="seed-pop" id="seedPop" role="menu" aria-label="Chọn màu chủ đạo">
+        <button class="seed-swatch on" data-s="emerald" aria-label="Emerald"></button>
+        <button class="seed-swatch" data-s="iris" aria-label="Iris"></button>
+        <button class="seed-swatch" data-s="cyan" aria-label="Cyan"></button>
+        <button class="seed-swatch" data-s="amber" aria-label="Amber"></button>
+      </div>
+      <button class="icon-pill md-ripple" id="langBtn" aria-label="Đổi ngôn ngữ"><span data-ic="globe"></span><span id="langTxt">VI</span></button>
+      <button class="icon-pill sq md-ripple" id="themeBtn" aria-label="Đổi giao diện sáng/tối"><span id="themeIc"></span></button>
+    </div>
   </div>
 </header>
 
 <main id="top">
 <!-- ============================================================
-     1. SPLIT HERO + INTERACTIVE ANDROID PHONE
+     1. HERO — EXPRESSIVE TYPOGRAPHY (CENTERED)
      ============================================================ -->
 <section class="hero">
   <div class="shell hero-grid">
     <div>
-      <div class="hero-kicker s-in show">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span data-vi="MÃ NGUỒN MỞ · ANDROID 7–17" data-en="OPEN SOURCE · ANDROID 7–17">MÃ NGUỒN MỞ · ANDROID 7–17</span>
+      <div class="status-badge">
+        <span class="pulse-orb" aria-hidden="true"></span>
+        <span data-vi="MÃ NGUỒN MỞ · ANDROID 7–17 · MATERIAL 3 EXPRESSIVE" data-en="OPEN SOURCE · ANDROID 7–17 · MATERIAL 3 EXPRESSIVE">MÃ NGUỒN MỞ · ANDROID 7–17 · MATERIAL 3 EXPRESSIVE</span>
       </div>
-      <h1 class="hero-title s-in show">
+
+      <h1 class="hero-title">
         <span data-vi="Kiểm soát" data-en="Control">Kiểm soát</span><br>
-        <span class="accent"><span data-vi="Android." data-en="Android.">Android.</span><span class="morph-mark" aria-hidden="true"></span></span>
+        <span class="hero-grad"><span data-vi="Android." data-en="Android.">Android.</span><span class="morph-shape" aria-hidden="true"></span></span>
       </h1>
-      <p class="hero-lead s-in show" data-vi="Nyshix kết hợp lõi Rust siêu nhẹ, cầu nối Binder tương thích Shizuku và bộ công cụ hệ thống thực chiến trong trải nghiệm Material 3 Expressive." data-en="Nyshix unites a lightweight Rust core, Shizuku-compatible Binder bridge, and practical system tools inside a Material 3 Expressive experience.">Nyshix kết hợp lõi Rust siêu nhẹ, cầu nối Binder tương thích Shizuku và bộ công cụ hệ thống thực chiến trong trải nghiệm Material 3 Expressive.</p>
-      <div class="hero-actions s-in show">
-        <a class="btn-m3 primary" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener">
+
+      <p class="hero-lead" data-vi="Nyshix kết hợp lõi Rust siêu nhẹ, cầu nối Binder tương thích Shizuku và bộ công cụ hệ thống thực chiến — thiết kế sắc nét theo tinh thần Material 3 Expressive." data-en="Nyshix unites a lightweight Rust core, Shizuku-compatible Binder bridge, and practical system tools — crafted with Material 3 Expressive precision.">Nyshix kết hợp lõi Rust siêu nhẹ, cầu nối Binder tương thích Shizuku và bộ công cụ hệ thống thực chiến — thiết kế sắc nét theo tinh thần Material 3 Expressive.</p>
+
+      <div class="hero-cta-row">
+        <a class="btn-md primary md-ripple" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener">
           <span data-ic="download"></span>
           <span data-vi="Tải APK mới nhất" data-en="Download latest APK">Tải APK mới nhất</span>
         </a>
-        <a class="btn-m3 tonal" href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener">
+        <a class="btn-md glass md-ripple" href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener">
           <span data-ic="github"></span>
           <span>GitHub</span>
+          <span data-ic="external"></span>
         </a>
       </div>
-      <div class="hero-specs s-in show">
-        <div class="spec-pill"><div class="spec-k">Engine</div><div class="spec-v">Rust Core</div></div>
-        <div class="spec-pill"><div class="spec-k">Bridge</div><div class="spec-v">Shizuku API</div></div>
-        <div class="spec-pill"><div class="spec-k">ABI</div><div class="spec-v">ARM · x86_64</div></div>
+
+      <div class="hero-metrics">
+        <div class="metric-plate"><div class="m-k">Core Engine</div><div class="m-v">Rust Native</div></div>
+        <div class="metric-plate"><div class="m-k">Binder IPC</div><div class="m-v">Shizuku API</div></div>
+        <div class="metric-plate"><div class="m-k">Target OS</div><div class="m-v">Android 7–17</div></div>
+        <div class="metric-plate"><div class="m-k">ABI Builds</div><div class="m-v">ARM · x86_64</div></div>
       </div>
     </div>
 
-    <!-- Interactive Phone Preview -->
-    <div class="device-stage" id="deviceStage">
-      <div class="float-badge fb-1" id="fb1"><span data-ic="shield"></span><span data-vi="Không cần Root*" data-en="Rootless ready*">Không cần Root*</span></div>
-      <div class="float-badge fb-2" id="fb2"><span data-ic="bolt"></span><span>UID 2000 · Shell</span></div>
-      <div class="device-frame" id="deviceFrame">
-        <div class="device-screen">
-          <div class="dev-status"><span>22:50</span><span class="dev-island"></span><span>5G</span></div>
-          <div class="dev-body">
-            <!-- Tab 0: Home -->
-            <div class="dev-view on" data-dev="0">
-              <div class="dev-hdr"><h3>Nyshix</h3><span class="dev-chip">● ACTIVE</span></div>
-              <div class="dev-card accent">
-                <div class="dev-label" data-vi="TRẠNG THÁI DỊCH VỤ" data-en="SERVICE STATUS">TRẠNG THÁI DỊCH VỤ</div>
-                <div class="dev-val" data-vi="Server đang chạy" data-en="Server running">Server đang chạy</div>
-              </div>
-              <div class="dev-grid-2">
-                <div class="dev-card"><div class="dev-label">UID</div><div class="dev-val">2000</div></div>
-                <div class="dev-card"><div class="dev-label">Binder</div><div class="dev-val">Ready</div></div>
-              </div>
-              <div class="dev-row"><div>Termux<small>com.termux</small></div><span class="dev-pill-ok">GRANTED</span></div>
-              <div class="dev-row"><div>AppOps<small>system.toolbox</small></div><span class="dev-pill-ok">SHIZUKU</span></div>
-            </div>
-            <!-- Tab 1: Apps -->
-            <div class="dev-view" data-dev="1">
-              <div class="dev-hdr"><h3 data-vi="Ứng dụng" data-en="Apps">Ứng dụng</h3><span class="dev-chip">128</span></div>
-              <div class="dev-card iris">
-                <div class="dev-label" data-vi="ĐIỀU KHIỂN" data-en="CONTROLS">ĐIỀU KHIỂN</div>
-                <div class="dev-val">Freeze · Hide</div>
-              </div>
-              <div class="dev-row"><div>Nyshix<small>io.nyshix.manager</small></div><span class="dev-pill-ok">CORE</span></div>
-              <div class="dev-row"><div>MT Manager<small>bin.mt.plus</small></div><span class="dev-pill-ok">ALLOW</span></div>
-              <div class="dev-row"><div>Shizuku API<small>moe.shizuku.api</small></div><span class="dev-pill-ok">COMPAT</span></div>
-            </div>
-            <!-- Tab 2: Shell -->
-            <div class="dev-view" data-dev="2">
-              <div class="dev-hdr"><h3>ADB Shell</h3><span class="dev-chip">TTY</span></div>
-              <div class="dev-term">
-                <div><span class="p">$</span> getprop ro.build.version.release</div>
-                <div>14</div>
-                <div style="margin-top:6px"><span class="p">$</span> wm density</div>
-                <div>Physical density: 440</div>
-                <div style="margin-top:6px"><span class="p">$</span> id</div>
-                <div>uid=2000(shell) gid=2000(shell)</div>
-                <div style="margin-top:6px"><span class="p">$</span> _</div>
-              </div>
-            </div>
-            <!-- Tab 3: Diag -->
-            <div class="dev-view" data-dev="3">
-              <div class="dev-hdr"><h3 data-vi="Chẩn đoán" data-en="System">Chẩn đoán</h3><span class="dev-chip">LIVE</span></div>
-              <div class="dev-card sky">
-                <div class="dev-label">SELinux</div>
-                <div class="dev-val">Enforcing</div>
-              </div>
-              <div class="dev-card">
-                <div class="dev-label">CPU · 8 CORES</div>
-                <div class="dev-val">32%</div>
-                <div class="dev-bar"><span style="width:32%"></span></div>
-              </div>
-              <div class="dev-card">
-                <div class="dev-label">RAM · 4.8 / 8.0 GB</div>
-                <div class="dev-val">60%</div>
-                <div class="dev-bar"><span style="width:60%"></span></div>
-              </div>
-            </div>
-          </div>
-          <nav class="dev-nav" aria-label="Interactive phone tabs">
-            <button class="dev-tab on" data-dev-tab="0" aria-label="Home"><span data-ic="grid"></span></button>
-            <button class="dev-tab" data-dev-tab="1" aria-label="Apps"><span data-ic="shield"></span></button>
-            <button class="dev-tab" data-dev-tab="2" aria-label="Shell"><span data-ic="terminal"></span></button>
-            <button class="dev-tab" data-dev-tab="3" aria-label="Diagnostics"><span data-ic="activity"></span></button>
-          </nav>
-        </div>
-      </div>
-      <p class="demo-note">
-        <span data-vi="* Giao diện demo chỉ mang tính minh hoạ." data-en="* Interactive preview is illustrative only.">* Giao diện demo chỉ mang tính minh hoạ.</span>
-        <a href="#screens" data-vi="Xem screenshot thực tế bên dưới ↓" data-en="See real screenshots below ↓">Xem screenshot thực tế bên dưới ↓</a>
-      </p>
-    </div>
   </div>
 </section>
 
+<!-- Kinetic Ticker Ribbon -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="mq-item"><i></i>RUST CORE ENGINE</span>
+    <span class="mq-item"><i></i>SHIZUKU BINDER API</span>
+    <span class="mq-item"><i></i>ANDROID 7 – 17</span>
+    <span class="mq-item"><i></i>WIRELESS DEBUGGING</span>
+    <span class="mq-item"><i></i>APPOPS &amp; FREEZE</span>
+    <span class="mq-item"><i></i>UID 2000 ADB SHELL</span>
+    <span class="mq-item"><i></i>MATERIAL 3 EXPRESSIVE</span>
+    <span class="mq-item"><i></i>ARM64 · ARM32 · x86_64</span>
+    <!-- Duplicate for seamless loop -->
+    <span class="mq-item"><i></i>RUST CORE ENGINE</span>
+    <span class="mq-item"><i></i>SHIZUKU BINDER API</span>
+    <span class="mq-item"><i></i>ANDROID 7 – 17</span>
+    <span class="mq-item"><i></i>WIRELESS DEBUGGING</span>
+    <span class="mq-item"><i></i>APPOPS &amp; FREEZE</span>
+    <span class="mq-item"><i></i>UID 2000 ADB SHELL</span>
+    <span class="mq-item"><i></i>MATERIAL 3 EXPRESSIVE</span>
+    <span class="mq-item"><i></i>ARM64 · ARM32 · x86_64</span>
+  </div>
+</div>
+
 <!-- ============================================================
-     2. HORIZONTAL SWIPE DECK — TOOLBOX
+     2. SYSTEM TOOLBOX — ASYMMETRIC BENTO + SWIPE DECK TOGGLE
      ============================================================ -->
 <section class="band" id="toolbox">
   <div class="shell">
-    <div class="sec-top">
-      <div class="s-in">
-        <div class="sec-tag"><span data-ic="grid"></span><span data-vi="Bộ công cụ hệ thống" data-en="System Toolbox">Bộ công cụ hệ thống</span></div>
-        <h2 class="sec-h2" data-vi="Vuốt ngang để khám phá." data-en="Swipe across to explore.">Vuốt ngang để khám phá.</h2>
-        <p class="sec-sub" data-vi="Kéo trực tiếp bằng tay, dùng trackpad hoặc bấm mũi tên để duyệt từng công cụ với lực kéo đàn hồi." data-en="Drag directly, use a trackpad, or tap arrows to glide through each tool with elastic physics.">Kéo trực tiếp bằng tay, dùng trackpad hoặc bấm mũi tên để duyệt từng công cụ với lực kéo đàn hồi.</p>
+    <div class="sec-head rev">
+      <div>
+        <div class="sec-kicker"><span data-ic="grid"></span><span data-vi="Bộ công cụ hệ thống" data-en="System Toolbox">Bộ công cụ hệ thống</span></div>
+        <h2 class="sec-title" data-vi="Thực chiến ngay từ từng thẻ." data-en="Built for real system control.">Thực chiến ngay từ từng thẻ.</h2>
+        <p class="sec-sub" data-vi="Chuyển giữa chế độ Bento tương tác hoặc vuốt ngang đàn hồi để khám phá 6 công cụ cốt lõi." data-en="Switch between the interactive Bento layout or elastic Swipe Deck to explore all 6 core utilities.">Chuyển giữa chế độ Bento tương tác hoặc vuốt ngang đàn hồi để khám phá 6 công cụ cốt lõi.</p>
       </div>
-      <div class="deck-controls s-in">
-        <span class="deck-counter" id="deckCounter">01 / 06</span>
-        <button class="round-btn" id="deckPrev" aria-label="Trước"><span data-ic="chevL"></span></button>
-        <button class="round-btn" id="deckNext" aria-label="Tiếp"><span data-ic="chevR"></span></button>
+      <div class="seg-ctrl" role="tablist" aria-label="View mode">
+        <button class="seg-btn on" id="modeBento" type="button"><span data-ic="grid"></span><span>Bento</span></button>
+        <button class="seg-btn" id="modeDeck" type="button"><span data-ic="chevR"></span><span>Deck</span></button>
       </div>
     </div>
 
-    <div class="deck-viewport" id="deckViewport">
-      <div class="deck-track" id="deckTrack">
-        <article class="f-card c-mint">
-          <div class="f-top"><span class="f-ic"><span data-ic="grid"></span></span><span class="f-num">01</span></div>
-          <div>
-            <h3 data-vi="Quản lý ứng dụng" data-en="App Manager">Quản lý ứng dụng</h3>
-            <p data-vi="Liệt kê toàn bộ app theo package và UID. Hỗ trợ Force Stop, Freeze, Clear Data và Hide/Unhide trên Android 11+." data-en="Inspect installed packages and UIDs. Force stop, freeze, clear data, and hide or unhide apps on Android 11+.">Liệt kê toàn bộ app theo package và UID. Hỗ trợ Force Stop, Freeze, Clear Data và Hide/Unhide trên Android 11+.</p>
-            <div class="f-tags"><span class="f-tag">Force Stop</span><span class="f-tag">Freeze</span><span class="f-tag">Hide/Unhide</span></div>
+    <!-- Bento Grid View -->
+    <div class="bento-grid rev" id="bentoGrid">
+      <!-- 01 App Manager (Span 7) -->
+      <article class="spot-card b-card b-span-7">
+        <div>
+          <div class="b-head">
+            <span class="b-ic"><span data-ic="grid"></span></span>
+            <span class="b-num">01 / APP</span>
           </div>
-        </article>
-        <article class="f-card c-iris">
-          <div class="f-top"><span class="f-ic"><span data-ic="shield"></span></span><span class="f-num">02</span></div>
-          <div>
-            <h3 data-vi="Quản lý quyền Shizuku" data-en="Permission Manager">Quản lý quyền Shizuku</h3>
-            <p data-vi="Theo dõi từng ứng dụng kết nối qua Binder tương thích Shizuku — cấp hoặc thu hồi quyền ngay lập tức." data-en="Monitor every app requesting Shizuku-compatible Binder access — grant or revoke permissions instantly.">Theo dõi từng ứng dụng kết nối qua Binder tương thích Shizuku — cấp hoặc thu hồi quyền ngay lập tức.</p>
-            <div class="f-tags"><span class="f-tag">Grant</span><span class="f-tag">Revoke</span><span class="f-tag">Binder IPC</span></div>
+          <h3 data-vi="Quản lý ứng dụng" data-en="App Manager">Quản lý ứng dụng</h3>
+          <p data-vi="Liệt kê toàn bộ gói theo package và UID. Hỗ trợ Force Stop, Freeze, Clear Data và Hide/Unhide trên Android 11+." data-en="Inspect installed packages and UIDs. Force stop, freeze, clear data, and hide or unhide apps on Android 11+.">Liệt kê toàn bộ gói theo package và UID. Hỗ trợ Force Stop, Freeze, Clear Data và Hide/Unhide trên Android 11+.</p>
+          <div class="b-tags"><span class="b-tag">Force Stop</span><span class="b-tag">Freeze</span><span class="b-tag">Hide / Unhide</span></div>
+        </div>
+        <div class="micro-box">
+          <div class="micro-row">
+            <div>com.termux<small>UID 10248 · User App</small></div>
+            <div class="micro-actions">
+              <button class="m-act on" data-app-state type="button">Active</button>
+              <button class="m-act warn" data-app-state type="button">Freeze</button>
+            </div>
           </div>
-        </article>
-        <article class="f-card c-sun">
-          <div class="f-top"><span class="f-ic"><span data-ic="terminal"></span></span><span class="f-num">03</span></div>
-          <div>
-            <h3>ADB Shell Terminal</h3>
-            <p data-vi="Thực thi lệnh shell quyền UID 2000 trực tiếp trong ứng dụng cùng lịch sử lệnh để tái sử dụng nhanh." data-en="Execute UID 2000 shell commands right inside the app with quick command history recall.">Thực thi lệnh shell quyền UID 2000 trực tiếp trong ứng dụng cùng lịch sử lệnh để tái sử dụng nhanh.</p>
-            <div class="f-tags"><span class="f-tag">Shell</span><span class="f-tag">History</span><span class="f-tag">UID 2000</span></div>
+          <div class="micro-row">
+            <div>com.vendor.analytics<small>UID 10094 · System</small></div>
+            <div class="micro-actions">
+              <button class="m-act" data-app-state type="button">Show</button>
+              <button class="m-act deny on" data-app-state type="button">Hide</button>
+            </div>
           </div>
-        </article>
-        <article class="f-card c-sky">
-          <div class="f-top"><span class="f-ic"><span data-ic="activity"></span></span><span class="f-num">04</span></div>
-          <div>
-            <h3 data-vi="Chẩn đoán hệ thống" data-en="System Diagnostics">Chẩn đoán hệ thống</h3>
-            <p data-vi="Đọc thông số CPU, RAM, phiên bản kernel và trạng thái SELinux rõ ràng ngay trên thiết bị." data-en="Check live CPU, RAM, kernel version, and SELinux mode straight from your device.">Đọc thông số CPU, RAM, phiên bản kernel và trạng thái SELinux rõ ràng ngay trên thiết bị.</p>
-            <div class="f-tags"><span class="f-tag">CPU</span><span class="f-tag">RAM</span><span class="f-tag">SELinux</span></div>
+        </div>
+      </article>
+
+      <!-- 02 Shizuku Permissions (Span 5) -->
+      <article class="spot-card b-card b-span-5">
+        <div>
+          <div class="b-head">
+            <span class="b-ic iris"><span data-ic="shield"></span></span>
+            <span class="b-num">02 / IPC</span>
           </div>
-        </article>
-        <article class="f-card c-rose">
-          <div class="f-top"><span class="f-ic"><span data-ic="frame"></span></span><span class="f-num">05</span></div>
-          <div>
-            <h3 data-vi="Mật độ hiển thị (DPI)" data-en="Display Density">Mật độ hiển thị (DPI)</h3>
-            <p data-vi="Điều chỉnh tỷ lệ hiển thị màn hình nhanh chóng để tối ưu không gian nội dung theo ý muốn." data-en="Tune display scaling (DPI) quickly to get the exact screen density you want.">Điều chỉnh tỷ lệ hiển thị màn hình nhanh chóng để tối ưu không gian nội dung theo ý muốn.</p>
-            <div class="f-tags"><span class="f-tag">DPI</span><span class="f-tag">Display</span></div>
+          <h3 data-vi="Quản lý quyền Shizuku" data-en="Permission Manager">Quản lý quyền Shizuku</h3>
+          <p data-vi="Theo dõi từng ứng dụng kết nối qua Binder tương thích Shizuku — cấp hoặc thu hồi quyền tức thì." data-en="Monitor every app requesting Shizuku-compatible Binder access — grant or revoke immediately.">Theo dõi từng ứng dụng kết nối qua Binder tương thích Shizuku — cấp hoặc thu hồi quyền tức thì.</p>
+        </div>
+        <div class="micro-box">
+          <div class="micro-row">
+            <div>Termux API<small>moe.shizuku.api</small></div>
+            <button class="m3-sw on" type="button" aria-label="Toggle permission"><span></span></button>
           </div>
-        </article>
-        <article class="f-card c-teal">
-          <div class="f-top"><span class="f-ic"><span data-ic="ops"></span></span><span class="f-num">06</span></div>
-          <div>
-            <h3>AppOps</h3>
-            <p data-vi="Kiểm soát sâu từng quyền hoạt động nội bộ (app operations) cho từng ứng dụng được cài đặt." data-en="Granular per-app operations control built right into Nyshix's system toolbox.">Kiểm soát sâu từng quyền hoạt động nội bộ (app operations) cho từng ứng dụng được cài đặt.</p>
-            <div class="f-tags"><span class="f-tag">Per-app</span><span class="f-tag">Operations</span></div>
+          <div class="micro-row">
+            <div>AppOps Client<small>rikka.appops</small></div>
+            <button class="m3-sw on" type="button" aria-label="Toggle permission"><span></span></button>
           </div>
-        </article>
-      </div>
+        </div>
+      </article>
+
+      <!-- 03 ADB Shell (Span 5) -->
+      <article class="spot-card b-card b-span-5">
+        <div>
+          <div class="b-head">
+            <span class="b-ic sun"><span data-ic="terminal"></span></span>
+            <span class="b-num">03 / TTY</span>
+          </div>
+          <h3>ADB Shell Terminal</h3>
+          <p data-vi="Thực thi lệnh shell quyền UID 2000 trực tiếp trong ứng dụng cùng lịch sử lệnh nhanh." data-en="Execute UID 2000 shell commands right inside the app with quick command history recall.">Thực thi lệnh shell quyền UID 2000 trực tiếp trong ứng dụng cùng lịch sử lệnh nhanh.</p>
+        </div>
+        <div class="micro-term">
+          <div><span class="p">nyshix$</span> id</div>
+          <div><span class="d">uid=2000(shell) gid=2000(shell)</span></div>
+          <div><span class="p">nyshix$</span> pm list packages | grep nyshix</div>
+          <div>package:io.nyshix.manager</div>
+        </div>
+      </article>
+
+      <!-- 04 Diagnostics (Span 7) -->
+      <article class="spot-card b-card b-span-7">
+        <div>
+          <div class="b-head">
+            <span class="b-ic sky"><span data-ic="activity"></span></span>
+            <span class="b-num">04 / DIAG</span>
+          </div>
+          <h3 data-vi="Chẩn đoán hệ thống" data-en="System Diagnostics">Chẩn đoán hệ thống</h3>
+          <p data-vi="Đọc thông số CPU, RAM, phiên bản kernel và trạng thái SELinux rõ ràng ngay trên thiết bị." data-en="Check live CPU, RAM, kernel version, and SELinux mode straight from your device.">Đọc thông số CPU, RAM, phiên bản kernel và trạng thái SELinux rõ ràng ngay trên thiết bị.</p>
+        </div>
+        <div class="micro-box">
+          <div class="diag-flex">
+            <svg class="gauge-svg" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="var(--md-container-highest)" stroke-width="8"/>
+              <circle id="bGaugeArc" cx="40" cy="40" r="32" fill="none" stroke="var(--md-primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="136" transform="rotate(-90 40 40)"/>
+              <text x="40" y="45" text-anchor="middle" fill="var(--md-on-surface)" font-family="JetBrains Mono,monospace" font-size="14" font-weight="700" id="bGaugeTxt">32%</text>
+            </svg>
+            <div class="diag-bars">
+              <div><div class="d-bar-lbl"><span>CPU Load</span><span id="bCpuV">32%</span></div><div class="p-bar"><i id="bCpuBar" style="width:32%"></i></div></div>
+              <div><div class="d-bar-lbl"><span>Memory (4.8/8.0 GB)</span><span>60%</span></div><div class="p-bar"><i style="width:60%"></i></div></div>
+              <div><div class="d-bar-lbl"><span>SELinux</span><span style="color:var(--md-primary);font-weight:700">Enforcing</span></div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 Display Density DPI (Span 6) -->
+      <article class="spot-card b-card" style="grid-column:span 6">
+        <div>
+          <div class="b-head">
+            <span class="b-ic rose"><span data-ic="frame"></span></span>
+            <span class="b-num">05 / DPI</span>
+          </div>
+          <h3 data-vi="Mật độ hiển thị (DPI)" data-en="Display Density">Mật độ hiển thị (DPI)</h3>
+          <p data-vi="Điều chỉnh tỷ lệ hiển thị màn hình nhanh chóng để tối ưu không gian nội dung." data-en="Tune display scaling (DPI) quickly to dial in your ideal workspace density.">Điều chỉnh tỷ lệ hiển thị màn hình nhanh chóng để tối ưu không gian nội dung.</p>
+        </div>
+        <div class="micro-box">
+          <div class="d-bar-lbl"><span>wm density</span><strong id="dpiVal" style="color:var(--md-primary)">420 dpi</strong></div>
+          <input class="dpi-slider" id="dpiSlider" type="range" min="320" max="560" step="10" value="420" aria-label="Thử mật độ hiển thị DPI">
+          <div class="dpi-preview">
+            <span class="dpi-sample" id="dpiSample" style="font-size:15px">Nyshix M3E</span>
+            <span class="b-tag" id="dpiScale">1.00×</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06 AppOps (Span 6) -->
+      <article class="spot-card b-card" style="grid-column:span 6">
+        <div>
+          <div class="b-head">
+            <span class="b-ic"><span data-ic="ops"></span></span>
+            <span class="b-num">06 / OPS</span>
+          </div>
+          <h3>AppOps</h3>
+          <p data-vi="Kiểm soát sâu từng quyền hoạt động nội bộ (app operations) cho từng ứng dụng cài đặt." data-en="Granular per-app operations control built right into Nyshix's system toolbox.">Kiểm soát sâu từng quyền hoạt động nội bộ (app operations) cho từng ứng dụng cài đặt.</p>
+        </div>
+        <div class="micro-box">
+          <div class="micro-row">
+            <div>RUN_IN_BACKGROUND</div>
+            <div class="micro-actions" data-ops-group>
+              <button class="m-act on" type="button">Allow</button>
+              <button class="m-act warn" type="button">Ignore</button>
+              <button class="m-act deny" type="button">Deny</button>
+            </div>
+          </div>
+          <div class="micro-row">
+            <div>READ_CLIPBOARD</div>
+            <div class="micro-actions" data-ops-group>
+              <button class="m-act" type="button">Allow</button>
+              <button class="m-act warn on" type="button">Ignore</button>
+              <button class="m-act deny" type="button">Deny</button>
+            </div>
+          </div>
+        </div>
+      </article>
     </div>
-    <div class="deck-rail" aria-hidden="true"><div class="deck-rail-fill" id="deckRailFill"></div></div>
+
+    <!-- Optional Elastic Swipe Deck Mode -->
+    <div class="deck-mode" id="deckMode">
+      <div class="deck-controls">
+        <span class="deck-counter" id="deckCounter">01 / 06</span>
+        <button class="round-btn" id="deckPrev" type="button" aria-label="Trước"><span data-ic="chevL"></span></button>
+        <button class="round-btn" id="deckNext" type="button" aria-label="Tiếp"><span data-ic="chevR"></span></button>
+      </div>
+      <div class="deck-viewport" id="deckViewport">
+        <div class="deck-track" id="deckTrack"></div>
+      </div>
+      <div class="deck-rail" aria-hidden="true"><div class="deck-rail-fill" id="deckRailFill"></div></div>
+    </div>
   </div>
 </section>
 
 <!-- ============================================================
-     3. M3E EXPANDING CAROUSEL — REAL SCREENSHOTS
+     3. REAL SCREENSHOTS — EDITORIAL FOLIO CAROUSEL
      ============================================================ -->
 <section class="band" id="screens">
   <div class="shell">
-    <div class="sec-top">
-      <div class="s-in">
-        <div class="sec-tag"><span data-ic="image"></span><span data-vi="Ảnh chụp thực tế" data-en="Real Screenshots">Ảnh chụp thực tế</span></div>
-        <h2 class="sec-h2" data-vi="Carousel kiểu Material 3." data-en="Material 3 Carousel.">Carousel kiểu Material 3.</h2>
-        <p class="sec-sub" data-vi="Chạm hoặc vuốt ngang để mở rộng từng màn hình — dữ liệu tải trực tiếp từ thư mục screenshots/ trên GitHub." data-en="Tap or swipe horizontally to expand each screen — loaded directly from screenshots/ on GitHub.">Chạm hoặc vuốt ngang để mở rộng từng màn hình — dữ liệu tải trực tiếp từ thư mục screenshots/ trên GitHub.</p>
+    <div class="sec-head rev">
+      <div>
+        <div class="sec-kicker"><span data-ic="image"></span><span data-vi="Ảnh chụp thực tế" data-en="Real Screenshots">Ảnh chụp thực tế</span></div>
+        <h2 class="sec-title" data-vi="Giao diện thật trên thiết bị." data-en="Real device screenshots.">Giao diện thật trên thiết bị.</h2>
+        <p class="sec-sub" data-vi="Chạm hoặc vuốt ngang để mở rộng từng màn hình — tải trực tiếp từ thư mục screenshots/ trên GitHub." data-en="Tap or swipe horizontally to expand each screen — synced directly from screenshots/ on GitHub.">Chạm hoặc vuốt ngang để mở rộng từng màn hình — tải trực tiếp từ thư mục screenshots/ trên GitHub.</p>
       </div>
     </div>
 
-    <div class="shots-box s-in">
-      <div class="shots-toolbar">
-        <div class="shots-active-pill"><b id="shotCountPill">01 / 05</b><span id="shotNamePill">Home</span></div>
-        <div class="shots-nav-group">
-          <button class="round-btn" id="shotPrev" aria-label="Ảnh trước"><span data-ic="chevL"></span></button>
-          <button class="round-btn" id="shotNext" aria-label="Ảnh tiếp"><span data-ic="chevR"></span></button>
-          <button class="round-btn" id="shotZoom" aria-label="Phóng to ảnh"><span data-ic="external"></span></button>
+    <div class="shots-shell rev">
+      <div class="shots-bar">
+        <div class="folio-plate"><b id="shotCountPill">01 / 05</b><span id="shotNamePill">Home</span></div>
+        <div class="folio-actions">
+          <button class="round-btn" id="shotPrev" type="button" aria-label="Ảnh trước"><span data-ic="chevL"></span></button>
+          <button class="round-btn" id="shotNext" type="button" aria-label="Ảnh tiếp"><span data-ic="chevR"></span></button>
+          <button class="round-btn" id="shotZoom" type="button" aria-label="Phóng to"><span data-ic="external"></span></button>
         </div>
       </div>
       <div class="m3-carousel" id="m3Carousel" role="region" aria-label="Nyshix screenshot carousel"></div>
       <div class="shots-dots" id="shotsDots"></div>
-      <div class="shots-meta">
+      <div class="shots-foot">
         <span id="shotsStatus">…</span>
         <a href="https://github.com/sangdzai2012-bot/Nyshix/tree/main/screenshots" target="_blank" rel="noopener">
-          <span data-vi="Xem trên GitHub" data-en="View on GitHub">Xem trên GitHub</span>
+          <span data-vi="Mở thư mục screenshots trên GitHub" data-en="Open screenshots on GitHub">Mở thư mục screenshots trên GitHub</span>
           <span data-ic="external"></span>
         </a>
       </div>
@@ -1176,46 +1459,63 @@ footer{padding:36px 0 108px;border-top:1px solid var(--line);margin-top:40px}
 </section>
 
 <!-- ============================================================
-     4. INTERACTIVE ARCHITECTURE + MINI SHELL PLAYGROUND
+     4. INTERACTIVE ARCHITECTURE + STUDIO SHELL PLAYGROUND
      ============================================================ -->
 <section class="band" id="arch">
   <div class="shell">
-    <div class="sec-top">
-      <div class="s-in">
-        <div class="sec-tag"><span data-ic="layers"></span><span data-vi="Kiến trúc & Shell" data-en="Architecture & Shell">Kiến trúc &amp; Shell</span></div>
-        <h2 class="sec-h2" data-vi="Ba tầng rõ ràng. Một lõi Rust." data-en="Three layers. One Rust core.">Ba tầng rõ ràng. Một lõi Rust.</h2>
+    <div class="sec-head rev">
+      <div>
+        <div class="sec-kicker"><span data-ic="layers"></span><span data-vi="Kiến trúc & Shell" data-en="Architecture & Shell">Kiến trúc &amp; Shell</span></div>
+        <h2 class="sec-title" data-vi="Ba tầng rõ ràng. Một lõi Rust." data-en="Three layers. One Rust core.">Ba tầng rõ ràng. Một lõi Rust.</h2>
       </div>
     </div>
 
-    <div class="arch-bento">
-      <div class="arch-stack-card s-in">
-        <button class="arch-layer on" data-layer="l3">
-          <span class="al-badge">L3</span>
-          <div class="al-txt"><h3>Jetpack Compose UI</h3><p>Kotlin · Material 3 Expressive</p></div>
-        </button>
-        <button class="arch-layer" data-layer="l2">
-          <span class="al-badge">L2</span>
-          <div class="al-txt"><h3>Android Bridge</h3><p>Foreground Service · Shizuku Binder</p></div>
-        </button>
-        <button class="arch-layer" data-layer="l1">
-          <span class="al-badge">L1</span>
-          <div class="al-txt"><h3>Nyshix Rust Core</h3><p>ADB Engine · Pairing · Shell</p></div>
-        </button>
-        <div class="arch-detail" id="archDetail"></div>
+    <div class="arch-grid">
+      <div class="spot-card arch-panel rev">
+        <div class="layer-stack">
+          <button class="arch-node on" data-layer="l3" type="button">
+            <span class="node-code">L3</span>
+            <div class="node-txt"><h3>Jetpack Compose UI</h3><p>Kotlin · Material 3 Expressive</p></div>
+            <span class="node-pill">UI</span>
+          </button>
+          <div class="flow-line" aria-hidden="true"></div>
+          <button class="arch-node" data-layer="l2" type="button">
+            <span class="node-code">L2</span>
+            <div class="node-txt"><h3>Android Bridge</h3><p>Foreground Service · Shizuku Binder</p></div>
+            <span class="node-pill">IPC</span>
+          </button>
+          <div class="flow-line" aria-hidden="true"></div>
+          <button class="arch-node" data-layer="l1" type="button">
+            <span class="node-code">L1</span>
+            <div class="node-txt"><h3>Nyshix Rust Core</h3><p>ADB Engine · Pairing · Shell</p></div>
+            <span class="node-pill">CORE</span>
+          </button>
+        </div>
+        <div class="arch-info" id="archInfo"></div>
       </div>
 
-      <div class="shell-card s-in">
-        <div class="shell-top">
-          <div class="shell-dots"><i></i><i></i><i></i></div>
-          <span class="shell-title">nyshix-shell — UID 2000</span>
+      <div class="studio-shell rev">
+        <div class="sh-head">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="sh-dots"><i></i><i></i><i></i></div>
+            <span class="sh-title">nyshix-shell — UID 2000 (demo)</span>
+          </div>
+          <div class="sh-btns">
+            <button class="sh-mini-btn" id="shCopy" type="button">Copy</button>
+            <button class="sh-mini-btn" id="shClear" type="button">Clear</button>
+          </div>
         </div>
-        <div class="shell-out" id="shellOut"><span class="dim"># Chạm một lệnh mẫu bên dưới để xem mô phỏng kết quả</span>
-<span class="cmd">$ </span></div>
-        <div class="shell-presets">
-          <button class="preset-btn" data-cmd="id">id</button>
-          <button class="preset-btn" data-cmd="wm density">wm density</button>
-          <button class="preset-btn" data-cmd="pm list packages | grep nyshix">pm list</button>
-          <button class="preset-btn" data-cmd="getprop ro.build.version.release">getprop</button>
+        <div class="sh-log" id="shLog"></div>
+        <form class="sh-input-row" id="shForm" autocomplete="off">
+          <span class="sh-prompt">$</span>
+          <input class="sh-input" id="shInput" type="text" placeholder="Gõ help, id, wm density, getprop, clear..." aria-label="Shell command input">
+        </form>
+        <div class="sh-presets">
+          <button class="preset-pill" type="button" data-cmd="help">help</button>
+          <button class="preset-pill" type="button" data-cmd="id">id</button>
+          <button class="preset-pill" type="button" data-cmd="wm density">wm density</button>
+          <button class="preset-pill" type="button" data-cmd="pm list packages | grep nyshix">pm list</button>
+          <button class="preset-pill" type="button" data-cmd="getprop ro.build.version.release">getprop</button>
         </div>
       </div>
     </div>
@@ -1223,42 +1523,43 @@ footer{padding:36px 0 108px;border-top:1px solid var(--line);margin-top:40px}
 </section>
 
 <!-- ============================================================
-     5. COMPATIBILITY + LAUNCH METHODS
+     5. COMPATIBILITY MATRIX & LAUNCH METHODS
      ============================================================ -->
 <section class="band" id="compat">
   <div class="shell">
-    <div class="sec-top">
-      <div class="s-in">
-        <div class="sec-tag"><span data-ic="android"></span><span data-vi="Tương thích & Khởi chạy" data-en="Compatibility & Setup">Tương thích &amp; Khởi chạy</span></div>
-        <h2 class="sec-h2" data-vi="Android 7 đến Android 17." data-en="Android 7 through 17.">Android 7 đến Android 17.</h2>
+    <div class="sec-head rev">
+      <div>
+        <div class="sec-kicker"><span data-ic="android"></span><span data-vi="Tương thích & Khởi chạy" data-en="Compatibility & Setup">Tương thích &amp; Khởi chạy</span></div>
+        <h2 class="sec-title" data-vi="Android 7 đến Android 17." data-en="Android 7 through 17.">Android 7 đến Android 17.</h2>
       </div>
     </div>
 
-    <div class="compat-bento">
-      <div class="panel s-in">
-        <div class="ver-header">
+    <div class="compat-grid">
+      <div class="spot-card panel-pad rev">
+        <div class="ver-top">
           <h3 data-vi="Chọn phiên bản Android" data-en="Select Android version">Chọn phiên bản Android</h3>
-          <span class="ver-badge" id="verBadge">14</span>
+          <span class="ver-big" id="verBig">14</span>
         </div>
-        <div class="ver-strip" id="verStrip"></div>
+        <div class="ver-ruler" id="verRuler"></div>
         <div class="cap-list" id="capList"></div>
-        <div class="abi-bar">
-          <span class="abi-chip">ARM32</span>
-          <span class="abi-chip">ARM64</span>
-          <span class="abi-chip">x86_64</span>
+        <div class="abi-row">
+          <span class="abi-badge">ARM32 · armeabi-v7a</span>
+          <span class="abi-badge">ARM64 · arm64-v8a</span>
+          <span class="abi-badge">x86_64</span>
         </div>
       </div>
 
-      <div class="panel s-in">
-        <div class="method-tabs" role="tablist">
-          <button class="m-tab on" data-method="wireless" role="tab">Wireless</button>
-          <button class="m-tab" data-method="adb" role="tab">USB ADB</button>
-          <button class="m-tab" data-method="root" role="tab">Root</button>
+      <div class="spot-card panel-pad rev">
+        <div class="method-seg" role="tablist">
+          <span class="m-seg-pill" id="mSegPill" aria-hidden="true"></span>
+          <button class="m-tab on" data-method="wireless" type="button" role="tab">Wireless</button>
+          <button class="m-tab" data-method="adb" type="button" role="tab">USB ADB</button>
+          <button class="m-tab" data-method="root" type="button" role="tab">Root</button>
         </div>
         <ol class="m-steps" id="mSteps"></ol>
-        <div class="cmd-strip">
+        <div class="cmd-bar">
           <code id="adbCmd">adb shell sh /sdcard/Android/data/io.nyshix.manager/start.sh</code>
-          <button class="copy-pill" id="copyBtn"><span data-ic="copy"></span><span data-vi="Sao chép" data-en="Copy">Sao chép</span></button>
+          <button class="copy-btn md-ripple" id="copyBtn" type="button"><span data-ic="copy"></span><span data-vi="Sao chép" data-en="Copy">Sao chép</span></button>
         </div>
       </div>
     </div>
@@ -1266,77 +1567,120 @@ footer{padding:36px 0 108px;border-top:1px solid var(--line);margin-top:40px}
 </section>
 
 <!-- ============================================================
-     6. RELEASE & FAQ
+     6. LIVE GITHUB RELEASE & CHANGE FEED
      ============================================================ -->
 <section class="band" id="release">
   <div class="shell">
-    <div class="sec-top">
-      <div class="s-in">
-        <div class="sec-tag"><span data-ic="rocket"></span><span data-vi="Phát hành mới nhất" data-en="Latest Release">Phát hành mới nhất</span></div>
-        <h2 class="sec-h2" data-vi="Luôn đồng bộ với GitHub." data-en="Always synced with GitHub.">Luôn đồng bộ với GitHub.</h2>
+    <div class="sec-head rev">
+      <div>
+        <div class="sec-kicker"><span data-ic="rocket"></span><span data-vi="Phát hành mới nhất" data-en="Latest Release">Phát hành mới nhất</span></div>
+        <h2 class="sec-title" data-vi="Đồng bộ trực tiếp với GitHub." data-en="Synced live with GitHub.">Đồng bộ trực tiếp với GitHub.</h2>
       </div>
     </div>
 
-    <div class="rel-bento">
-      <div class="rel-hero s-in">
-        <div class="r-lbl" data-vi="Phiên bản hiện tại" data-en="Current version">Phiên bản hiện tại</div>
-        <div class="r-ver" id="relVer">v1.1.1</div>
-        <div class="r-date" id="relDate">—</div>
+    <div class="rel-grid">
+      <div class="rel-hero-card rev">
+        <div>
+          <div class="rel-k" data-vi="Phiên bản hiện tại" data-en="Current release">Phiên bản hiện tại</div>
+          <div class="rel-ver" id="relVer">v1.1.1</div>
+          <div class="rel-meta">
+            <span id="relDate">—</span>
+            <span class="rel-stat-pill" id="relDlTotal" style="display:none"></span>
+          </div>
+        </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn-m3 primary" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener">
+          <a class="btn-md primary md-ripple" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener">
             <span data-ic="download"></span>
             <span data-vi="Tải APK" data-en="Download APK">Tải APK</span>
           </a>
-          <a class="btn-m3 tonal" href="https://github.com/sangdzai2012-bot/Nyshix/releases" target="_blank" rel="noopener">
-            <span data-vi="Tất cả bản" data-en="All releases">Tất cả bản</span>
+          <a class="btn-md glass md-ripple" href="https://github.com/sangdzai2012-bot/Nyshix/releases" target="_blank" rel="noopener">
+            <span data-vi="Mọi phiên bản" data-en="All releases">Mọi phiên bản</span>
           </a>
         </div>
       </div>
 
-      <div class="panel s-in">
-        <h3 style="font-family:var(--font-display);font-size:18px;font-weight:800" data-vi="Tệp APK & Changelog" data-en="APK Assets & Changelog">Tệp APK &amp; Changelog</h3>
-        <div class="rel-assets" id="relAssets"></div>
+      <div class="spot-card panel-pad rev">
+        <div class="feed-head">
+          <h3 data-vi="Tệp APK & Changelog" data-en="APK Assets & Changelog">Tệp APK &amp; Changelog</h3>
+          <button class="icon-pill sq" id="refreshRel" type="button" title="Refresh from GitHub" aria-label="Tải lại từ GitHub"><span data-ic="refresh"></span></button>
+        </div>
+        <div class="asset-list" id="relAssets"></div>
         <div class="changelog" id="relNotes"></div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- ============================================================
+     7. FAQ
+     ============================================================ -->
 <section class="band" id="faq">
   <div class="shell">
-    <div class="sec-top" style="justify-content:center;text-align:center">
-      <div class="s-in">
-        <div class="sec-tag" style="justify-content:center"><span data-ic="chat"></span>FAQ</div>
-        <h2 class="sec-h2" data-vi="Câu hỏi thường gặp." data-en="Quick answers.">Câu hỏi thường gặp.</h2>
+    <div class="sec-head rev" style="justify-content:center;text-align:center">
+      <div>
+        <div class="sec-kicker" style="margin-inline:auto"><span data-ic="chat"></span><span>FAQ</span></div>
+        <h2 class="sec-title" data-vi="Câu hỏi thường gặp." data-en="Quick answers.">Câu hỏi thường gặp.</h2>
       </div>
     </div>
-    <div class="faq-list" id="faqList"></div>
+    <div class="faq-wrap rev" id="faqList"></div>
   </div>
 </section>
 
-<section class="shell" style="padding-bottom:28px">
-  <div class="closing-card s-in">
-    <h2 data-vi="Sẵn sàng quản lý Android chủ động hơn?" data-en="Ready to take control of Android?">Sẵn sàng quản lý Android chủ động hơn?</h2>
+<!-- CLOSING CTA -->
+<section class="shell" style="padding-top:12px;padding-bottom:16px">
+  <div class="cta-banner rev">
+    <div>
+      <h2 data-vi="Sẵn sàng kiểm soát Android chủ động hơn?" data-en="Ready to take deeper control of Android?">Sẵn sàng kiểm soát Android chủ động hơn?</h2>
+      <p data-vi="Mã nguồn mở, nhẹ, hỗ trợ Shizuku Binder và chạy tốt từ Android 7 đến Android 17." data-en="Open source, lightweight, Shizuku Binder-compatible, and engineered for Android 7 through 17.">Mã nguồn mở, nhẹ, hỗ trợ Shizuku Binder và chạy tốt từ Android 7 đến Android 17.</p>
+    </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <a class="btn-m3 primary" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener"><span data-ic="download"></span><span data-vi="Tải Nyshix" data-en="Get Nyshix">Tải Nyshix</span></a>
-      <a class="btn-m3 soft" href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener"><span data-ic="github"></span><span>Source code</span></a>
+      <a class="btn-md primary md-ripple" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener">
+        <span data-ic="download"></span>
+        <span data-vi="Tải Nyshix" data-en="Get Nyshix">Tải Nyshix</span>
+      </a>
+      <a class="btn-md tonal md-ripple" href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener">
+        <span data-ic="github"></span>
+        <span>Source code</span>
+      </a>
     </div>
   </div>
 </section>
 </main>
 
+<!-- Structured Footer -->
 <footer>
-  <div class="shell foot-in">
-    <span>Nyshix · <span data-vi="Phát triển bởi" data-en="Built by">Phát triển bởi</span> <a href="https://github.com/sangdzai2012-bot" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700">sangdzai2012-bot</a></span>
-    <div class="foot-links">
-      <a href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/sangdzai2012-bot/Nyshix/releases" target="_blank" rel="noopener">Releases</a>
-      <a href="https://github.com/sangdzai2012-bot/Nyshix/tree/main/screenshots" target="_blank" rel="noopener">Screenshots</a>
+  <div class="shell">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <a class="brand-link" href="#top" style="margin-bottom:10px;display:inline-flex">
+          <span class="brand-logo-wrap"><img class="nyx-logo" src="https://raw.githubusercontent.com/sangdzai2012-bot/Nyshix/main/screenshots/icon.png" alt="Nyshix"></span>
+          <span>Nyshix</span>
+        </a>
+        <p style="font-size:13.5px;color:var(--md-on-surface-var);max-width:34ch" data-vi="Trình quản lý hệ thống Android lõi Rust, tương thích Binder Shizuku trong ngôn ngữ thiết kế Material 3 Expressive." data-en="Rust-powered Android system manager with Shizuku-compatible Binder IPC inside a Material 3 Expressive interface.">Trình quản lý hệ thống Android lõi Rust, tương thích Binder Shizuku trong ngôn ngữ thiết kế Material 3 Expressive.</p>
+      </div>
+      <div class="foot-col">
+        <h4 data-vi="Khám phá" data-en="Explore">Khám phá</h4>
+        <a href="#toolbox" data-vi="Bộ công cụ" data-en="System Toolbox">Bộ công cụ</a>
+        <a href="#screens" data-vi="Ảnh chụp thực tế" data-en="Screenshots">Ảnh chụp thực tế</a>
+        <a href="#arch" data-vi="Kiến trúc & Shell" data-en="Architecture & Shell">Kiến trúc &amp; Shell</a>
+        <a href="#compat" data-vi="Tương thích & Khởi chạy" data-en="Compatibility & Setup">Tương thích &amp; Khởi chạy</a>
+      </div>
+      <div class="foot-col">
+        <h4>GitHub</h4>
+        <a href="https://github.com/sangdzai2012-bot/Nyshix" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/sangdzai2012-bot/Nyshix/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/sangdzai2012-bot/Nyshix/tree/main/screenshots" target="_blank" rel="noopener">Screenshots</a>
+        <a href="https://github.com/sangdzai2012-bot" target="_blank" rel="noopener">sangdzai2012-bot</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Nyshix · <span data-vi="Phát triển bởi" data-en="Built by">Phát triển bởi</span> <a href="https://github.com/sangdzai2012-bot" target="_blank" rel="noopener" style="color:var(--md-primary);font-weight:700">sangdzai2012-bot</a></span>
+      <span style="font-family:var(--font-mono);font-size:11.5px">Rust Core · Shizuku Binder · M3E Web Tokens</span>
     </div>
   </div>
 </footer>
 
-<!-- FLOATING BOTTOM M3E DOCK -->
+<!-- Floating Bottom M3E Dock -->
 <div class="dock-wrap">
   <nav class="dock" id="dock" aria-label="Điều hướng chính">
     <span class="dock-ind" id="dockInd" aria-hidden="true"></span>
@@ -1344,20 +1688,20 @@ footer{padding:36px 0 108px;border-top:1px solid var(--line);margin-top:40px}
     <a class="dock-item" href="#screens" data-sec="screens"><span data-ic="image"></span><span class="txt" data-vi="Ảnh" data-en="Screens">Ảnh</span></a>
     <a class="dock-item" href="#arch" data-sec="arch"><span data-ic="layers"></span><span class="txt" data-vi="Kiến trúc" data-en="Arch">Kiến trúc</span></a>
     <a class="dock-item" href="#compat" data-sec="compat"><span data-ic="android"></span><span class="txt" data-vi="Hỗ trợ" data-en="Setup">Hỗ trợ</span></a>
-    <a class="dock-cta" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener"><span data-ic="download"></span><span class="txt" data-vi="Tải về" data-en="Get">Tải về</span></a>
+    <a class="dock-cta md-ripple" href="https://github.com/sangdzai2012-bot/Nyshix/releases/latest" target="_blank" rel="noopener"><span data-ic="download"></span><span class="txt" data-vi="Tải về" data-en="Get">Tải về</span></a>
   </nav>
 </div>
 
 <!-- Lightbox -->
 <div class="lb" id="lb" role="dialog" aria-modal="true">
-  <button class="round-btn lb-close" id="lbClose" aria-label="Đóng"><span data-ic="close"></span></button>
+  <button class="round-btn lb-close" id="lbClose" type="button" aria-label="Đóng"><span data-ic="close"></span></button>
   <div class="lb-box">
     <img id="lbImg" alt="">
     <div class="lb-cap" id="lbCap"></div>
     <div class="lb-bar">
-      <button class="round-btn" id="lbPrev" aria-label="Trước"><span data-ic="chevL"></span></button>
+      <button class="round-btn" id="lbPrev" type="button" aria-label="Trước"><span data-ic="chevL"></span></button>
       <span id="lbCount">1 / 1</span>
-      <button class="round-btn" id="lbNext" aria-label="Tiếp"><span data-ic="chevR"></span></button>
+      <button class="round-btn" id="lbNext" type="button" aria-label="Tiếp"><span data-ic="chevR"></span></button>
     </div>
   </div>
 </div>
@@ -1366,17 +1710,18 @@ footer{padding:36px 0 108px;border-top:1px solid var(--line);margin-top:40px}
 
 <script>
 (function(){'use strict';
-const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const REPO='sangdzai2012-bot/Nyshix';
 
 const store={
-  get(k){try{return JSON.parse(sessionStorage.getItem('nyx2-'+k))}catch(e){return null}},
-  set(k,v){try{sessionStorage.setItem('nyx2-'+k,JSON.stringify(v))}catch(e){}},
-  pref(k,d){try{const v=localStorage.getItem('nyx2-'+k);return v===null?d:v}catch(e){return d}},
-  setPref(k,v){try{localStorage.setItem('nyx2-'+k,v)}catch(e){}}
+  get(k){try{return JSON.parse(sessionStorage.getItem('nyx3-'+k))}catch(e){return null}},
+  set(k,v){try{sessionStorage.setItem('nyx3-'+k,JSON.stringify(v))}catch(e){}},
+  pref(k,d){try{const v=localStorage.getItem('nyx3-'+k);return v===null?d:v}catch(e){return d}},
+  setPref(k,v){try{localStorage.setItem('nyx3-'+k,v)}catch(e){}}
 };
 
 /* ---------- ICONS ---------- */
@@ -1386,7 +1731,7 @@ const IC={
   moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   download:'<path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/>',
   github:'<path fill="currentColor" stroke="none" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>',
-  grid:'<rect x="4" y="4" width="7" height="7" rx="2.5"/><rect x="13" y="4" width="7" height="7" rx="2.5"/><rect x="4" y="13" width="7" height="7" rx="2.5"/><rect x="13" y="13" width="7" height="7" rx="2.5"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/>',
   shield:'<path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6l7-3z"/><path d="M9 11.5l2 2 4-4"/>',
   terminal:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M7 9l3 3-3 3M13 15h4"/>',
   activity:'<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>',
@@ -1403,7 +1748,8 @@ const IC={
   chevD:'<path d="M6 9l6 6 6-6"/>',
   close:'<path d="M6 6l12 12M18 6L6 18"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
-  external:'<path d="M7 17L17 7M9 7h8v8"/>'
+  external:'<path d="M7 17L17 7M9 7h8v8"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>'
 };
 const ic=n=>'<svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||'')+'</svg>';
 const mountIcons=()=>$$('[data-ic]').forEach(el=>el.innerHTML=ic(el.dataset.ic));
@@ -1412,37 +1758,45 @@ const mountIcons=()=>$$('[data-ic]').forEach(el=>el.innerHTML=ic(el.dataset.ic))
 let toastT=null;
 function showToast(msg){
   const el=$('#toast');el.textContent=msg;el.classList.add('show');
-  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2400);
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2300);
 }
 
 /* ---------- STATE ---------- */
 let lang=store.pref('lang','vi');
 let theme=store.pref('theme','dark');
-let selVer=14;
-let selMethod='wireless';
-let selLayer='l3';
-let shots=[];
-let activeShot=0;
-let lbIdx=0;
+let seed=store.pref('seed','emerald');
+let selVer=14,selMethod='wireless',selLayer='l3';
+let shots=[],activeShot=0,lbIdx=0,shotsLoadedCount=0,relCache=null;
 
 const DATA={
+  tools:[
+    {n:'01',ic:'grid',cls:'',vi:['Quản lý ứng dụng','Liệt kê toàn bộ gói theo package và UID. Hỗ trợ Force Stop, Freeze, Clear Data và Hide/Unhide trên Android 11+.'],en:['App Manager','Inspect installed packages and UIDs. Force stop, freeze, clear data, and hide or unhide apps on Android 11+.'],tags:['Force Stop','Freeze','Hide/Unhide']},
+    {n:'02',ic:'shield',cls:'iris',vi:['Quản lý quyền Shizuku','Theo dõi từng ứng dụng kết nối qua Binder tương thích Shizuku — cấp hoặc thu hồi quyền tức thì.'],en:['Permission Manager','Monitor every app requesting Shizuku-compatible Binder access — grant or revoke immediately.'],tags:['Grant','Revoke','Binder IPC']},
+    {n:'03',ic:'terminal',cls:'sun',vi:['ADB Shell Terminal','Thực thi lệnh shell quyền UID 2000 trực tiếp trong ứng dụng cùng lịch sử lệnh để tái sử dụng nhanh.'],en:['ADB Shell Terminal','Execute UID 2000 shell commands right inside the app with quick command history recall.'],tags:['Shell','History','UID 2000']},
+    {n:'04',ic:'activity',cls:'sky',vi:['Chẩn đoán hệ thống','Đọc thông số CPU, RAM, phiên bản kernel và trạng thái SELinux rõ ràng ngay trên thiết bị.'],en:['System Diagnostics','Check live CPU, RAM, kernel version, and SELinux mode straight from your device.'],tags:['CPU','RAM','SELinux']},
+    {n:'05',ic:'frame',cls:'rose',vi:['Mật độ hiển thị (DPI)','Điều chỉnh tỷ lệ hiển thị màn hình nhanh chóng để tối ưu không gian nội dung theo ý muốn.'],en:['Display Density','Tune display scaling (DPI) quickly to get the exact screen density you want.'],tags:['DPI','Display']},
+    {n:'06',ic:'ops',cls:'',vi:['AppOps','Kiểm soát sâu từng quyền hoạt động nội bộ (app operations) cho từng ứng dụng được cài đặt.'],en:['AppOps','Granular per-app operations control built right into Nyshix\'s system toolbox.'],tags:['Per-app','Operations']}
+  ],
   arch:{
-    l3:{vi:['Jetpack Compose UI (L3)','Giao diện Material 3 Expressive viết bằng Kotlin, quản lý trạng thái mượt mà và phản hồi xúc giác.'],en:['Jetpack Compose UI (L3)','Material 3 Expressive interface written in Kotlin with fluid state transitions and responsive feedback.']},
-    l2:{vi:['Android Bridge (L2)','Foreground Service và Binder provider tương thích chuẩn Shizuku, làm cầu nối an toàn giữa app khách và lõi.'],en:['Android Bridge (L2)','Foreground Service and Shizuku-compatible Binder provider bridging client apps safely to the core.']},
-    l1:{vi:['Nyshix Rust Core (L1)','Động cơ thực thi hiệu năng cao viết bằng Rust: xử lý ADB, ghép nối không dây, quyền hạn và lệnh shell.'],en:['Nyshix Rust Core (L1)','High-efficiency Rust execution engine handling ADB, wireless pairing, permissions, and shell commands.']}
+    l3:{vi:['Jetpack Compose UI (L3)','Giao diện Material 3 Expressive viết bằng Kotlin, quản lý trạng thái mượt mà, phản hồi xúc giác và tối ưu Dark/Light theo hệ thống.'],en:['Jetpack Compose UI (L3)','Material 3 Expressive interface written in Kotlin with fluid state transitions, tactile feedback, and adaptive theming.']},
+    l2:{vi:['Android Bridge (L2)','Foreground Service và Binder provider tương thích chuẩn Shizuku, làm cầu nối an toàn giữa các ứng dụng khách và lõi thực thi.'],en:['Android Bridge (L2)','Foreground Service and Shizuku-compatible Binder provider safely bridging client apps to the core execution layer.']},
+    l1:{vi:['Nyshix Rust Core (L1)','Động cơ thực thi hiệu năng cao viết bằng Rust: xử lý giao thức ADB, ghép nối không dây, quyền hạn và lệnh shell UID 2000.'],en:['Nyshix Rust Core (L1)','High-efficiency Rust engine handling ADB protocol, wireless pairing, permissions, and UID 2000 shell commands.']}
   },
   methods:{
     wireless:{
-      vi:['Bật Developer Options trên thiết bị Android 11+.','Bật Wireless Debugging và ghép nối bằng mã 6 chữ số.','Nhấn khởi chạy dịch vụ ngay trong ứng dụng Nyshix.'],
-      en:['Enable Developer Options on Android 11+.','Turn on Wireless Debugging and pair with the 6-digit code.','Launch the service right inside Nyshix.']
+      cmd:'adb shell sh /sdcard/Android/data/io.nyshix.manager/start.sh',
+      vi:['Bật Developer Options trên thiết bị Android 11+.','Bật Wireless Debugging và ghép nối bằng mã 6 chữ số.','Nhấn khởi chạy dịch vụ ngay trong ứng dụng Nyshix (hoặc dùng lệnh bên dưới khi cần).'],
+      en:['Enable Developer Options on Android 11+.','Turn on Wireless Debugging and pair using the 6-digit code.','Launch the service right inside Nyshix (or use the command below if needed).']
     },
     adb:{
-      vi:['Bật USB Debugging trong Developer Options.','Kết nối điện thoại với máy tính qua cáp USB.','Chạy lệnh ADB khởi chạy bên dưới từ terminal.'],
-      en:['Enable USB Debugging in Developer Options.','Connect your phone to a computer over USB.','Run the ADB startup command below from your terminal.']
+      cmd:'adb shell sh /sdcard/Android/data/io.nyshix.manager/start.sh',
+      vi:['Bật USB Debugging trong Developer Options.','Kết nối điện thoại với máy tính qua cáp USB.','Chạy lệnh ADB khởi chạy bên dưới từ terminal trên máy tính.'],
+      en:['Enable USB Debugging in Developer Options.','Connect your phone to a computer via USB cable.','Run the ADB startup command below from your terminal.']
     },
     root:{
-      vi:['Mở Magisk / KernelSU / APatch đang dùng.','Cấp quyền Superuser cho Nyshix.','Khởi chạy dịch vụ — quyền tự động duy trì sau khi mở máy.'],
-      en:['Open your root manager (Magisk / KernelSU / APatch).','Grant Superuser access to Nyshix.','Start the service — elevated access persists smoothly.']
+      cmd:'su -c "sh /sdcard/Android/data/io.nyshix.manager/start.sh"',
+      vi:['Mở trình quản lý Root đang dùng (Magisk / KernelSU / APatch).','Cấp quyền Superuser cho Nyshix.','Khởi chạy dịch vụ trực tiếp hoặc thực thi lệnh shell bên dưới.'],
+      en:['Open your root manager (Magisk / KernelSU / APatch).','Grant Superuser access to Nyshix.','Start the service directly or execute the shell command below.']
     }
   },
   caps:[
@@ -1459,18 +1813,42 @@ const DATA={
     {vi:['Nyshix có mã nguồn mở không?','Có. Toàn bộ mã nguồn công khai trên GitHub tại sangdzai2012-bot/Nyshix.'],en:['Is Nyshix open source?','Yes. The full source code is public on GitHub at sangdzai2012-bot/Nyshix.']}
   ],
   shell:{
+    'help':'Available demo commands:\n  id                              show shell UID/GID\n  wm density                      check display DPI\n  pm list packages | grep nyshix  find Nyshix package\n  getprop ro.build.version.release Android version\n  getenforce                      SELinux status\n  clear                           clear terminal',
     'id':'uid=2000(shell) gid=2000(shell) context=u:r:shell:s0',
     'wm density':'Physical density: 440\nOverride density: 420',
     'pm list packages | grep nyshix':'package:io.nyshix.manager',
-    'getprop ro.build.version.release':'14'
+    'pm list':'package:io.nyshix.manager',
+    'getprop ro.build.version.release':'14',
+    'getprop':'14',
+    'getenforce':'Enforcing'
   }
 };
 
-/* ---------- THEME ---------- */
+/* ---------- M3 RIPPLE ---------- */
+document.addEventListener('pointerdown',e=>{
+  const host=e.target.closest('.md-ripple');if(!host||reduced.matches)return;
+  const r=host.getBoundingClientRect();
+  const sz=Math.max(r.width,r.height);
+  const sp=document.createElement('span');
+  sp.className='rip';
+  sp.style.width=sp.style.height=sz+'px';
+  sp.style.left=(e.clientX-r.left-sz/2)+'px';
+  sp.style.top=(e.clientY-r.top-sz/2)+'px';
+  host.appendChild(sp);
+  sp.addEventListener('animationend',()=>sp.remove(),{once:true});
+});
+
+/* ---------- THEME & DYNAMIC SEED COLOR ---------- */
+function getPrimaryRGB(){
+  const raw=getComputedStyle(document.documentElement).getPropertyValue('--md-primary-rgb').trim();
+  return raw||'101,234,148';
+}
 function applyTheme(){
   document.documentElement.dataset.theme=theme;
+  document.documentElement.dataset.seed=seed;
   $('#themeIc').innerHTML=ic(theme==='dark'?'sun':'moon');
-  const m=$('meta[name="theme-color"]');if(m)m.content=theme==='dark'?'#0D110E':'#F5F7F4';
+  const m=$('meta[name="theme-color"]');if(m)m.content=theme==='dark'?'#0A0E0C':'#F4F6F4';
+  $$('.seed-swatch').forEach(b=>b.classList.toggle('on',b.dataset.s===seed));
 }
 $('#themeBtn').addEventListener('click',e=>{
   const next=theme==='dark'?'light':'dark';
@@ -1484,49 +1862,144 @@ $('#themeBtn').addEventListener('click',e=>{
   vt.ready.then(()=>{
     document.documentElement.animate(
       {clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+endR+'px at '+x+'px '+y+'px)']},
-      {duration:500,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'}
+      {duration:480,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'}
     );
   }).catch(()=>{});
   vt.finished.finally(()=>document.documentElement.classList.remove('vt-lock'));
 });
+const seedPop=$('#seedPop');
+$('#seedBtn').addEventListener('click',e=>{e.stopPropagation();seedPop.classList.toggle('open')});
+$$('.seed-swatch').forEach(b=>b.addEventListener('click',()=>{
+  seed=b.dataset.s;store.setPref('seed',seed);applyTheme();seedPop.classList.remove('open');
+  showToast('M3 Seed: '+seed.charAt(0).toUpperCase()+seed.slice(1));
+}));
+document.addEventListener('click',e=>{if(!e.target.closest('.top-actions'))seedPop.classList.remove('open')});
 
-/* ---------- INTERACTIVE PHONE TABS ---------- */
-$$('.dev-tab').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    const id=btn.dataset.devTab;
-    $$('.dev-tab').forEach(b=>b.classList.toggle('on',b===btn));
-    $$('.dev-view').forEach(v=>v.classList.toggle('on',v.dataset.dev===id));
-  });
+/* ---------- AMBIENT CONSTELLATION CANVAS (ThreeUI vibe) ---------- */
+const canvas=$('#ambientCanvas'),ctx=canvas.getContext('2d');
+let cw=0,ch=0,nodes=[],mouse={x:-999,y:-999};
+function initCanvas(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cw=window.innerWidth;ch=window.innerHeight;
+  canvas.width=cw*dpr;canvas.height=ch*dpr;
+  canvas.style.width=cw+'px';canvas.style.height=ch+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=cw<720?24:46;
+  nodes=Array.from({length:count},()=>({
+    x:Math.random()*cw,y:Math.random()*ch,
+    vx:(Math.random()-.5)*.26,vy:(Math.random()-.5)*.26,
+    r:Math.random()*1.7+1
+  }));
+}
+function drawCanvas(){
+  if(document.hidden||reduced.matches)return;
+  ctx.clearRect(0,0,cw,ch);
+  const rgb=getPrimaryRGB();
+  const alphaMul=theme==='dark'?1:0.55;
+  for(let i=0;i<nodes.length;i++){
+    const a=nodes[i];
+    a.x+=a.vx;a.y+=a.vy;
+    if(a.x<-20)a.x=cw+20;if(a.x>cw+20)a.x=-20;
+    if(a.y<-20)a.y=ch+20;if(a.y>ch+20)a.y=-20;
+    ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);
+    ctx.fillStyle='rgba('+rgb+','+(0.42*alphaMul)+')';ctx.fill();
+    for(let j=i+1;j<nodes.length;j++){
+      const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+      if(d<135){
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle='rgba('+rgb+','+((1-d/135)*0.16*alphaMul).toFixed(3)+')';
+        ctx.lineWidth=1;ctx.stroke();
+      }
+    }
+    const md=Math.hypot(a.x-mouse.x,a.y-mouse.y);
+    if(md<180){
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(mouse.x,mouse.y);
+      ctx.strokeStyle='rgba('+rgb+','+((1-md/180)*0.24*alphaMul).toFixed(3)+')';
+      ctx.lineWidth=1;ctx.stroke();
+    }
+  }
+}
+window.addEventListener('pointermove',e=>{
+  mouse.x=e.clientX;mouse.y=e.clientY;
+},{passive:true});
+
+/* ---------- CARD CURSOR SPOTLIGHT ---------- */
+document.addEventListener('pointermove',e=>{
+  const card=e.target.closest('.spot-card');if(!card)return;
+  const r=card.getBoundingClientRect();
+  card.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  card.style.setProperty('--my',(e.clientY-r.top)+'px');
+},{passive:true});
+
+/* Interactive switches inside Bento */
+document.addEventListener('click',e=>{
+  const sw=e.target.closest('.m3-sw');
+  if(sw){sw.classList.toggle('on');return}
+  const appAct=e.target.closest('[data-app-state]');
+  if(appAct){
+    $$('[data-app-state]',appAct.parentElement).forEach(b=>b.classList.remove('on'));
+    appAct.classList.add('on');return;
+  }
+  const opsBtn=e.target.closest('[data-ops-group] .m-act');
+  if(opsBtn){
+    $$('.m-act',opsBtn.parentElement).forEach(b=>b.classList.remove('on'));
+    opsBtn.classList.add('on');return;
+  }
+});
+/* Subtle live CPU gauge simulation in Bento */
+setInterval(()=>{
+  if(document.hidden||reduced.matches)return;
+  const cpu=clamp(24+Math.round(Math.random()*22),18,52);
+  const bArc=$('#bGaugeArc'),bTxt=$('#bGaugeTxt'),bV=$('#bCpuV'),bBar=$('#bCpuBar');
+  if(bArc){bArc.style.strokeDashoffset=(201-(201*cpu/100)).toFixed(1)}
+  if(bTxt)bTxt.textContent=cpu+'%';
+  if(bV)bV.textContent=cpu+'%';
+  if(bBar)bBar.style.width=cpu+'%';
+},2600);
+
+/* ---------- BENTO DPI SLIDER ---------- */
+$('#dpiSlider').addEventListener('input',e=>{
+  const v=+e.target.value;
+  $('#dpiVal').textContent=v+' dpi';
+  const ratio=(420/v);
+  $('#dpiScale').textContent=ratio.toFixed(2)+'×';
+  $('#dpiSample').style.fontSize=clamp(15*ratio,11,21).toFixed(1)+'px';
 });
 
-/* ---------- HORIZONTAL SPRING SWIPE DECK ---------- */
-const deckVP=$('#deckViewport'),deckTrack=$('#deckTrack'),deckCards=$$('.f-card',deckTrack);
+/* ---------- TOOLBOX BENTO / DECK SWITCH ---------- */
+const deckTrack=$('#deckTrack'),deckVP=$('#deckViewport');
 let deckX=0,deckTarget=0,deckVel=0,deckIdx=0,deckDrag=null;
-
+function renderDeckCards(){
+  deckTrack.innerHTML=DATA.tools.map(t=>(
+    '<article class="spot-card deck-card">'+
+      '<div><div class="b-head"><span class="b-ic '+t.cls+'">'+ic(t.ic)+'</span><span class="b-num">'+t.n+' / 06</span></div>'+
+      '<h3>'+t[lang][0]+'</h3><p>'+t[lang][1]+'</p></div>'+
+      '<div class="b-tags">'+t.tags.map(g=>'<span class="b-tag">'+g+'</span>').join('')+'</div>'+
+    '</article>'
+  )).join('');
+  updateDeckUI();
+}
 function deckMetrics(){
-  const cardW=deckCards[0]?deckCards[0].offsetWidth:360;
-  const gap=18;
-  const maxScroll=Math.max(0,deckTrack.scrollWidth-deckVP.clientWidth);
-  return {step:cardW+gap,maxScroll};
+  const card=$('.deck-card',deckTrack);
+  const w=card?card.offsetWidth:340;
+  return {step:w+16,maxScroll:Math.max(0,deckTrack.scrollWidth-deckVP.clientWidth)};
 }
 function updateDeckUI(){
   const {step,maxScroll}=deckMetrics();
-  deckIdx=clamp(Math.round(Math.abs(deckTarget)/step),0,deckCards.length-1);
-  $('#deckCounter').textContent='0'+(deckIdx+1)+' / 0'+deckCards.length;
+  deckIdx=clamp(Math.round(Math.abs(deckTarget)/step),0,DATA.tools.length-1);
+  $('#deckCounter').textContent='0'+(deckIdx+1)+' / 0'+DATA.tools.length;
   const pct=maxScroll>0?clamp(-deckX/maxScroll,0,1):0;
   $('#deckRailFill').style.transform='translate3d('+(pct*300).toFixed(1)+'%,0,0)';
 }
-function deckGo(idx){
+function deckGo(i){
   const {step,maxScroll}=deckMetrics();
-  const next=clamp(idx,0,deckCards.length-1);
-  deckTarget=-clamp(next*step,0,maxScroll);
+  deckTarget=-clamp(clamp(i,0,DATA.tools.length-1)*step,0,maxScroll);
   updateDeckUI();
 }
 $('#deckPrev').addEventListener('click',()=>deckGo(deckIdx-1));
 $('#deckNext').addEventListener('click',()=>deckGo(deckIdx+1));
-
 deckVP.addEventListener('pointerdown',e=>{
-  if(e.button!==undefined&&e.button!==0)return;
+  if(e.button!==0&&e.button!==undefined)return;
   deckDrag={id:e.pointerId,sx:e.clientX,sy:e.clientY,startT:deckTarget,lx:e.clientX,lt:performance.now(),vx:0,horiz:false};
   try{deckVP.setPointerCapture(e.pointerId)}catch(err){}
 });
@@ -1535,117 +2008,94 @@ deckVP.addEventListener('pointermove',e=>{
   const dx=e.clientX-deckDrag.sx,dy=e.clientY-deckDrag.sy;
   if(!deckDrag.horiz){
     if(Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)){deckDrag.horiz=true;deckVP.classList.add('grabbing')}
-    else if(Math.abs(dy)>12)return;
     else return;
   }
   const now=performance.now(),dt=Math.max(1,now-deckDrag.lt);
   deckDrag.vx=(e.clientX-deckDrag.lx)/dt;deckDrag.lx=e.clientX;deckDrag.lt=now;
-  const {maxScroll}=deckMetrics();
-  const raw=deckDrag.startT+dx;
-  // Elastic rubber-band beyond bounds
-  if(raw>0)deckTarget=raw*0.32;
-  else if(raw<-maxScroll)deckTarget=-maxScroll+(raw+maxScroll)*0.32;
-  else deckTarget=raw;
+  const {maxScroll}=deckMetrics();const raw=deckDrag.startT+dx;
+  deckTarget=raw>0?raw*.3:raw<-maxScroll?-maxScroll+(raw+maxScroll)*.3:raw;
 });
-function endDeckDrag(){
-  if(!deckDrag)return;const d=deckDrag;deckDrag=null;
-  deckVP.classList.remove('grabbing');
+function endDrag(){
+  if(!deckDrag)return;const d=deckDrag;deckDrag=null;deckVP.classList.remove('grabbing');
   try{deckVP.releasePointerCapture(d.id)}catch(err){}
-  if(d.horiz){
-    const {step,maxScroll}=deckMetrics();
-    const throwX=d.vx*220;
-    deckTarget=clamp(Math.round((deckTarget+throwX)/step)*step,-maxScroll,0);
-    updateDeckUI();
-  }
+  if(d.horiz){const {step,maxScroll}=deckMetrics();deckTarget=clamp(Math.round((deckTarget+d.vx*200)/step)*step,-maxScroll,0);updateDeckUI()}
 }
-deckVP.addEventListener('pointerup',endDeckDrag);
-deckVP.addEventListener('pointercancel',endDeckDrag);
+deckVP.addEventListener('pointerup',endDrag);deckVP.addEventListener('pointercancel',endDrag);
 deckVP.addEventListener('wheel',e=>{
   if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>3){
-    e.preventDefault();
-    const {maxScroll}=deckMetrics();
-    deckTarget=clamp(deckTarget-e.deltaX,-maxScroll,0);
-    updateDeckUI();
+    e.preventDefault();const {maxScroll}=deckMetrics();
+    deckTarget=clamp(deckTarget-e.deltaX,-maxScroll,0);updateDeckUI();
   }
 },{passive:false});
 
-/* ---------- M3E EXPANDING CAROUSEL (SCREENSHOTS) ---------- */
+$('#modeBento').addEventListener('click',()=>{
+  $('#modeBento').classList.add('on');$('#modeDeck').classList.remove('on');
+  $('#bentoGrid').classList.remove('off');$('#deckMode').classList.remove('on');
+});
+$('#modeDeck').addEventListener('click',()=>{
+  $('#modeDeck').classList.add('on');$('#modeBento').classList.remove('on');
+  $('#bentoGrid').classList.add('off');$('#deckMode').classList.add('on');
+  requestAnimationFrame(updateDeckUI);
+});
+
+/* ---------- SCREENSHOTS CAROUSEL & LIGHTBOX ---------- */
 function fallbackSvg(title,accent,sub){
-  const s="<svg xmlns='http://www.w3.org/2000/svg' width='360' height='780' viewBox='0 0 360 780' font-family='system-ui,sans-serif'><rect width='360' height='780' fill='#101511'/><rect x='22' y='26' width='120' height='28' rx='14' fill='"+accent+"' opacity='.22'/><text x='38' y='45' font-size='13' font-weight='700' fill='"+accent+"'>"+title+"</text><rect x='22' y='78' width='316' height='160' rx='26' fill='#1A221B' stroke='#2B372D'/><circle cx='72' cy='140' r='26' fill='"+accent+"'/><rect x='114' y='124' width='160' height='14' rx='7' fill='#E4ECE4'/><rect x='114' y='148' width='110' height='10' rx='5' fill='#7F9080'/><rect x='22' y='260' width='150' height='120' rx='24' fill='#1A221B' stroke='#2B372D'/><rect x='188' y='260' width='150' height='120' rx='24' fill='#1A221B' stroke='#2B372D'/><rect x='22' y='402' width='316' height='72' rx='20' fill='#1A221B' stroke='#2B372D'/><rect x='22' y='490' width='316' height='72' rx='20' fill='#1A221B' stroke='#2B372D'/><text x='180' y='690' font-size='14' font-weight='600' fill='#9FB0A0' text-anchor='middle'>"+sub+"</text></svg>";
+  const s="<svg xmlns='http://www.w3.org/2000/svg' width='360' height='780' viewBox='0 0 360 780' font-family='system-ui,sans-serif'><rect width='360' height='780' fill='#0B100D'/><rect x='22' y='28' width='132' height='28' rx='14' fill='"+accent+"' opacity='.2'/><text x='38' y='47' font-size='13' font-weight='700' fill='"+accent+"'>"+title+"</text><rect x='22' y='78' width='316' height='152' rx='26' fill='#141C17' stroke='#26332A'/><circle cx='70' cy='140' r='24' fill='"+accent+"'/><rect x='110' y='125' width='168' height='14' rx='7' fill='#E4EEE6'/><rect x='110' y='149' width='112' height='10' rx='5' fill='#748779'/><rect x='22' y='254' width='150' height='126' rx='22' fill='#141C17' stroke='#26332A'/><rect x='188' y='254' width='150' height='126' rx='22' fill='#141C17' stroke='#26332A'/><rect x='22' y='404' width='316' height='68' rx='20' fill='#141C17' stroke='#26332A'/><rect x='22' y='488' width='316' height='68' rx='20' fill='#141C17' stroke='#26332A'/><rect x='22' y='572' width='316' height='68' rx='20' fill='#141C17' stroke='#26332A'/><text x='180' y='705' font-size='13.5' font-weight='600' fill='#8DA092' text-anchor='middle'>"+sub+"</text></svg>";
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 }
 shots=[
-  {src:fallbackSvg('Nyshix Home','#6CE894','Server · UID 2000'),label:'Home'},
-  {src:fallbackSvg('Apps','#C9BDFF','Freeze · Hide · Force Stop'),label:'Apps'},
-  {src:fallbackSvg('Shell','#FFCB70','ADB Terminal · History'),label:'Terminal'},
-  {src:fallbackSvg('Diagnostics','#AEC8FF','CPU · RAM · SELinux'),label:'Diagnostics'},
-  {src:fallbackSvg('Settings','#FFA9C8','Material 3 Expressive'),label:'Settings'}
+  {src:fallbackSvg('Nyshix Home','#65EA94','Server Active · UID 2000'),label:'Home'},
+  {src:fallbackSvg('Apps','#B9A4FF','Freeze · Hide · Force Stop'),label:'Apps'},
+  {src:fallbackSvg('Terminal','#FFBB5C','ADB Shell · Command History'),label:'Terminal'},
+  {src:fallbackSvg('Diagnostics','#7BDFF2','CPU · RAM · SELinux'),label:'Diagnostics'},
+  {src:fallbackSvg('Settings','#FF9EB5','Material 3 Expressive'),label:'Settings'}
 ];
 const m3C=$('#m3Carousel'),shotsDots=$('#shotsDots');
 function updateShotUI(){
   const n=shots.length;
   $$('.m3-slide',m3C).forEach((c,j)=>c.classList.toggle('active',j===activeShot));
-  $$('.shot-dot',shotsDots).forEach((d,j)=>d.classList.toggle('on',j===activeShot));
-  const pill=$('#shotCountPill'),name=$('#shotNamePill');
-  if(pill)pill.textContent=String(activeShot+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
-  if(name&&shots[activeShot])name.textContent=shots[activeShot].label;
+  $$('.s-dot',shotsDots).forEach((d,j)=>d.classList.toggle('on',j===activeShot));
+  $('#shotCountPill').textContent=String(activeShot+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
+  if(shots[activeShot])$('#shotNamePill').textContent=shots[activeShot].label;
 }
 function selectShot(i,scroll=true){
-  activeShot=clamp(i,0,shots.length-1);
-  updateShotUI();
+  activeShot=clamp(i,0,shots.length-1);updateShotUI();
   if(scroll){
     const target=$$('.m3-slide',m3C)[activeShot];
     if(target)target.scrollIntoView({behavior:reduced.matches?'auto':'smooth',inline:'center',block:'nearest'});
   }
 }
 function renderCarousel(){
-  m3C.innerHTML='';
-  shotsDots.innerHTML='';
+  m3C.innerHTML='';shotsDots.innerHTML='';
   shots.forEach((s,i)=>{
     const el=document.createElement('div');
     el.className='m3-slide'+(i===activeShot?' active':'');
-    el.innerHTML='<div class="m3-phone-frame"><img src="'+s.src+'" alt="'+s.label+'" draggable="false"></div><div class="m3-cap"><span>'+s.label+'</span></div>';
-    el.addEventListener('click',()=>{
-      if(i===activeShot)openLB(i);
-      else selectShot(i,true);
-    });
+    el.innerHTML='<div class="m3-frame"><img src="'+esc(s.src)+'" alt="'+esc(s.label)+'" draggable="false"></div><div class="m3-cap">'+esc(s.label)+'</div>';
+    el.addEventListener('click',()=>{if(i===activeShot)openLB(i);else selectShot(i,true)});
     m3C.appendChild(el);
-    const dot=document.createElement('button');
-    dot.className='shot-dot'+(i===activeShot?' on':'');
-    dot.setAttribute('aria-label',s.label);
-    dot.addEventListener('click',()=>selectShot(i,true));
-    shotsDots.appendChild(dot);
+    const d=document.createElement('button');
+    d.className='s-dot'+(i===activeShot?' on':'');d.type='button';d.setAttribute('aria-label',s.label);
+    d.addEventListener('click',()=>selectShot(i,true));
+    shotsDots.appendChild(d);
   });
   updateShotUI();
 }
 $('#shotPrev').addEventListener('click',()=>selectShot(activeShot-1,true));
 $('#shotNext').addEventListener('click',()=>selectShot(activeShot+1,true));
 $('#shotZoom').addEventListener('click',()=>openLB(activeShot));
-let scrollEndT=null;
+let scT=null;
 m3C.addEventListener('scroll',()=>{
-  clearTimeout(scrollEndT);
-  scrollEndT=setTimeout(()=>{
-    const slides=$$('.m3-slide',m3C);
-    if(!slides.length)return;
-    const center=m3C.scrollLeft+m3C.clientWidth/2;
-    let best=0,bestDist=Infinity;
-    slides.forEach((sl,idx)=>{
-      const slC=sl.offsetLeft+sl.offsetWidth/2;
-      const d=Math.abs(slC-center);
-      if(d<bestDist){bestDist=d;best=idx}
-    });
+  clearTimeout(scT);
+  scT=setTimeout(()=>{
+    const slides=$$('.m3-slide',m3C);if(!slides.length)return;
+    const mid=m3C.scrollLeft+m3C.clientWidth/2;let best=0,bd=Infinity;
+    slides.forEach((sl,idx)=>{const d=Math.abs(sl.offsetLeft+sl.offsetWidth/2-mid);if(d<bd){bd=d;best=idx}});
     if(best!==activeShot){activeShot=best;updateShotUI()}
-  },65);
+  },60);
 },{passive:true});
 
-/* Lightbox */
 const lb=$('#lb');
-function showLB(i){
-  lbIdx=(i+shots.length)%shots.length;
-  $('#lbImg').src=shots[lbIdx].src;
-  $('#lbCap').textContent=shots[lbIdx].label;
-  $('#lbCount').textContent=(lbIdx+1)+' / '+shots.length;
-}
+function showLB(i){lbIdx=(i+shots.length)%shots.length;$('#lbImg').src=shots[lbIdx].src;$('#lbCap').textContent=shots[lbIdx].label;$('#lbCount').textContent=(lbIdx+1)+' / '+shots.length}
 function openLB(i){showLB(i);lb.classList.add('open');document.body.classList.add('no-scroll')}
 function closeLB(){lb.classList.remove('open');document.body.classList.remove('no-scroll')}
 $('#lbClose').addEventListener('click',closeLB);
@@ -1659,173 +2109,188 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')showLB(lbIdx+1);
 });
 
-/* ---------- ARCHITECTURE & MINI SHELL ---------- */
+/* ---------- ARCHITECTURE & LIVE STUDIO SHELL ---------- */
 function renderArch(){
   const d=DATA.arch[selLayer][lang];
-  $('#archDetail').innerHTML='<b>'+d[0]+'</b>'+d[1];
-  $$('.arch-layer').forEach(b=>b.classList.toggle('on',b.dataset.layer===selLayer));
+  $('#archInfo').innerHTML='<b>'+esc(d[0])+'</b>'+esc(d[1]);
+  $$('.arch-node').forEach(b=>b.classList.toggle('on',b.dataset.layer===selLayer));
 }
-$$('.arch-layer').forEach(b=>b.addEventListener('click',()=>{selLayer=b.dataset.layer;renderArch()}));
+$$('.arch-node').forEach(b=>b.addEventListener('click',()=>{selLayer=b.dataset.layer;renderArch()}));
 
-let typingTimer=null;
-function runPreset(cmd){
-  clearInterval(typingTimer);
-  const out=$('#shellOut');
-  const res=DATA.shell[cmd]||'ok';
-  out.innerHTML='<span class="cmd">$ '+cmd+'</span>\n';
-  let idx=0;
-  typingTimer=setInterval(()=>{
-    if(idx>=res.length){clearInterval(typingTimer);out.innerHTML+='\n<span class="cmd">$ </span>';out.scrollTop=out.scrollHeight;return}
-    out.innerHTML+=res[idx]==='\n'?'\n':res[idx];
-    idx++;out.scrollTop=out.scrollHeight;
-  },14);
+const shLog=$('#shLog'),shInput=$('#shInput'),cmdHist=[];let histIdx=-1,typeTimer=null;
+function initShellBanner(){
+  const msg=lang==='vi'?'# Gõ lệnh hoặc chạm chip mẫu bên dưới (ví dụ: help)':'# Type a command or tap a preset chip below (e.g. help)';
+  shLog.innerHTML='<span class="dim">'+msg+'</span>\n';
 }
-$$('.preset-btn').forEach(b=>b.addEventListener('click',()=>runPreset(b.dataset.cmd)));
+function execShell(raw){
+  const cmd=raw.trim();if(!cmd)return;
+  cmdHist.unshift(cmd);histIdx=-1;
+  if(cmd==='clear'){initShellBanner();return}
+  clearInterval(typeTimer);
+  const out=DATA.shell[cmd];
+  shLog.innerHTML+='\n<span class="cmd">$ '+esc(cmd)+'</span>\n';
+  if(out===undefined){
+    shLog.innerHTML+='<span class="er">nyshix-demo: command not in sandbox. Try "help".</span>\n';
+    shLog.scrollTop=shLog.scrollHeight;return;
+  }
+  let idx=0;const span=document.createElement('span');shLog.appendChild(span);
+  typeTimer=setInterval(()=>{
+    if(idx>=out.length){clearInterval(typeTimer);shLog.appendChild(document.createTextNode('\n'));shLog.scrollTop=shLog.scrollHeight;return}
+    span.textContent+=out[idx++];shLog.scrollTop=shLog.scrollHeight;
+  },10);
+}
+$('#shForm').addEventListener('submit',e=>{e.preventDefault();execShell(shInput.value);shInput.value=''});
+shInput.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'&&cmdHist.length){e.preventDefault();histIdx=Math.min(histIdx+1,cmdHist.length-1);shInput.value=cmdHist[histIdx]}
+  if(e.key==='ArrowDown'){e.preventDefault();histIdx=Math.max(histIdx-1,-1);shInput.value=histIdx>=0?cmdHist[histIdx]:''}
+});
+$$('.preset-pill').forEach(b=>b.addEventListener('click',()=>execShell(b.dataset.cmd)));
+$('#shClear').addEventListener('click',initShellBanner);
+$('#shCopy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(shLog.innerText);showToast(lang==='vi'?'Đã sao chép log shell':'Shell log copied')}
+  catch(e){showToast(lang==='vi'?'Không thể sao chép':'Copy failed')}
+});
 
 /* ---------- COMPATIBILITY & SETUP ---------- */
-function buildVerStrip(){
-  const strip=$('#verStrip');strip.innerHTML='';
+function buildVerRuler(){
+  const r=$('#verRuler');r.innerHTML='';
   for(let v=7;v<=17;v++){
-    const b=document.createElement('button');
-    b.className='v-btn'+(v===selVer?' on':'');
-    b.textContent=v;
-    b.addEventListener('click',()=>{selVer=v;renderCompat()});
-    strip.appendChild(b);
+    const b=document.createElement('button');b.className='v-btn'+(v===selVer?' on':'');
+    b.type='button';b.textContent=v;b.addEventListener('click',()=>{selVer=v;renderCompat()});
+    r.appendChild(b);
   }
 }
 function renderCompat(){
-  $('#verBadge').textContent=selVer;
+  $('#verBig').textContent=selVer;
   $$('.v-btn').forEach(b=>b.classList.toggle('on',+b.textContent===selVer));
   $('#capList').innerHTML=DATA.caps.map(c=>{
     const ok=selVer>=c.min;
-    const label=ok?(lang==='vi'?'Khả dụng':'Available'):(lang==='vi'?'Cần Android 11+':'Needs Android 11+');
-    return '<div class="cap-item '+(ok?'ok':'no')+'"><span>'+c[lang]+'</span><span class="st">'+(ok?'✓ ':'✕ ')+label+'</span></div>';
+    const lbl=ok?(lang==='vi'?'Khả dụng':'Available'):(lang==='vi'?'Cần Android 11+':'Needs Android 11+');
+    return '<div class="cap-row '+(ok?'ok':'no')+'"><span>'+esc(c[lang])+'</span><span class="st">'+(ok?'✓ ':'✕ ')+lbl+'</span></div>';
   }).join('');
 }
 function renderMethod(){
+  const order=['wireless','adb','root'];
+  const idx=Math.max(0,order.indexOf(selMethod));
+  $('#mSegPill').style.transform='translateX('+(idx*100)+'%)';
   $$('.m-tab').forEach(b=>b.classList.toggle('on',b.dataset.method===selMethod));
-  $('#mSteps').innerHTML=DATA.methods[selMethod][lang].map(s=>'<li>'+s+'</li>').join('');
+  $('#mSteps').innerHTML=DATA.methods[selMethod][lang].map(s=>'<li>'+esc(s)+'</li>').join('');
+  $('#adbCmd').textContent=DATA.methods[selMethod].cmd;
 }
 $$('.m-tab').forEach(b=>b.addEventListener('click',()=>{selMethod=b.dataset.method;renderMethod()}));
-
 $('#copyBtn').addEventListener('click',async()=>{
-  const txt=$('#adbCmd').textContent.trim();
-  let ok=false;
+  const txt=$('#adbCmd').textContent.trim();let ok=false;
   try{await navigator.clipboard.writeText(txt);ok=true}
-  catch(e){
-    try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}
-  }
-  showToast(ok?(lang==='vi'?'Đã sao chép lệnh ADB':'ADB command copied'):(lang==='vi'?'Sao chép thủ công':'Please copy manually'));
+  catch(e){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
+  showToast(ok?(lang==='vi'?'Đã sao chép lệnh':'Command copied'):(lang==='vi'?'Vui lòng sao chép thủ công':'Please copy manually'));
 });
 
 /* ---------- FAQ ---------- */
 function renderFAQ(){
   $('#faqList').innerHTML=DATA.faq.map((f,i)=>(
-    '<div class="faq-row'+(i===0?' open':'')+'">'+
-      '<button class="faq-trigger" aria-expanded="'+(i===0)+'"><span>'+f[lang][0]+'</span><span class="faq-plus">'+ic('chevD')+'</span></button>'+
-      '<div class="faq-panel"><div><p>'+f[lang][1]+'</p></div></div>'+
+    '<div class="faq-item'+(i===0?' open':'')+'">'+
+      '<button class="faq-btn" type="button" aria-expanded="'+(i===0)+'">'+
+        '<span class="faq-q"><span class="faq-idx">0'+(i+1)+'</span><span>'+esc(f[lang][0])+'</span></span>'+
+        '<span class="faq-ic">'+ic('chevD')+'</span>'+
+      '</button>'+
+      '<div class="faq-body"><div><p>'+esc(f[lang][1])+'</p></div></div>'+
     '</div>'
   )).join('');
-  $$('.faq-trigger').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      const row=btn.parentElement;
-      const open=row.classList.contains('open');
-      $$('.faq-row').forEach(r=>{r.classList.remove('open');$('.faq-trigger',r).setAttribute('aria-expanded','false')});
-      if(!open){row.classList.add('open');btn.setAttribute('aria-expanded','true')}
-    });
-  });
+  $$('.faq-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    const row=btn.parentElement,open=row.classList.contains('open');
+    $$('.faq-item').forEach(r=>{r.classList.remove('open');$('.faq-btn',r).setAttribute('aria-expanded','false')});
+    if(!open){row.classList.add('open');btn.setAttribute('aria-expanded','true')}
+  }));
 }
 
 /* ---------- LANGUAGE ---------- */
+function setShotsText(n){
+  const el=$('#shotsStatus');
+  if(n>0)el.innerHTML='<span class="ok">✓ '+n+'</span> '+(lang==='vi'?'ảnh chụp thực tế từ GitHub repository':'live screenshots from the GitHub repository');
+  else el.textContent=lang==='vi'?'Đang hiển thị bản xem trước (kết nối GitHub để tải ảnh thực tế).':'Showing preview screens (connect to GitHub for live screenshots).';
+}
 function applyLang(){
   document.documentElement.lang=lang;
   $('#langTxt').textContent=lang.toUpperCase();
   $$('[data-vi]').forEach(el=>{el.textContent=el.dataset[lang]});
-  renderArch();renderCompat();renderMethod();renderFAQ();renderCarousel();
+  renderDeckCards();renderArch();renderCompat();renderMethod();renderFAQ();renderCarousel();
   setShotsText(shotsLoadedCount);
+  if(!cmdHist.length)initShellBanner();
   if(relCache)renderRelease(relCache);
   requestAnimationFrame(syncDockPill);
 }
-$('#langBtn').addEventListener('click',()=>{
-  lang=lang==='vi'?'en':'vi';store.setPref('lang',lang);applyLang();
-});
+$('#langBtn').addEventListener('click',()=>{lang=lang==='vi'?'en':'vi';store.setPref('lang',lang);applyLang()});
 
-/* ---------- GITHUB FETCHERS ---------- */
+/* ---------- GITHUB API INTEGRATION ---------- */
 async function getJSON(url){
-  const c=new AbortController();const t=setTimeout(()=>c.abort(),9000);
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
   try{const r=await fetch(url,{signal:c.signal,headers:{'Accept':'application/vnd.github+json'}});if(!r.ok)throw new Error(r.status);return await r.json()}
   finally{clearTimeout(t)}
-}
-let shotsLoadedCount=0;
-function setShotsText(n){
-  const el=$('#shotsStatus');
-  if(n>0)el.innerHTML='<span class="ok">✓ '+n+'</span> '+(lang==='vi'?'ảnh thực tế từ repository':'real screenshots from the repository');
-  else el.textContent=lang==='vi'?'Đang hiển thị bản xem trước (kết nối GitHub để tải ảnh thực tế).':'Showing preview screens (connect to GitHub for live screenshots).';
 }
 async function loadGitHubMedia(){
   const isBrand=n=>/(logo|icon|launcher|splash|banner|cover)/i.test(String(n).replace(/\.[a-z0-9]+$/i,''));
   try{
     const list=await getJSON('https://api.github.com/repos/'+REPO+'/contents/screenshots');
     const iconFile=list.find(f=>f.type==='file'&&/(icon|logo)/i.test(f.name)&&/\.(png|webp|jpe?g|svg)$/i.test(f.name));
-    if(iconFile&&iconFile.download_url){
-      $$('.nyx-logo').forEach(im=>im.src=iconFile.download_url);
-      $('#favicon').href=iconFile.download_url;
-    }
+    if(iconFile&&iconFile.download_url){$$('.nyx-logo').forEach(im=>im.src=iconFile.download_url);$('#favicon').href=iconFile.download_url}
     const pics=list.filter(f=>f.type==='file'&&/\.(png|jpe?g|webp)$/i.test(f.name)&&!isBrand(f.name))
-      .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))
-      .slice(0,6);
+      .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,8);
     if(pics.length>=3){
-      shots=pics.map(p=>({
-        src:p.download_url,
-        label:p.name.replace(/\.[a-z]+$/i,'').replace(/[-_]+/g,' ').trim()||'Screen'
-      }));
+      shots=pics.map(p=>({src:p.download_url,label:p.name.replace(/\.[a-z]+$/i,'').replace(/[-_]+/g,' ').trim()||'Screen'}));
       shotsLoadedCount=shots.length;activeShot=0;renderCarousel();setShotsText(shotsLoadedCount);
     }else setShotsText(0);
   }catch(e){setShotsText(0)}
 }
-
-let relCache=null;
 function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
-function simpleMD(src){
+function safeMD(src){
   if(!src)return '';
-  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  return String(src).slice(0,3000).split(/\r?\n/).map(line=>{
-    const l=line.trim();
-    if(!l)return '';
+  return String(src).slice(0,3500).split(/\r?\n/).map(line=>{
+    const l=line.trim();if(!l)return '';
     if(/^#{1,4}\s+/.test(l))return '<h5>'+esc(l.replace(/^#{1,4}\s+/,''))+'</h5>';
-    if(/^[-*]\s+/.test(l))return '• '+esc(l.replace(/^[-*]\s+/,'')).replace(/`([^`]+)`/g,'<code>$1</code>')+'<br>';
-    return '<p>'+esc(l).replace(/`([^`]+)`/g,'<code>$1</code>')+'</p>';
+    const body=esc(l.replace(/^[-*]\s+/,'')).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    return /^[-*]\s+/.test(l)?'• '+body+'<br>':'<p>'+body+'</p>';
   }).join('');
 }
 function renderRelease(d){
   const v=d.tag_name||'v1.1.1';
   $('#topVer').textContent=v;$('#relVer').textContent=v;
-  try{$('#relDate').textContent=new Intl.DateTimeFormat(lang==='vi'?'vi-VN':'en-US',{dateStyle:'long'}).format(new Date(d.published_at))}catch(e){$('#relDate').textContent=(d.published_at||'').slice(0,10)}
+  try{$('#relDate').textContent=new Intl.DateTimeFormat(lang==='vi'?'vi-VN':'en-US',{dateStyle:'long'}).format(new Date(d.published_at))}
+  catch(e){$('#relDate').textContent=(d.published_at||'').slice(0,10)}
   const assets=d.assets||[];
+  const totalDL=assets.reduce((a,b)=>a+(b.download_count||0),0);
+  const dlEl=$('#relDlTotal');
+  if(totalDL>0){dlEl.style.display='inline-block';dlEl.textContent=totalDL.toLocaleString()+' downloads'}
+  else dlEl.style.display='none';
   $('#relAssets').innerHTML=assets.length?assets.map(a=>(
-    '<a class="asset-row" href="'+a.browser_download_url+'" target="_blank" rel="noopener">'+
-      '<span class="asset-name">'+a.name.replace(/</g,'&lt;')+'</span>'+
+    '<a class="asset-row" href="'+esc(a.browser_download_url)+'" target="_blank" rel="noopener">'+
+      '<span class="asset-ic">'+ic('download')+'</span>'+
+      '<span class="asset-name">'+esc(a.name)+'</span>'+
       '<span class="asset-meta">'+fmtSize(a.size||0)+' · '+(a.download_count||0)+' DL</span>'+
     '</a>'
-  )).join(''):'<p style="color:var(--ink-3);font-size:13.5px">—</p>';
-  $('#relNotes').innerHTML=simpleMD(d.body);
+  )).join(''):'<p style="color:var(--md-on-surface-muted);font-size:13px">—</p>';
+  $('#relNotes').innerHTML=safeMD(d.body);
 }
-async function loadRelease(){
-  const cached=store.get('rel');
-  if(cached&&Date.now()-cached.t<600000){relCache=cached.d;renderRelease(relCache);return}
+async function loadRelease(force=false){
+  if(!force){
+    const cached=store.get('rel');
+    if(cached&&Date.now()-cached.t<600000){relCache=cached.d;renderRelease(relCache);return}
+  }
   try{
     const d=await getJSON('https://api.github.com/repos/'+REPO+'/releases/latest');
     relCache=d;store.set('rel',{t:Date.now(),d});renderRelease(d);
-  }catch(e){$('#relDate').textContent='GitHub Releases'}
+    if(force)showToast(lang==='vi'?'Đã cập nhật từ GitHub':'Synced with GitHub');
+  }catch(e){
+    $('#relDate').textContent='GitHub Releases';
+    if(force)showToast(lang==='vi'?'Không thể kết nối GitHub':'GitHub sync failed');
+  }
 }
+$('#refreshRel').addEventListener('click',()=>loadRelease(true));
 
-/* ---------- DOCK PILL SYNC ---------- */
+/* ---------- DOCK & TOP NAV SYNC ---------- */
 const dock=$('#dock'),dockInd=$('#dockInd');
 function syncDockPill(){
-  const on=$('.dock-item.on',dock);
-  if(!on)return;
-  const pr=dock.getBoundingClientRect(),er=on.getBoundingClientRect();
-  if(!er.width)return;
+  const on=$('.dock-item.on',dock);if(!on)return;
+  const pr=dock.getBoundingClientRect(),er=on.getBoundingClientRect();if(!er.width)return;
   dockInd.style.width=er.width+'px';
   dockInd.style.transform='translate3d('+(er.left-pr.left-6)+'px,0,0)';
   dockInd.classList.add('show');
@@ -1833,62 +2298,49 @@ function syncDockPill(){
 const secIO=new IntersectionObserver(es=>{
   es.forEach(en=>{
     if(en.isIntersecting){
-      $$('.dock-item',dock).forEach(a=>a.classList.toggle('on',a.dataset.sec===en.target.id));
+      const id=en.target.id;
+      $$('.dock-item',dock).forEach(a=>a.classList.toggle('on',a.dataset.sec===id));
+      $$('.top-nav a').forEach(a=>a.classList.toggle('on',a.dataset.nav===id));
       syncDockPill();
     }
   });
-},{rootMargin:'-38% 0px -55% 0px'});
-['toolbox','screens','arch','compat'].forEach(id=>{const s=document.getElementById(id);if(s)secIO.observe(s)});
+},{rootMargin:'-35% 0px -55% 0px'});
+['toolbox','screens','arch','compat','release'].forEach(id=>{const s=document.getElementById(id);if(s)secIO.observe(s)});
 
-/* Reveal observer */
 const revIO=new IntersectionObserver(es=>{
   es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('show');revIO.unobserve(en.target)}});
 },{threshold:.08,rootMargin:'0px 0px -4% 0px'});
-$$('.s-in').forEach(el=>revIO.observe(el));
+$$('.rev').forEach(el=>revIO.observe(el));
 
-/* ---------- 60FPS UNIFIED SPRING & SCROLL ENGINE ---------- */
-const scrollLine=$('#scrollLine'),topbar=$('#topbar');
-const devFrame=$('#deviceFrame'),fb1=$('#fb1'),fb2=$('#fb2');
+/* ---------- 60FPS UNIFIED ENGINE ---------- */
+const scrollFill=$('#scrollFill'),topbar=$('#topbar');
 let smoothY=window.scrollY;
-
 function loop(){
   requestAnimationFrame(loop);
-
-  /* Scroll progress & parallax depth */
+  drawCanvas();
   const rawY=window.scrollY;
   const maxS=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-  smoothY=reduced.matches?rawY:lerp(smoothY,rawY,0.12);
-  scrollLine.style.transform='scaleX('+clamp(smoothY/maxS,0,1).toFixed(4)+')';
-  topbar.classList.toggle('scrolled',rawY>12);
+  smoothY=reduced.matches?rawY:lerp(smoothY,rawY,.12);
+  scrollFill.style.transform='scaleX('+clamp(smoothY/maxS,0,1).toFixed(4)+')';
+  topbar.classList.toggle('scrolled',rawY>16);
 
-  if(!reduced.matches&&devFrame){
-    const hf=clamp(smoothY,0,600);
-    const tilt=clamp(-hf*0.015,-8,0);
-    devFrame.style.transform='translate3d(0,'+(hf*-0.08).toFixed(1)+'px,0) rotateX('+tilt.toFixed(2)+'deg) rotateZ('+(hf*0.004).toFixed(2)+'deg)';
-    if(fb1)fb1.style.transform='translate3d(0,'+(hf*-0.16).toFixed(1)+'px,0)';
-    if(fb2)fb2.style.transform='translate3d(0,'+(hf*-0.22).toFixed(1)+'px,0)';
-  }
-
-  /* Spring horizontal swipe deck */
-  const stiffness=deckDrag?0.28:0.11;
-  const damping=deckDrag?0.58:0.75;
-  deckVel=(deckVel+(deckTarget-deckX)*stiffness)*damping;
-  if(Math.abs(deckTarget-deckX)>0.15||Math.abs(deckVel)>0.15){
-    deckX+=deckVel;
-    deckTrack.style.transform='translate3d('+deckX.toFixed(2)+'px,0,0)';
-    updateDeckUI();
+  const stiff=deckDrag?.28:.11,damp=deckDrag?.58:.75;
+  deckVel=(deckVel+(deckTarget-deckX)*stiff)*damp;
+  if(Math.abs(deckTarget-deckX)>.15||Math.abs(deckVel)>.15){
+    deckX+=deckVel;deckTrack.style.transform='translate3d('+deckX.toFixed(2)+'px,0,0)';updateDeckUI();
   }
 }
 
 /* ---------- INIT ---------- */
 mountIcons();
 applyTheme();
-buildVerStrip();
+initCanvas();
+buildVerRuler();
 applyLang();
 loadGitHubMedia();
 loadRelease();
 requestAnimationFrame(()=>{syncDockPill();loop()});
-window.addEventListener('resize',()=>{syncDockPill();updateDeckUI()});
+window.addEventListener('resize',()=>{initCanvas();syncDockPill();updateDeckUI()});
 })();
 </script>
 </body>
